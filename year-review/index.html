@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <title>Year review</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
+  <link rel="stylesheet" href="/ui/shell.css?v=1" />
+  <link rel="stylesheet" href="app.css?v=1" />
+  <script src="/dong-ui/theme.js?v=6"></script>
+</head>
+<body class="dx">
+  <header class="dx-header">
+    <a class="dx-home" href="/" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    </a>
+    <h1 class="dx-title">Year review</h1>
+    <div class="dx-actions">
+      <button type="button" class="dx-btn yr-save" id="save" data-save disabled>Save</button>
+      <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
+    </div>
+  </header>
+  <main class="dx-main">
+    <p id="sync-status" class="dx-on-bg yr-status" role="status">Loading…</p>
+    <div id="review" hidden>
+      <section class="dx-card yr-card" aria-labelledby="weeks-title">
+        <h2 id="weeks-title">2026</h2>
+        <p class="dx-muted">Mark each week + or −, or leave it blank. A note on a marked week fills Do more or Do less until you edit those lists.</p>
+        <p id="week-summary" class="dx-muted"></p>
+        <div id="weeks"></div>
+      </section>
+
+      <section class="dx-card yr-card" aria-labelledby="more-title">
+        <h2 id="more-title">Do more</h2>
+        <p class="dx-muted">Notes from weeks marked +.</p>
+        <div id="do-more"></div>
+        <div class="yr-actions">
+          <button type="button" class="dx-btn dx-btn--ghost" data-add="doMore">Add</button>
+        </div>
+      </section>
+
+      <section class="dx-card yr-card" aria-labelledby="less-title">
+        <h2 id="less-title">Do less</h2>
+        <p class="dx-muted">Notes from weeks marked −.</p>
+        <div id="do-less"></div>
+        <div class="yr-actions">
+          <button type="button" class="dx-btn dx-btn--ghost" data-add="doLess">Add</button>
+        </div>
+      </section>
+
+      <section class="dx-card yr-card" aria-labelledby="lists-title">
+        <h2 id="lists-title" class="yr-sr">List editing</h2>
+        <p class="dx-muted">Editing a list keeps your lines. Use week notes replaces them from the marks above.</p>
+        <div class="yr-actions">
+          <button type="button" class="dx-btn dx-btn--ghost" id="use-weeks">Use week notes</button>
+        </div>
+      </section>
+
+      <section class="dx-card yr-card" aria-labelledby="exp-title">
+        <h2 id="exp-title">2-week experiment</h2>
+        <p class="dx-muted">One change for the next two weeks.</p>
+        <label class="yr-field" for="exp-item">Item
+          <input class="yr-input" id="exp-item" type="text" maxlength="4000" autocomplete="off" />
+        </label>
+        <label class="yr-field" for="exp-start">Start
+          <input class="yr-input" id="exp-start" type="date" />
+        </label>
+        <p id="exp-hint" class="dx-muted" hidden></p>
+        <p id="exp-result-label">Result</p>
+        <div class="yr-results" role="group" aria-labelledby="exp-result-label">
+          <button type="button" class="yr-choice" data-result="keep" aria-pressed="false">Keep</button>
+          <button type="button" class="yr-choice" data-result="tweak" aria-pressed="false">Tweak</button>
+          <button type="button" class="yr-choice" data-result="drop" aria-pressed="false">Drop</button>
+        </div>
+      </section>
+
+      <section class="dx-card yr-card yr-savebar">
+        <p id="sync-status-bottom" class="dx-muted" aria-hidden="true"></p>
+        <button type="button" class="dx-btn" data-save disabled>Save</button>
+      </section>
+    </div>
+  </main>
+  <script src="/dong-ui/gh-sync.js?v=2"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+/* Year review. Mobile first. Shell and dong-ui supply the page chrome. */
+
+.yr-status {
+  margin: 4px 0 12px;
+  font-size: 0.95rem;
+}
+
+.yr-card + .yr-card {
+  margin-top: 12px;
+}
+
+.yr-card h2,
+.yr-card p {
+  margin: 0 0 8px;
+}
+
+.yr-card h2 {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.dx-header {
+  align-items: center;
+}
+
+/* theme.css pins the toggle with position:fixed. Keep a 44px hit target in the header. */
+.dx-header .dong-theme-toggle {
+  position: relative;
+  top: auto;
+  right: auto;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dx-header .dong-theme-toggle__track {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 999px;
+  background: hsl(var(--card) / 0.85);
+  box-shadow: 0 1px 8px hsl(0 0% 0% / 0.08);
+}
+
+.yr-save {
+  min-height: 44px;
+  padding: 0 12px;
+  flex: none;
+}
+
+.yr-week + .yr-week {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dx-border);
+}
+
+.yr-week-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.yr-week-name {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.yr-week-when {
+  color: var(--dx-muted);
+  font-size: 0.85rem;
+}
+
+.yr-marks {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.yr-mark,
+.yr-choice,
+.yr-input,
+.yr-remove {
+  font-family: inherit;
+}
+
+.yr-mark,
+.yr-choice {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--dx-border);
+  border-radius: 10px;
+  background: var(--dx-card-solid);
+  color: var(--dx-text);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.yr-mark {
+  width: 44px;
+  padding: 0;
+}
+
+.yr-mark[aria-pressed="true"][data-mark="+"] {
+  background: #146c43;
+  border-color: #146c43;
+  color: #fff;
+}
+
+.yr-mark[aria-pressed="true"][data-mark="-"] {
+  background: #9f1239;
+  border-color: #9f1239;
+  color: #fff;
+}
+
+.yr-mark[aria-pressed="true"][data-mark=""],
+.yr-choice[aria-pressed="true"] {
+  background: var(--dx-accent);
+  border-color: var(--dx-accent);
+  color: var(--dx-accent-fg);
+}
+
+.yr-note {
+  display: block;
+  margin-top: 8px;
+}
+
+.yr-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--dx-border);
+  border-radius: 10px;
+  background: var(--dx-card-solid);
+  color: var(--dx-text);
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.yr-input::placeholder {
+  color: var(--dx-muted);
+}
+
+.yr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.yr-results,
+.yr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.yr-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.yr-results {
+  margin-top: 4px;
+}
+
+.yr-choice {
+  flex: 1 1 0;
+}
+
+.yr-row {
+  align-items: center;
+  margin-top: 8px;
+}
+
+.yr-row .yr-input {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.yr-remove {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.yr-empty {
+  margin: 0;
+}
+
+.yr-mark:focus-visible,
+.yr-choice:focus-visible,
+.yr-input:focus-visible,
+.yr-remove:focus-visible,
+.yr-save:focus-visible {
+  outline: 2px solid var(--dx-accent);
+  outline-offset: 2px;
+}
+
+.yr-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

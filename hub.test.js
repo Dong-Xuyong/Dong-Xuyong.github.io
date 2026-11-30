@@ -376,6 +376,7 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/job-hunt/",
   "/Resume/",
   "/journal/",
+  "/year-review/",
   "/mirror/",
   "/chinese-library/",
   "/piano/",
@@ -427,6 +428,7 @@ assert.deepStrictEqual(tileOrder, [
   "referee",
   "compass",
   "skills",
+  "year-review",
 ]);
 assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
@@ -434,6 +436,9 @@ assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
 assert.ok(html.indexOf("assets/art/compass.webp") !== -1);
 assert.ok(html.indexOf('href="/compass/"><span class="row-emoji" aria-hidden="true">🧭</span>Compass</a>') !== -1);
 assert.ok(html.indexOf('data-tile="skills" href="/skills/"') !== -1);
+assert.ok(html.indexOf('data-tile="year-review" href="/year-review/"') !== -1);
+assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year review</a>') !== -1);
+assert.ok(html.indexOf("assets/art/year-review.svg") !== -1);
 assert.ok(html.indexOf("assets/art/skills.webp") !== -1);
 assert.ok(html.indexOf('href="/skills/"><span class="row-emoji" aria-hidden="true">🎯</span>Skills</a>') !== -1);
 assert.ok(html.indexOf("assets/art/banner.webp") !== -1);
@@ -442,7 +447,7 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=26") !== -1);
+assert.ok(html.indexOf("styles.css?v=27") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
