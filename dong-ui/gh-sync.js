@@ -1,11 +1,14 @@
 /**
- * Read-only slice of dong-ui GitHub progress sync.
+ * dong-ui GitHub progress sync.
  * Same localStorage key and repo as the other apps (`dong-gh-sync`,
- * Dong-Xuyong/progress-sync). GET only — this file never prompts and never
- * writes Contents.
+ * Dong-Xuyong/progress-sync). This file never prompts for a token and never
+ * writes a token into a data file. readConfig returns null when the key is
+ * missing. fetchJson is GET. saveJson writes one JSON file with the Contents
+ * API, using the stored config.
  *
- *   GhSync.readConfig()           -> { token, repo } | null
- *   GhSync.fetchJson(cfg, appId)  -> Promise<object|null>
+ *   GhSync.readConfig()                -> { token, repo } | null
+ *   GhSync.fetchJson(cfg, appId)       -> Promise<object|null>
+ *   GhSync.saveJson(cfg, appId, data)  -> Promise<object>
  */
 (function (global) {
   "use strict";
@@ -28,6 +31,10 @@
 
   function fromBase64(b64) {
     return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, ""))));
+  }
+
+  function toBase64(text) {
+    return btoa(unescape(encodeURIComponent(String(text))));
   }
 
   function request(cfg, path) {
@@ -59,8 +66,7 @@
 
   function fetchJson(cfg, appId) {
     if (!cfg || !cfg.token) return Promise.reject(new Error("No GitHub token"));
-    var name = String(appId || "").replace(/\.json$/, "");
-    return request(cfg, "contents/" + encodeURIComponent(name) + ".json").then(function (file) {
+    return request(cfg, filePath(appId)).then(function (file) {
       if (!file) return null;
       var parsed = parseFile(file);
       if (parsed) return parsed;
@@ -73,5 +79,53 @@
     });
   }
 
-  global.GhSync = { readConfig: readConfig, fetchJson: fetchJson };
+  function filePath(appId) {
+    var name = String(appId || "").replace(/\.json$/, "");
+    return "contents/" + encodeURIComponent(name) + ".json";
+  }
+
+  function write(cfg, path, body) {
+    return fetch(API + cfg.repo + "/" + path, {
+      method: "PUT",
+      cache: "no-store",
+      headers: {
+        Authorization: "Bearer " + cfg.token,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    }).then(function (res) {
+      if (!res.ok) {
+        var err = new Error("GitHub error " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json().catch(function () {
+        return null;
+      });
+    });
+  }
+
+  // GET the current sha, then PUT. A 404 creates the file and sends no sha.
+  function saveJson(cfg, appId, data) {
+    if (!cfg || !cfg.token) return Promise.reject(new Error("No GitHub token"));
+    var path = filePath(appId);
+    var text = JSON.stringify(data, null, 2) + "\n";
+    var body = {
+      message: "Save " + String(appId || "").replace(/\.json$/, "") + ".json",
+      content: toBase64(text),
+    };
+    return request(cfg, path).then(function (file) {
+      if (file && file.sha) body.sha = file.sha;
+      else if (file) throw new Error("GitHub file had no sha");
+      return write(cfg, path, body).then(function () {
+        return data;
+      });
+    });
+  }
+
+  var api = { readConfig: readConfig, fetchJson: fetchJson, saveJson: saveJson };
+
+  global.GhSync = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
