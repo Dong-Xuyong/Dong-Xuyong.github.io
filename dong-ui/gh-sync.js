@@ -79,6 +79,19 @@
     });
   }
 
+  function parsedFile(cfg, file) {
+    var parsed;
+    if (!file) return Promise.resolve(null);
+    parsed = parseFile(file);
+    if (parsed) return Promise.resolve(parsed);
+    if (!file.sha) return Promise.reject(new Error("GitHub file had no content"));
+    return request(cfg, "git/blobs/" + file.sha).then(function (blob) {
+      var data = parseFile(blob);
+      if (!data) throw new Error("GitHub blob had no content");
+      return data;
+    });
+  }
+
   function filePath(appId) {
     var name = String(appId || "").replace(/\.json$/, "");
     return "contents/" + encodeURIComponent(name) + ".json";
@@ -124,7 +137,33 @@
     });
   }
 
-  var api = { readConfig: readConfig, fetchJson: fetchJson, saveJson: saveJson };
+  // Atomically read, transform, and write one JSON file. The sha belongs to
+  // the exact document passed to updater. Retry one 409 with a fresh read.
+  function updateJson(cfg, appId, updater) {
+    if (!cfg || !cfg.token) return Promise.reject(new Error("No GitHub token"));
+    if (typeof updater !== "function") return Promise.reject(new Error("No JSON updater"));
+    var path = filePath(appId);
+    function attempt(canRetry) {
+      return request(cfg, path).then(function (file) {
+        return parsedFile(cfg, file).then(function (latest) {
+          var data = updater(latest);
+          var body = {
+            message: "Update " + String(appId || "").replace(/\.json$/, ""),
+            content: toBase64(JSON.stringify(data, null, 2) + "\n"),
+          };
+          if (file && file.sha) body.sha = file.sha;
+          else if (file) throw new Error("GitHub file had no sha");
+          return write(cfg, path, body).then(function () { return data; });
+        });
+      }).catch(function (error) {
+        if (canRetry && error && error.status === 409) return attempt(false);
+        throw error;
+      });
+    }
+    return attempt(true);
+  }
+
+  var api = { readConfig: readConfig, fetchJson: fetchJson, saveJson: saveJson, updateJson: updateJson };
 
   global.GhSync = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

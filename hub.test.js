@@ -439,6 +439,15 @@ assert.ok(html.indexOf('data-tile="skills" href="/skills/"') !== -1);
 assert.ok(html.indexOf('data-tile="year-review" href="/year-review/"') !== -1);
 assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year review</a>') !== -1);
 assert.ok(html.indexOf("assets/art/year-review.svg") !== -1);
+assert.ok(html.indexOf('id="year-review-strip"') !== -1);
+var reviewStrip = Hub.yearReviewStrip({
+  weeks: [{ n: 1, mark: "+" }, { n: 2, mark: "-" }, { n: 3, mark: "x" }],
+}, "2026-01-08");
+assert.strictEqual(reviewStrip.length, 52);
+assert.strictEqual(reviewStrip[0].mark, "+");
+assert.strictEqual(reviewStrip[1].mark, "-");
+assert.strictEqual(reviewStrip[1].current, true);
+assert.strictEqual(reviewStrip[2].mark, "");
 assert.ok(html.indexOf("assets/art/skills.webp") !== -1);
 assert.ok(html.indexOf('href="/skills/"><span class="row-emoji" aria-hidden="true">🎯</span>Skills</a>') !== -1);
 assert.ok(html.indexOf("assets/art/banner.webp") !== -1);

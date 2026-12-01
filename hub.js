@@ -1391,6 +1391,57 @@
     }
   }
 
+  var YEAR_REVIEW_CACHE_KEY = "year-review-v2-cache";
+
+  function yearReviewWeek(day) {
+    var start = Date.UTC(2026, 0, 1);
+    var current = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10));
+    if (current <= start) return 1;
+    return Math.max(1, Math.min(52, Math.floor((current - start) / 604800000) + 1));
+  }
+
+  function yearReviewStrip(file, today) {
+    var byNumber = {};
+    var current = yearReviewWeek(today);
+    var cells = [];
+    var n;
+    if (isRecord(file) && Array.isArray(file.weeks)) {
+      file.weeks.forEach(function (week) {
+        if (isRecord(week) && +week.n >= 1 && +week.n <= 52) byNumber[+week.n] = week;
+      });
+    }
+    for (n = 1; n <= 52; n++) {
+      cells.push({
+        n: n,
+        mark: byNumber[n] && (byNumber[n].mark === "+" || byNumber[n].mark === "-") ? byNumber[n].mark : "",
+        current: n === current,
+      });
+    }
+    return cells;
+  }
+
+  function renderYearReviewStrip(file, today) {
+    var host = document.getElementById("year-review-strip");
+    if (!host) return;
+    host.textContent = "";
+    yearReviewStrip(file, today).forEach(function (cell) {
+      var mark = el("span", "year-cell");
+      mark.setAttribute("data-mark", cell.mark || "blank");
+      mark.setAttribute("aria-hidden", "true");
+      if (cell.current) mark.classList.add("is-current");
+      host.appendChild(mark);
+    });
+  }
+
+  function cachedYearReview() {
+    try {
+      if (!root.localStorage) return null;
+      return JSON.parse(root.localStorage.getItem(YEAR_REVIEW_CACHE_KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
   var SPEAKING_INDEX_URL = "https://dong-xuyong.github.io/speaking-analysis/data/index.json";
   var SPEAKING_REPS_URL = "https://dong-xuyong.github.io/speaking-analysis/data/reps.json";
 
@@ -1440,6 +1491,7 @@
     var hour = lisbonHour(new Date());
     var names;
     var jobs;
+    renderYearReviewStrip(cachedYearReview(), today);
     if (!cfg) {
       renderJournal(JOURNAL_CARD_EMPTY);
       renderTiles(neutralTiles());
@@ -1453,6 +1505,16 @@
     root.GhSync.fetchJson(cfg, "crew-log").then(
       function (data) {
         renderMissions(today, crewMissions(data));
+      },
+      function () {}
+    );
+
+    root.GhSync.fetchJson(cfg, "year-review").then(
+      function (data) {
+        renderYearReviewStrip(data, today);
+        try {
+          if (root.localStorage) root.localStorage.setItem(YEAR_REVIEW_CACHE_KEY, JSON.stringify(data));
+        } catch (ignore) {}
       },
       function () {}
     );
@@ -1644,6 +1706,8 @@
     missionHeadline: missionHeadline,
     missionUrgent: missionUrgent,
     rowVisual: rowVisual,
+    yearReviewStrip: yearReviewStrip,
+    renderYearReviewStrip: renderYearReviewStrip,
     boot: boot,
   };
 
