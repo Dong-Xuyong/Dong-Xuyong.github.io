@@ -9,81 +9,137 @@
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
   <link rel="stylesheet" href="/ui/shell.css?v=1" />
-  <link rel="stylesheet" href="app.css?v=1" />
+  <link rel="stylesheet" href="app.css?v=2" />
   <script src="/dong-ui/theme.js?v=6"></script>
 </head>
 <body class="dx">
-  <header class="dx-header">
-    <a class="dx-home" href="/" aria-label="Home">
+  <header class="dx-header yr-header">
+    <a class="dx-home" href="https://dong-xuyong.github.io/" aria-label="Home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
     </a>
-    <h1 class="dx-title">Year review</h1>
-    <div class="dx-actions">
-      <button type="button" class="dx-btn yr-save" id="save" data-save disabled>Save</button>
-      <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
+    <div>
+      <h1 class="dx-title">Year review</h1>
+      <p class="yr-kicker">2026 · written by your crew</p>
     </div>
+    <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
   </header>
-  <main class="dx-main">
-    <p id="sync-status" class="dx-on-bg yr-status" role="status">Loading…</p>
+
+  <main class="dx-main yr-main">
+    <p id="sync-status" class="yr-status" role="status">Loading…</p>
     <div id="review" hidden>
-      <section class="dx-card yr-card" aria-labelledby="weeks-title">
-        <h2 id="weeks-title">2026</h2>
-        <p class="dx-muted">Mark each week + or −, or leave it blank. A note on a marked week fills Do more or Do less until you edit those lists.</p>
-        <p id="week-summary" class="dx-muted"></p>
-        <div id="weeks"></div>
-      </section>
-
-      <section class="dx-card yr-card" aria-labelledby="more-title">
-        <h2 id="more-title">Do more</h2>
-        <p class="dx-muted">Notes from weeks marked +.</p>
-        <div id="do-more"></div>
-        <div class="yr-actions">
-          <button type="button" class="dx-btn dx-btn--ghost" data-add="doMore">Add</button>
+      <section class="dx-card yr-card yr-now" aria-labelledby="this-week-title">
+        <div class="yr-section-head">
+          <div>
+            <p class="yr-eyebrow">This week</p>
+            <h2 id="this-week-title"><span id="this-week-span"></span></h2>
+          </div>
+          <span id="this-week-mark" class="yr-big-mark" data-mark="blank">·</span>
         </div>
+        <p id="this-week-note" class="yr-now-note">Not reviewed yet</p>
+        <div id="this-week-goals" class="yr-goals" aria-label="This week goals"></div>
       </section>
 
-      <section class="dx-card yr-card" aria-labelledby="less-title">
-        <h2 id="less-title">Do less</h2>
-        <p class="dx-muted">Notes from weeks marked −.</p>
-        <div id="do-less"></div>
-        <div class="yr-actions">
-          <button type="button" class="dx-btn dx-btn--ghost" data-add="doLess">Add</button>
+      <section class="dx-card yr-card" aria-labelledby="year-title">
+        <div class="yr-section-head">
+          <div>
+            <p class="yr-eyebrow">At a glance</p>
+            <h2 id="year-title">52 weeks</h2>
+          </div>
+          <p class="yr-grid-key"><span>+</span> good <span>−</span> hard</p>
         </div>
+        <div id="weeks" class="yr-week-grid" aria-label="2026 weeks"></div>
       </section>
 
-      <section class="dx-card yr-card" aria-labelledby="lists-title">
-        <h2 id="lists-title" class="yr-sr">List editing</h2>
-        <p class="dx-muted">Editing a list keeps your lines. Use week notes replaces them from the marks above.</p>
-        <div class="yr-actions">
-          <button type="button" class="dx-btn dx-btn--ghost" id="use-weeks">Use week notes</button>
-        </div>
-      </section>
+      <div class="yr-pair">
+        <section class="dx-card yr-card yr-list-card" aria-labelledby="more-title">
+          <div class="yr-section-head">
+            <h2 id="more-title">Do more</h2>
+            <button type="button" class="yr-text-button" data-edit-list="doMore">Edit</button>
+          </div>
+          <ul id="do-more" class="yr-list"></ul>
+        </section>
+        <section class="dx-card yr-card yr-list-card" aria-labelledby="less-title">
+          <div class="yr-section-head">
+            <h2 id="less-title">Do less</h2>
+            <button type="button" class="yr-text-button" data-edit-list="doLess">Edit</button>
+          </div>
+          <ul id="do-less" class="yr-list"></ul>
+        </section>
+      </div>
+      <button type="button" class="yr-use-notes" id="use-week-notes">Use week notes for both lists</button>
 
-      <section class="dx-card yr-card" aria-labelledby="exp-title">
+      <section class="dx-card yr-card yr-experiment" aria-labelledby="exp-title">
+        <p class="yr-eyebrow">Small bet</p>
         <h2 id="exp-title">2-week experiment</h2>
-        <p class="dx-muted">One change for the next two weeks.</p>
-        <label class="yr-field" for="exp-item">Item
-          <input class="yr-input" id="exp-item" type="text" maxlength="4000" autocomplete="off" />
-        </label>
-        <label class="yr-field" for="exp-start">Start
-          <input class="yr-input" id="exp-start" type="date" />
-        </label>
-        <p id="exp-hint" class="dx-muted" hidden></p>
-        <p id="exp-result-label">Result</p>
-        <div class="yr-results" role="group" aria-labelledby="exp-result-label">
-          <button type="button" class="yr-choice" data-result="keep" aria-pressed="false">Keep</button>
-          <button type="button" class="yr-choice" data-result="tweak" aria-pressed="false">Tweak</button>
-          <button type="button" class="yr-choice" data-result="drop" aria-pressed="false">Drop</button>
+        <p id="exp-item" class="yr-exp-item"></p>
+        <p id="exp-meta" class="yr-muted"></p>
+        <div class="yr-goal-choices" role="group" aria-label="Goal served by experiment">
+          <button type="button" data-exp-goal="thesis" aria-pressed="false">Thesis</button>
+          <button type="button" data-exp-goal="training" aria-pressed="false">Training</button>
+          <button type="button" data-exp-goal="applications" aria-pressed="false">Applications</button>
+          <button type="button" data-exp-goal="mood" aria-pressed="false">Mood</button>
         </div>
-      </section>
-
-      <section class="dx-card yr-card yr-savebar">
-        <p id="sync-status-bottom" class="dx-muted" aria-hidden="true"></p>
-        <button type="button" class="dx-btn" data-save disabled>Save</button>
+        <button type="button" class="dx-btn yr-primary" id="exp-start">Start</button>
+        <div id="exp-verdicts" class="yr-verdicts" role="group" aria-label="Experiment verdict" hidden>
+          <button type="button" data-verdict="keep" aria-pressed="false">Keep</button>
+          <button type="button" data-verdict="tweak" aria-pressed="false">Tweak</button>
+          <button type="button" data-verdict="drop" aria-pressed="false">Drop</button>
+        </div>
       </section>
     </div>
   </main>
-  <script src="/dong-ui/gh-sync.js?v=2"></script>
-  <script src="app.js?v=1"></script>
+
+  <div id="week-sheet" class="yr-sheet" hidden aria-hidden="true">
+    <button type="button" id="sheet-backdrop" class="yr-backdrop" aria-label="Close week details"></button>
+    <section class="yr-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="yr-sheet-handle" aria-hidden="true"></div>
+      <div class="yr-section-head">
+        <div>
+          <p id="sheet-span" class="yr-eyebrow"></p>
+          <h2 id="sheet-title">Week</h2>
+        </div>
+        <button type="button" id="sheet-close" class="yr-close" aria-label="Close">×</button>
+      </div>
+      <div class="yr-sheet-review">
+        <span id="sheet-mark" class="yr-big-mark" data-mark="blank">·</span>
+        <p id="sheet-note">Not reviewed yet</p>
+      </div>
+      <div id="sheet-goals" class="yr-goals"></div>
+      <p id="sheet-signals" class="yr-signals"></p>
+      <ul id="sheet-jobs" class="yr-jobs"></ul>
+      <p id="sheet-source" class="yr-source">auto</p>
+
+      <div id="override-form" class="yr-override" hidden>
+        <p class="yr-field-label">Your mark</p>
+        <div class="yr-override-marks" role="group" aria-label="Override mark">
+          <button type="button" data-override-mark="+" aria-pressed="false">+</button>
+          <button type="button" data-override-mark="" aria-pressed="false">·</button>
+          <button type="button" data-override-mark="-" aria-pressed="false">−</button>
+        </div>
+        <label class="yr-field-label" for="override-note">Your note</label>
+        <textarea id="override-note" maxlength="4000" rows="3"></textarea>
+        <button type="button" class="dx-btn yr-primary" id="override-save">Save override</button>
+      </div>
+      <div class="yr-sheet-actions">
+        <button type="button" class="dx-btn yr-primary" id="sheet-override">Override</button>
+        <button type="button" class="yr-reset" id="sheet-reset" hidden>Reset to auto</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="list-editor" class="yr-list-editor" data-list="doMore" hidden>
+    <section class="dx-card" role="dialog" aria-modal="true" aria-labelledby="list-editor-title">
+      <h2 id="list-editor-title">Edit list</h2>
+      <p class="yr-muted">One item per line</p>
+      <textarea id="list-editor-value" maxlength="12000" rows="6"></textarea>
+      <div class="yr-list-editor-actions">
+        <button type="button" class="yr-text-button" id="list-editor-cancel">Cancel</button>
+        <button type="button" class="dx-btn" id="list-editor-save">Save list</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

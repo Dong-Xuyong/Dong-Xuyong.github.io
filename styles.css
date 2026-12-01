@@ -592,6 +592,33 @@ summary.is-soon::after {
   text-overflow: ellipsis;
 }
 
+.year-review-strip {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  margin-top: 7px;
+}
+
+.year-cell {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: hsl(var(--muted-foreground) / 0.2);
+}
+
+.year-cell[data-mark="+"] {
+  background: #2fb872;
+}
+
+.year-cell[data-mark="-"] {
+  background: #c2675f;
+}
+
+.year-cell.is-current {
+  outline: 1.5px solid var(--area-year-review-ink);
+  outline-offset: 1px;
+}
+
 .journal-card:focus-visible,
 .tile:focus-visible,
 .line:focus-visible,

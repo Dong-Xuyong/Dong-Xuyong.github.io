@@ -147,6 +147,36 @@ function run() {
     throw new Error("409 should fail");
   }, function (err) {
     assert.strictEqual(err.message, "GitHub error 409");
+    var reads = 0;
+    var puts = 0;
+    var seen = [];
+    global.fetch = function (url, opts) {
+      var method = ((opts && opts.method) || "GET").toUpperCase();
+      assert.strictEqual(String(url), FILE_URL);
+      if (method === "GET") {
+        reads += 1;
+        return Promise.resolve(response(200, {
+          sha: "sha-" + reads,
+          encoding: "base64",
+          content: toBase64(JSON.stringify({ value: reads })),
+        }));
+      }
+      puts += 1;
+      var body = JSON.parse(opts.body);
+      assert.strictEqual(body.message, "Update year-review");
+      assert.strictEqual(body.sha, "sha-" + reads);
+      if (puts === 1) return Promise.resolve(response(409, null));
+      return Promise.resolve(response(200, {}));
+    };
+    return GhSync.updateJson(cfg, "year-review", function (latest) {
+      seen.push(latest.value);
+      return { value: latest.value + 10 };
+    }).then(function (updated) {
+      assert.deepStrictEqual(seen, [1, 2]);
+      assert.deepStrictEqual(updated, { value: 12 });
+      assert.strictEqual(reads, 2);
+      assert.strictEqual(puts, 2);
+    });
   });
 }
 
