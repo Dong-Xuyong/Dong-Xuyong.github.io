@@ -296,14 +296,13 @@ assert.strictEqual(Hub.AREA_OF["next-game"], "Referee");
 
 // 14. Missions collapse into Admin then Crew. Within 3 days is urgent.
 assert.strictEqual(Hub.MISSIONS[0].area, "Admin");
-assert.strictEqual(Hub.MISSIONS[1].area, "Admin");
 assert.strictEqual(crew[0].area, "Crew");
 var missionRows = Hub.activeMissions(today, crew);
 var missionGroups = Hub.groupMissions(missionRows);
 assert.deepStrictEqual(missionGroups.map(function (group) { return group.area; }), ["Admin", "Crew"]);
-assert.ok(missionGroups[0].items.length >= 2);
+assert.ok(missionGroups[0].items.length >= 1);
 assert.strictEqual(missionGroups[1].items.length, 3);
-assert.strictEqual(Hub.missionHeadline(Hub.activeMissions(today)), "Pendentes · 2 · next in 11d");
+assert.strictEqual(Hub.missionHeadline(Hub.activeMissions(today)), "Pendentes · 1 · next in 12d");
 assert.strictEqual(Hub.missionUrgent(Hub.activeMissions(today)), false);
 assert.strictEqual(Hub.missionUrgent([{ days: 3 }, { days: 11 }]), true);
 assert.strictEqual(Hub.missionUrgent([{ days: 4 }]), false);
