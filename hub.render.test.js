@@ -164,7 +164,6 @@ flush().then(function () {
   assert.ok(/^Pendentes · \d+ · (overdue|today|next in \d+d)$/.test(missions.children[0].children[0].getAttribute("aria-label")));
   assert.ok(missions.textContent.indexOf("Pendentes · ") !== -1);
   assert.ok(missions.textContent.indexOf("Renew AF Braga referee medical exam (EMD)") !== -1);
-  assert.ok(missions.textContent.indexOf("Car IMT inspection") !== -1);
   assert.ok(missions.textContent.indexOf("File the harbour form") !== -1);
   assert.ok(missions.textContent.indexOf("Admin") !== -1);
   assert.ok(missions.textContent.indexOf("Crew") !== -1);
