@@ -706,5 +706,70 @@ assert.ok(weatherCss.indexOf("#b8b8b8") !== -1);
 assert.ok(weatherCss.indexOf("white-space: nowrap") !== -1);
 assert.ok(weatherCss.indexOf("text-overflow: ellipsis") !== -1);
 
+// 23. Wiki Insights counts ingested videos on the Lisbon day.
+// Skipped rows and instants that fall on a neighbouring Lisbon day stay out.
+function insightFile(rows) {
+  return {
+    app: "wiki-insights-agent",
+    version: 1,
+    updatedAt: "2026-12-04T06:37:56+00:00",
+    entries: rows,
+  };
+}
+function insightRow(at, kind) {
+  return { id: kind + "-" + at, at: at, memberId: "dong", kind: kind, videoId: "v", title: "t" };
+}
+var dec4Insights = insightFile([
+  insightRow("2026-12-04T00:00:00+00:00", "ingested"),
+  insightRow("2026-12-04T06:37:33+00:00", "ingested"),
+  insightRow("2026-12-04T23:59:59+00:00", "ingested"),
+  insightRow("2026-12-04T06:37:33+00:00", "skipped"),
+  insightRow("2026-12-03T23:59:59+00:00", "ingested"),
+  insightRow("2026-12-05T00:00:00+00:00", "ingested"),
+  // 00:30 at UTC+1 is still 3 Dec in Lisbon (WET, UTC+0).
+  insightRow("2026-12-04T00:30:00+01:00", "ingested"),
+  { at: "2026-12-04T12:00:00+00:00", kind: "other" },
+  { kind: "ingested" },
+  null,
+]);
+assert.strictEqual(Hub.wikiIngestedToday(dec4Insights, "2026-12-04"), 3);
+var jul4Insights = insightFile([
+  // 23:30 UTC is 00:30 the next morning in Lisbon (WEST, UTC+1).
+  insightRow("2026-07-03T23:30:00Z", "ingested"),
+  insightRow("2026-07-03T22:30:00Z", "ingested"),
+  insightRow("2026-07-04T22:59:59Z", "ingested"),
+  insightRow("2026-07-04T23:00:00Z", "ingested"),
+  insightRow("2026-07-04T12:00:00+01:00", "skipped"),
+  insightRow("2026-07-04T00:00:00+01:00", "ingested"),
+]);
+assert.strictEqual(Hub.wikiIngestedToday(jul4Insights, "2026-07-04"), 3);
+assert.strictEqual(Hub.wikiIngestedToday(insightFile([
+  insightRow("2026-10-24T23:30:00Z", "ingested"),
+  insightRow("2026-10-24T22:30:00Z", "ingested"),
+  insightRow("2026-10-25T00:30:00Z", "skipped"),
+]), "2026-10-25"), 1);
+assert.strictEqual(Hub.wikiIngestedToday(insightFile([]), "2026-12-04"), 0);
+assert.strictEqual(Hub.wikiIngestedToday({ entries: [] }, "2026-12-04"), 0);
+assert.strictEqual(Hub.wikiIngestedToday(null, "2026-12-04"), 0);
+assert.strictEqual(Hub.wikiIngestedToday({}, "2026-12-04"), 0);
+var fiveToday = [];
+var fiveI;
+for (fiveI = 0; fiveI < 5; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:33+00:00", "ingested"));
+for (fiveI = 0; fiveI < 4; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:33+00:00", "skipped"));
+assert.strictEqual(Hub.wikiIngestedToday(insightFile(fiveToday), "2026-12-04"), 5);
+var insightSources = baseSources();
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+insightSources.wikiInsights = insightFile(fiveToday);
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "5 today");
+insightSources.wikiInsights = insightFile([]);
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "0 today");
+insightSources.wikiInsightsError = true;
+insightSources.wikiInsights = insightFile(fiveToday);
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+var insightsTileAt = html.indexOf('data-tile="wiki-insights"');
+var insightsTile = html.slice(insightsTileAt, html.indexOf("</a>", insightsTileAt));
+assert.ok(insightsTile.indexOf(">Open<") !== -1);
+assert.ok(hubSrc.indexOf('["wikiInsights", "wiki-insights-agent"]') !== -1);
+
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });
