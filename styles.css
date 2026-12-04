@@ -531,12 +531,15 @@ summary.is-soon::after {
   margin-top: 16px;
 }
 
+/* Icon and label share the first row. Count and the year strip sit on the next. */
 .tile {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 8px;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 8px;
+  row-gap: 8px;
+  align-content: start;
+  align-items: center;
   min-height: 72px;
   padding: 12px;
   border-radius: 16px;
@@ -552,31 +555,45 @@ summary.is-soon::after {
   background: color-mix(in srgb, var(--area) 10%, hsl(var(--card) / 0.94));
 }
 
-/* No session count, so the icon and label stay aligned with the counted tiles. */
-.tile[data-tile="speaking"] {
-  justify-content: flex-start;
-}
-
 .tile-art {
+  grid-column: 1;
+  grid-row: 1;
   width: 52px;
   height: 52px;
-  flex: none;
+  justify-self: start;
+  align-self: center;
   object-fit: contain;
 }
 
 .tile-copy {
+  grid-column: 1 / -1;
+  grid-row: 2;
   min-width: 0;
   width: 100%;
 }
 
 .tile-name {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: stretch;
+  min-width: 0;
   display: block;
+  /* Full size until the column beside the icon is narrower than the longest word. */
   font-size: 0.72rem;
+  font-size: clamp(0.52rem, (100cqi - 60px) / 6.25, 0.72rem);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  text-align: left;
   color: var(--muted-text);
   line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+/* A touch tighter than the app list so a long one-word label stays with its emoji. */
+.tile-name .row-emoji {
+  margin-right: 0.2em;
 }
 
 .tile[data-area] .tile-name {
@@ -597,7 +614,7 @@ summary.is-soon::after {
   grid-template-columns: repeat(13, minmax(0, 1fr));
   gap: 2px;
   width: 100%;
-  margin-top: 7px;
+  margin-top: 0;
 }
 
 .year-cell {
