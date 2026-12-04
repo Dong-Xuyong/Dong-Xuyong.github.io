@@ -815,6 +815,28 @@
     return saw ? count : null;
   }
 
+  // wiki-insights-agent.json entries: { at, kind: "ingested" | "skipped" }.
+  // Count ingested rows whose timestamp falls on today in Europe/Lisbon.
+  function wikiIngestedToday(file, today) {
+    var entries;
+    var count = 0;
+    var i;
+    var row;
+    var parsed;
+    if (typeof today !== "string") return 0;
+    entries = isRecord(file) ? file.entries : null;
+    if (!Array.isArray(entries)) return 0;
+    for (i = 0; i < entries.length; i++) {
+      row = entries[i];
+      if (!isRecord(row) || row.kind !== "ingested") continue;
+      if (typeof row.at !== "string") continue;
+      parsed = Date.parse(row.at.trim());
+      if (isNaN(parsed)) continue;
+      if (lisbonDay(new Date(parsed)) === today) count += 1;
+    }
+    return count;
+  }
+
   // chinese-library.json journey.events: { date, type: "study", count }.
   // Sum today's study count. The app stores one rolling event per local date.
   // Without that log, count srs cards whose last timestamp is today in Lisbon.
@@ -1250,6 +1272,11 @@
     return "—";
   }
 
+  function wikiInsightsTile(sources, today) {
+    if (!sources || sources.wikiInsightsError || !isRecord(sources.wikiInsights)) return "Open";
+    return wikiIngestedToday(sources.wikiInsights, today) + " today";
+  }
+
   function tileCounts(sources, report, today) {
     var items = report && Array.isArray(report.items) ? report.items : [];
     return {
@@ -1259,6 +1286,7 @@
       career: careerTile(sources),
       mandarin: cardsTile(sources, items, "chinese", "chineseError", today),
       referee: refereeTile(sources, today),
+      "wiki-insights": wikiInsightsTile(sources, today),
     };
   }
 
@@ -1523,6 +1551,7 @@
       ["nutrition", "nutrition"],
       ["streetlifting", "streetlifting"],
       ["wiki", "wiki-flashcards"],
+      ["wikiInsights", "wiki-insights-agent"],
       ["chinese", "chinese-library"],
       ["piano", "piano"],
       ["referee", "referee-games"],
@@ -1555,6 +1584,11 @@
         // A failed career read must not mark the other checks unknown.
         if (result.key === "career") {
           sources.careerError = result.error;
+          return;
+        }
+        // A failed wiki-insights read leaves that tile on Open.
+        if (result.key === "wikiInsights") {
+          sources.wikiInsightsError = result.error;
           return;
         }
         if (result.key === "journal") sources.journalError = result.error;
@@ -1679,6 +1713,7 @@
     resolveDayType: resolveDayType,
     cardQuota: cardQuota,
     wikiReviewedToday: wikiReviewedToday,
+    wikiIngestedToday: wikiIngestedToday,
     chineseReviewedToday: chineseReviewedToday,
     wikiDueCount: wikiDueCount,
     chineseDueCount: chineseDueCount,
