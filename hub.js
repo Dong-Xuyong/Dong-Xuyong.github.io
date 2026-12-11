@@ -194,23 +194,45 @@
   }
 
   // journal.json quotes["YYYY-MM-DD"].text, and .author when that string
-  // is set. Same file as Journal (Dong-Xuyong/journal). Empty when the day
-  // has no quote. The card shows the whole quote and author.
+  // is set. Same file as Journal (Dong-Xuyong/journal). Today is the
+  // Europe/Lisbon date from todayKey. A day with no quote yet keeps the
+  // latest earlier quote, so the card stays filled until the new one is
+  // published. Future dates are never shown. The card shows the whole quote
+  // and author.
   var JOURNAL_CARD_EMPTY = "Journal · write today";
 
+  function isDayKey(value) {
+    return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  }
+
+  function quoteBody(quote) {
+    if (!isRecord(quote) || typeof quote.text !== "string") return "";
+    return quote.text.replace(/\s+/g, " ").trim();
+  }
+
   function dayQuote(file, today) {
-    var quote;
+    var quotes;
+    var keys;
+    var i;
+    var key;
+    var best;
     if (!isRecord(file) || !isRecord(file.quotes)) return null;
-    quote = file.quotes[today];
-    return isRecord(quote) ? quote : null;
+    quotes = file.quotes;
+    if (quoteBody(quotes[today])) return quotes[today];
+    if (!isDayKey(today)) return null;
+    keys = Object.keys(quotes);
+    best = "";
+    for (i = 0; i < keys.length; i++) {
+      key = keys[i];
+      if (!isDayKey(key) || key >= today) continue;
+      if (!quoteBody(quotes[key])) continue;
+      if (key > best) best = key;
+    }
+    return best ? quotes[best] : null;
   }
 
   function quoteOfDay(file, today) {
-    var quote = dayQuote(file, today);
-    var text;
-    if (!quote || typeof quote.text !== "string") return "";
-    text = quote.text.replace(/\s+/g, " ").trim();
-    return text;
+    return quoteBody(dayQuote(file, today));
   }
 
   function quoteAuthor(file, today) {
