@@ -462,7 +462,7 @@ assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=21") !== -1);
+assert.ok(html.indexOf("hub.js?v=22") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/reps.json") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/index.json") !== -1);
 assert.ok(hubSrc.indexOf('getItem("speaking-done:" + today) === "1"') !== -1);
@@ -506,7 +506,7 @@ assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-16": "plain" } }, today),
 assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-16": { text: "" } } }, today), "");
 assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-16": { text: "   " } } }, today), "");
 assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-16": { text: 3 } } }, today), "");
-assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-15": { text: "Yesterday" } } }, today), "");
+assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-15": { text: "Yesterday" } } }, today), "Yesterday");
 assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-16": { text: "  Stay.\nToday.  " } } }, today), "Stay. Today.");
 assert.strictEqual(Hub.journalCardText(null, today), "Journal · write today");
 assert.strictEqual(Hub.journalCardText({ quotes: {} }, today), "Journal · write today");
@@ -770,6 +770,52 @@ var insightsTileAt = html.indexOf('data-tile="wiki-insights"');
 var insightsTile = html.slice(insightsTileAt, html.indexOf("</a>", insightsTileAt));
 assert.ok(insightsTile.indexOf(">Open<") !== -1);
 assert.ok(hubSrc.indexOf('["wikiInsights", "wiki-insights-agent"]') !== -1);
+
+// 24. Quote stays up until today's is published. Today is the Lisbon date.
+var carriedQuotes = {
+  quotes: {
+    "2026-10-14": { text: "Older", author: "Epictetus" },
+    "2026-10-15": { text: "  Yesterday.\nStill.  ", author: "  Seneca  " },
+    "2026-10-17": { text: "Tomorrow", author: "Future" },
+    "note": { text: "Not a date", author: "Nobody" },
+  },
+};
+assert.strictEqual(Hub.quoteOfDay(carriedQuotes, today), "Yesterday. Still.");
+assert.strictEqual(Hub.quoteAuthor(carriedQuotes, today), "Seneca");
+assert.strictEqual(Hub.journalCardText(carriedQuotes, today), "Yesterday. Still.\n— Seneca");
+var publishedQuotes = {
+  quotes: {
+    "2026-10-15": { text: "Yesterday", author: "Seneca" },
+    "2026-10-16": { text: "Stay.", author: "Marcus Aurelius" },
+    "2026-10-17": { text: "Tomorrow", author: "Future" },
+  },
+};
+assert.strictEqual(Hub.quoteOfDay(publishedQuotes, today), "Stay.");
+assert.strictEqual(Hub.quoteAuthor(publishedQuotes, today), "Marcus Aurelius");
+assert.strictEqual(Hub.journalCardText(publishedQuotes, today), "Stay.\n— Marcus Aurelius");
+assert.strictEqual(Hub.quoteOfDay({ quotes: {} }, today), "");
+assert.strictEqual(Hub.quoteAuthor({ quotes: {} }, today), "");
+assert.strictEqual(Hub.quoteOfDay(null, today), "");
+assert.strictEqual(Hub.journalCardText({ quotes: {} }, today), "Journal · write today");
+assert.strictEqual(Hub.quoteOfDay({ quotes: { "2026-10-17": { text: "Tomorrow", author: "Future" } } }, today), "");
+assert.strictEqual(Hub.quoteAuthor({ quotes: { "2026-10-17": { text: "Tomorrow", author: "Future" } } }, today), "");
+assert.strictEqual(Hub.journalCardText({ quotes: { "2026-10-17": { text: "Tomorrow", author: "Future" } } }, today), "Journal · write today");
+var skippedBlank = {
+  quotes: {
+    "2026-10-14": { text: "Older", author: "Epictetus" },
+    "2026-10-15": { text: "   " },
+    "2026-10-16": { text: "" },
+    "2026-10-18": { text: "Later", author: "Future" },
+  },
+};
+assert.strictEqual(Hub.quoteOfDay(skippedBlank, today), "Older");
+assert.strictEqual(Hub.quoteAuthor(skippedBlank, today), "Epictetus");
+// 11 Dec 2026 is WET (UTC+0): local midnight and UTC midnight are the same day.
+assert.strictEqual(Hub.todayKey(new Date("2026-12-11T00:30:00Z")), "2026-12-11");
+assert.strictEqual(Hub.todayKey(new Date("2026-12-10T23:30:00Z")), "2026-12-10");
+// WEST (UTC+1): 00:30 in Lisbon is still the previous UTC calendar day.
+assert.strictEqual(Hub.todayKey(new Date("2026-07-14T23:30:00Z")), "2026-07-15");
+assert.strictEqual(new Date("2026-07-14T23:30:00Z").toISOString().slice(0, 10), "2026-07-14");
 
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });
