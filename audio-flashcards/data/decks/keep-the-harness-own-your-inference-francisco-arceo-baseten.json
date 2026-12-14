@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "slug": "keep-the-harness-own-your-inference-francisco-arceo-baseten",
+  "title": "Keep the Harness, Own Your Inference",
+  "insightSlug": "keep-the-harness-own-your-inference-francisco-arceo-baseten",
+  "generatedAt": "2026-12-14T18:40:00+00:00",
+  "transcriptPath": "youtube-wiki/raw/8qaJcrhTraA.md",
+  "timing": {
+    "method": "char-offset",
+    "durationMin": 40
+  },
+  "video": {
+    "id": "8qaJcrhTraA",
+    "title": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+    "url": "https://www.youtube.com/watch?v=8qaJcrhTraA"
+  },
+  "cards": [
+    {
+      "id": "afc_8qaJcrhTraA_01",
+      "question": "What does Francisco say open source gives him?",
+      "answer": "Freedom: the ability not to trust anyone for how he does his job, and to take weights, fine-tune them, and serve them however he wants.",
+      "quote": "open source is freedom. I love America. I love open source. I love the ability to not have to trust anybody or anything for how I do my job. And the ability to take weights, fine tune",
+      "startSec": 48,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=48s"
+      },
+      "conceptSlug": "open-weight-vs-closed-llms"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_02",
+      "question": "What does a stateful Responses API send on each turn?",
+      "answer": "Only the marginal payload for that turn, not the whole history. The server rehydrates the rest.",
+      "quote": "only sending the marginal payload, which is way better than just dumping like a billion lines of, you know, Shakespeare and throwing it at uh over the network, right? Um obviously that's",
+      "startSec": 223,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=223s"
+      },
+      "conceptSlug": "stateful-marginal-turn-api"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_03",
+      "question": "Why does sending only the new turn help long sessions?",
+      "answer": "It cuts network traffic and gives hints for key-value caching and prompt caching. Those gains compound.",
+      "quote": "hints for key-value caching and prompt caching, right? We we know we know that. That's pretty pretty popular and standard now. Um and I I talked this about this a little bit before,",
+      "startSec": 259,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=259s"
+      },
+      "conceptSlug": "kv-cache-agent-latency"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_04",
+      "question": "Where does a coding agent's loop actually run?",
+      "answer": "In two runtimes: the client harness runs local tools, and the server runs its own agentic loop.",
+      "quote": "agent's loop spans two runtimes here, the harness runtime, what's happening locally on the client, and then the server, which is the the the agentic loop that's happening, right? And",
+      "startSec": 521,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=521s"
+      },
+      "conceptSlug": "two-runtime-agent-loop"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_05",
+      "question": "What are managed agents, in Francisco's words?",
+      "answer": "Harnesses deployed as servers. He says the API is becoming the runtime.",
+      "quote": "managed agents are now servers, right? So you can now have you know, OpenAI managed agents, Anthropic managed agents. So what does that mean? They're taking the harness and deploying",
+      "startSec": 543,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=543s"
+      },
+      "conceptSlug": "two-runtime-agent-loop"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_06",
+      "question": "Who can compact a long Responses API session?",
+      "answer": "The server. OpenAI will auto-compact for you, and the compaction API summarizes the past and issues a new response id.",
+      "quote": "it does auto compaction where OpenAI will auto compact for you. And it was said earlier today um uh by one of my colleagues actually Philip uh during his talk. But you know compaction",
+      "startSec": 663,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=663s"
+      },
+      "conceptSlug": "server-side-compaction"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_07",
+      "question": "What must survive a compaction, and what can go?",
+      "answer": "Keep task constraints, unfinished work, retrieved source documents, and tool results. Compress log information that is superfluous to the goal.",
+      "quote": "log information that's really superfluous to actually your goal. Uh and so in in this example, you know, we did the compaction and then, you know, it worked. And I'll I'll save you",
+      "startSec": 1780,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1780s"
+      },
+      "conceptSlug": "server-side-compaction"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_08",
+      "question": "Why does Francisco call hosted file search the easiest RAG API?",
+      "answer": "Search no longer happens on the client. You do not partition, chunk, and embed the data yourself. The server does it.",
+      "quote": "easiest rag API you could ever get. And because all of the search is no longer happening on the client, you don't have to like partition, chunk, embed all your data. You can just throw",
+      "startSec": 777,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=777s"
+      },
+      "conceptSlug": "hosted-file-search-rag"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_09",
+      "question": "Which Responses API tool hides chunking and embedding?",
+      "answer": "The file search tool. You upload files and the platform searches them.",
+      "quote": "file search tool that you can use that gives you like the easiest rag API you could ever get. And because all of the search is no longer happening on the client, you don't have to like",
+      "startSec": 774,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=774s"
+      },
+      "conceptSlug": "hosted-file-search-rag"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_10",
+      "question": "What three parts does Francisco say agent memory needs?",
+      "answer": "Good search, a database so conversations stay persistent, and a compaction protocol done really well. Memory is a system, not one feature.",
+      "quote": "memory is now becoming a core system uh not just a single feature. I mentioned how we can do it today within VLM Agentic API um and there is a lot to it. You need like good search.",
+      "startSec": 1320,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1320s"
+      },
+      "conceptSlug": "memory-as-system"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_11",
+      "question": "What is disaggregated serving in this talk?",
+      "answer": "Splitting inference layers because some work is CPU-bound and some is GPU-bound. Prefill and decode can run on separate pods.",
+      "quote": "this whole thing is called a disaggregated deployment. So for those of you who aren't familiar, disaggregated serving is breaking down the different layers of inference because some",
+      "startSec": 1916,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1916s"
+      },
+      "conceptSlug": "cpu-gpu-disaggregated-agent-serving"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_12",
+      "question": "Why keep the agent server off the GPUs?",
+      "answer": "State hydration and tool calling are CPU-bound. Doing them on GPUs wastes GPU cycles.",
+      "quote": "state hydration, tool calling, that's CPU bound. So you can actually do better with your agentic workloads than wasting GPU cycles on any of that stuff. So it's really important for",
+      "startSec": 1937,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1937s"
+      },
+      "conceptSlug": "cpu-gpu-disaggregated-agent-serving"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_13",
+      "question": "Why do agent swarms want a shared cache prefix?",
+      "answer": "A cold start wastes compute. Branching a thousand agents from a shared checkpoint saves compute and time.",
+      "quote": "the world has adopted agent swarms because I guess that sounds worse. Uh whatever. Uh and so going back to like the APIs that we know, well these things are using the containers API,",
+      "startSec": 2064,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=2064s"
+      },
+      "conceptSlug": "kv-cache-agent-latency"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_14",
+      "question": "What future does Francisco want for inference?",
+      "answer": "People own their inference and their AI, with open weights they can fine-tune and serve, instead of an opaque middle server.",
+      "quote": "own their own inference and their own AI. And so I want to go to start with like a kind of illustrative example, a thing that we probably all have done. You know, you go to Codex and",
+      "startSec": 86,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=86s"
+      },
+      "conceptSlug": "open-weight-vs-closed-llms"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_15",
+      "question": "Which databases does his Agentic API use for state?",
+      "answer": "SQLite for a local machine, and PostgreSQL when you want to distribute and scale it.",
+      "quote": "We support SQLite so you can run it locally on your machine and we support PostgreSQL so you can actually support uh and and and distribute it and on and scale it however you want and",
+      "startSec": 1243,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1243s"
+      },
+      "conceptSlug": "memory-as-system"
+    },
+    {
+      "id": "afc_8qaJcrhTraA_16",
+      "question": "Does server-side compaction throw away the old run?",
+      "answer": "No. The server keeps the full execution history for audit, and the compacted view is what the next turn uses.",
+      "quote": "full history is retained, right? So on the server, we actually retain the full execution history, which is nice and convenient for auditability, for traceability, for you know, if you",
+      "startSec": 1814,
+      "source": {
+        "videoTitle": "Keep the Harness, Own Your Inference — Francisco Javier Arceo, Baseten",
+        "videoUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA",
+        "atUrl": "https://www.youtube.com/watch?v=8qaJcrhTraA&t=1814s"
+      },
+      "conceptSlug": "server-side-compaction"
+    }
+  ]
+}
