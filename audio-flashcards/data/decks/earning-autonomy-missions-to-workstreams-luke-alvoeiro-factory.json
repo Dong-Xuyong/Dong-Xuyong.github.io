@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "slug": "earning-autonomy-missions-to-workstreams-luke-alvoeiro-factory",
+  "title": "Earning Autonomy: Missions to Workstreams",
+  "insightSlug": "earning-autonomy-missions-to-workstreams-luke-alvoeiro-factory",
+  "generatedAt": "2026-12-14T18:40:00+00:00",
+  "transcriptPath": "youtube-wiki/raw/PEkRWqhBbl4.md",
+  "timing": {
+    "method": "char-offset",
+    "durationMin": 16
+  },
+  "video": {
+    "id": "PEkRWqhBbl4",
+    "title": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+    "url": "https://www.youtube.com/watch?v=PEkRWqhBbl4"
+  },
+  "cards": [
+    {
+      "id": "afc_PEkRWqhBbl4_01",
+      "question": "How do the teams getting the most from coding agents raise autonomy?",
+      "answer": "Gradually, one checkpoint at a time, until the setup starts to look like a software factory. They do not hand over the most sensitive work on day one.",
+      "quote": "ramping up autonomy gradually, one checkpoint at a time until what they have starts to resemble a software factory. So for those who don't know us, Factory is a platform that builds",
+      "startSec": 17,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=17s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_02",
+      "question": "What is a signal in Factory's loop?",
+      "answer": "Anything that says how the software should evolve, such as a Sentry alert or an idea on Slack.",
+      "quote": "A signal is really like anything that tells you how your software should evolve. So that could be you know a sentry alert or someone's idea on Slack. Every signal goes through the same",
+      "startSec": 62,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=62s"
+      },
+      "conceptSlug": "signal-inventory"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_03",
+      "question": "What should a software factory standardize?",
+      "answer": "The process every signal goes through, not the output.",
+      "quote": "you standardize you standardize the the process, not the output. So we built that platform on five foundations. It has to be transparent, modular, governable, efficient, and frontier.",
+      "startSec": 74,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=74s"
+      },
+      "conceptSlug": "signal-inventory"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_04",
+      "question": "What is programmatic tool calling, or code mode?",
+      "answer": "Instead of one tool call per model turn, the model writes a small program that runs many tools in one go.",
+      "quote": "programmatic tool calling, also known as code mode. Instead of calling one tool, waiting on the model, and then calling the next, we have the model write a small program that executes",
+      "startSec": 294,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=294s"
+      },
+      "conceptSlug": "code-mode-agents"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_05",
+      "question": "What did the 150-ticket example cost in tokens?",
+      "answer": "The normal way was about 30 inference requests and a million tokens. One generated program used about 60k tokens.",
+      "quote": "you actually only have like 60k tokens. It runs much faster, and the model only sees what is actually relevant to the task, the the the fact whether it was like successful or not. So",
+      "startSec": 323,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=323s"
+      },
+      "conceptSlug": "code-mode-agents"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_06",
+      "question": "What is a workstream?",
+      "answer": "A standing goal with a team of agents. It has an identity, an environment, and memory, and an orchestrator runs it.",
+      "quote": "something that we call a work stream. It's a standing goal with a team of agents to support it. It has this goal, it has an identity, an environment that it runs on, and memory. A new",
+      "startSec": 464,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=464s"
+      },
+      "conceptSlug": "orchestrator-workstream"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_07",
+      "question": "What does the workstream orchestrator do?",
+      "answer": "It acts like a scheduler: delegate first, give each agent an area of ownership, and send later tasks to the agent that already owns that area.",
+      "quote": "At the center of every work stream is an orchestrator, and its job looks a lot like a scheduler in an OS. Unlike the graph that we started with, it assembles its agents in whatever",
+      "startSec": 491,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=491s"
+      },
+      "conceptSlug": "orchestrator-workstream"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_08",
+      "question": "What does L1 autonomy require a human to review?",
+      "answer": "The spec, the PR, and the merge. The workstream pauses at each of those.",
+      "quote": "At L1, the work stream pauses for human review at the spec creation, at the PR, and before hitting merge. But you know, as you level up that the those levels of autonomy, you can get",
+      "startSec": 593,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=593s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_09",
+      "question": "What changes at L4?",
+      "answer": "The workstream auto-merges by default. You raise the level only after the work lands at the quality you expect.",
+      "quote": "L4 where you're auto merging everything by default. The owner gets to set the level, but the confidence to raise it comes from watching the work. So when proposed changes are accurate",
+      "startSec": 604,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=604s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_10",
+      "question": "Why do workstreams share a file system?",
+      "answer": "So agents keep memory and skills, later PRs get better, and a new agent does not repeat the last agent's mistakes.",
+      "quote": "shared file system. Agents are are encouraged to keep memory and version skills and so their PRs get better over time. They're also proactive and they go looking for context that they're",
+      "startSec": 645,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=645s"
+      },
+      "conceptSlug": "shared-agent-file-system"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_11",
+      "question": "How does the risk judge stop a PR from rewriting its own rules?",
+      "answer": "It reads its policy from the mainline branch, so the change under review cannot rewrite the rules it is judged by.",
+      "quote": "it reads its policy from our mainline branch so that the change can't rewrite the rules that it's being judged by. Every week Android mines the review comments and goes through and",
+      "startSec": 739,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=739s"
+      },
+      "conceptSlug": "policy-from-mainline-risk-judge"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_12",
+      "question": "What is the regret-free merge rate?",
+      "answer": "The share of changes that merge and never need a revert or a follow-up fix. Factory measures it for droid-written and human-written PRs side by side.",
+      "quote": "regret-free merge rate, the share of changes that merge and never need a revert or follow-up fix. We measure it for Droid-written and human-written PRs side by side. And it's the same",
+      "startSec": 776,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=776s"
+      },
+      "conceptSlug": "regret-free-merge-rate"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_13",
+      "question": "What bar has to be met before agent PRs merge on their own?",
+      "answer": "The same bar as self-driving cars: let them merge once AI-written changes break things less often than human ones, and you can measure that.",
+      "quote": "once they crashed less often than human-driven ones did. And so once AI-written changes break things less often than human ones, and you can actually measure that, then you can let",
+      "startSec": 794,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=794s"
+      },
+      "conceptSlug": "regret-free-merge-rate"
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_14",
+      "question": "How do review guidelines improve each week?",
+      "answer": "Agents mine the review comments authors actually acted on and pull those into the guidelines.",
+      "quote": "mines the review comments and goes through and figures out which one authors have actually acted on and then pulls them and pulls those into like review guidelines, so that the the",
+      "startSec": 747,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=747s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_15",
+      "question": "What did Factory ship in one October week?",
+      "answer": "About 800 pull requests on the dev branch. Droid wrote 99 percent of them and reviewed all of them.",
+      "quote": "Droid wrote 99% of them and reviewed all of them. Now work landed in one of two ways. It was either a human picking up a signal manually uh or increasingly nowadays it's a work stream",
+      "startSec": 846,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=846s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_PEkRWqhBbl4_16",
+      "question": "What is Luke's first step toward a software factory?",
+      "answer": "Name your signals, pick the one that wastes the most time, and give it to a workstream at L1.",
+      "quote": "pick the one that you waste the most time on. Give it to a work stream on L1 and then set up our validation experience, and then you're well on your way to building software that improves",
+      "startSec": 941,
+      "source": {
+        "videoTitle": "Earning Autonomy: From Missions to Workstreams — Luke Alvoeiro, Factory",
+        "videoUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4",
+        "atUrl": "https://www.youtube.com/watch?v=PEkRWqhBbl4&t=941s"
+      },
+      "conceptSlug": "signal-inventory"
+    }
+  ]
+}

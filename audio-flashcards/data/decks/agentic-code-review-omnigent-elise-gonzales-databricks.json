@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "slug": "agentic-code-review-omnigent-elise-gonzales-databricks",
+  "title": "Agentic Code Review with Omnigent",
+  "insightSlug": "agentic-code-review-omnigent-elise-gonzales-databricks",
+  "generatedAt": "2026-12-14T18:40:00+00:00",
+  "transcriptPath": "youtube-wiki/raw/TqWEJhxcWzk.md",
+  "timing": {
+    "method": "char-offset",
+    "durationMin": 63
+  },
+  "video": {
+    "id": "TqWEJhxcWzk",
+    "title": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+    "url": "https://www.youtube.com/watch?v=TqWEJhxcWzk"
+  },
+  "cards": [
+    {
+      "id": "afc_TqWEJhxcWzk_01",
+      "question": "Why can't humans review every PR on Omnigent anymore?",
+      "answer": "The open-source repo saw about 4,400 PRs in a month. Elise says it is not tenable for a human to review that many.",
+      "quote": "4,400 PRs over the last just month, which is a lot for a team to manage. This is very different than a few years ago where people were writing code by hand. We weren't getting nearly",
+      "startSec": 91,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=91s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_02",
+      "question": "What changed compared with reviewing hand-written code?",
+      "answer": "A few years ago a human review was tenable. With generated code, the same human pass over thousands of PRs is not.",
+      "quote": "not tenable to have a human go and review 4,400 PRs over the course of a month. There's a lot that's happening inside each of those. There's a lot of nuance involved in them, testing",
+      "startSec": 112,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=112s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_03",
+      "question": "How should agents and people split PR work?",
+      "answer": "Agents take a first pass. People keep the decisions that matter: is the bug real, and is this the direction the product should move?",
+      "quote": "getting a first pass from agents and incorporating decisions by people where those decisions really matter. At this point, I think a lot of the bottleneck we have is in human attention.",
+      "startSec": 199,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=199s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_04",
+      "question": "Which product questions still belong to a person?",
+      "answer": "Whether you want the change, whether the bug is correct, whether it is the direction to move, and whether the architecture is right.",
+      "quote": "Is this the right architectural design? And so each of these causes a lot of work for a team, and we've experienced that directly with trying to manage this open source project, make",
+      "startSec": 146,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=146s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_05",
+      "question": "What does the workshop build end to end?",
+      "answer": "An experience that runs both Claude Code and Codex on a PR and suggests repairs.",
+      "quote": "use both Claude Code and Codex on a PR, suggest repairs for it, and show you how to start mixing and matching different harnesses and models as you look to automate more and more of",
+      "startSec": 52,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=52s"
+      },
+      "conceptSlug": "cross-vendor-agent-review"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_06",
+      "question": "What is cross-vendor review in the Omnigent demo?",
+      "answer": "The same review runs in a Claude Code harness with Sonnet and again in Codex, then the outputs are consolidated.",
+      "quote": "Claude code harness um with Sonnet. And then it's going to also run the same review uh against Codex using uh GPT-Sol. And then it's going to review the outputs of them and create a",
+      "startSec": 1680,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=1680s"
+      },
+      "conceptSlug": "cross-vendor-agent-review"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_07",
+      "question": "What happens after the two harnesses finish?",
+      "answer": "Something reviews both outputs and writes one consolidated pull-request review.",
+      "quote": "create a consolidated of the pull request. It's going to take a couple minutes for the compute to provision. Um and then once this is done, you'll uh you'll see the output. Anybody",
+      "startSec": 1694,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=1694s"
+      },
+      "conceptSlug": "cross-vendor-agent-review"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_08",
+      "question": "How are Omnigent review agents defined?",
+      "answer": "In a declarative YAML file, so a team can point an agent at the checks that matter for their PRs.",
+      "quote": "custom agents defined really simply with a declarative YAML file, but they can look for really specific things on top of a PR. So, for example, we have a team that builds connectors.",
+      "startSec": 498,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=498s"
+      },
+      "conceptSlug": "yaml-reviewed-agents"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_09",
+      "question": "What should a review focus line ask for?",
+      "answer": "Production readiness, backward compatibility, failure handling, and missing tests, with priority on what could break existing users.",
+      "quote": "production readiness, backward compatibility, failure handling, and missing tests, prioritize issues that could break existing users, and for each finding, cite file lined evidence,",
+      "startSec": 2072,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=2072s"
+      },
+      "conceptSlug": "review-focus-prompt"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_10",
+      "question": "What should every AI review finding include?",
+      "answer": "Evidence, the impact, and a test that would catch it.",
+      "quote": "explain the impact and suggest a test that would catch it. Skip style only feedback. If you notice, the previous review did have a number of non-blocking feedback elements which were",
+      "startSec": 2086,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=2086s"
+      },
+      "conceptSlug": "review-focus-prompt"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_11",
+      "question": "How do you stop an AI reviewer from nitpicking style?",
+      "answer": "Add 'skip style only feedback' to the focus line. The style nits dropped on the next run.",
+      "quote": "Skip style only feedback. If you notice, the previous review did have a number of non-blocking feedback elements which were style related. So now we're telling it, we don't actually",
+      "startSec": 2091,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=2091s"
+      },
+      "conceptSlug": "review-focus-prompt"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_12",
+      "question": "Is a hook-enforced policy enough to keep agents safe?",
+      "answer": "No. Bradford says a policy is not a sandbox. Block the actions you must never allow with a real sandbox.",
+      "quote": "this is not a sandbox. This is a policy. So if there are actions that you absolutely want to want to block, that's when we encourage you to use sandboxes. Okay? Best strategy is always",
+      "startSec": 3117,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=3117s"
+      },
+      "conceptSlug": "policy-is-not-a-sandbox"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_13",
+      "question": "Where can sandbox checks live so every harness shares them?",
+      "answer": "At the OS level. They check every action and apply to all harnesses, so you do not re-implement them per tool.",
+      "quote": "sandbox policies as well at the OS level. They can check every action and this applies to all the different harnesses. So you don't have to re-implement these every time you want to",
+      "startSec": 345,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=345s"
+      },
+      "conceptSlug": "policy-is-not-a-sandbox"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_14",
+      "question": "What bug did the agent catch in the Omnigent example?",
+      "answer": "A bug where require-terminal-exit could permanently lose replies while awaiting delivery, the kind of bug an engineer would struggle to find alone.",
+      "quote": "can permanently lose replies while awaiting delivery. But there was an important key bug in here that would have been really hard for an engineer to find on their own if they weren't",
+      "startSec": 260,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=260s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_15",
+      "question": "What runs first when a new issue shows up in the repair flow?",
+      "answer": "An agent tries to reproduce the issue, then a resolver can propose a fix for maintainers.",
+      "quote": "reproduce the issue. So can we get a consistent repo of that issue? Um and then can we also then pass that reproduction along to this OmniResolve agent that works on actually fixing",
+      "startSec": 3575,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=3575s"
+      },
+      "conceptSlug": "repro-first-issue-agent"
+    },
+    {
+      "id": "afc_TqWEJhxcWzk_16",
+      "question": "What did automating the repair flow change for maintainers?",
+      "answer": "A lot of the flow is automated so engineers are out of the way of getting issues fixed, and maintainers still see the result.",
+      "quote": "move the engineers out of the way of getting these issues fixed, and help us uh make sure our maintainers and folks who are contributing are able to get their changes into the product",
+      "startSec": 3617,
+      "source": {
+        "videoTitle": "Agentic Code Review with Omnigent — Elise Gonzales & Bradford Chang, Databricks",
+        "videoUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk",
+        "atUrl": "https://www.youtube.com/watch?v=TqWEJhxcWzk&t=3617s"
+      },
+      "conceptSlug": "repro-first-issue-agent"
+    }
+  ]
+}

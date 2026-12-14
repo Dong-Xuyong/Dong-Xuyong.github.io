@@ -421,6 +421,7 @@ while ((tileMatch = tileRe.exec(html))) tileOrder.push(tileMatch[1]);
 assert.deepStrictEqual(tileOrder, [
   "wiki-insights",
   "study",
+  "audio",
   "health",
   "speaking",
   "mandarin",
@@ -429,6 +430,8 @@ assert.deepStrictEqual(tileOrder, [
   "skills",
   "year-review",
 ]);
+assert.ok(html.indexOf('data-tile="audio" href="/audio-flashcards/"') !== -1);
+assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Audio cards</a>') !== -1);
 assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
 assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);

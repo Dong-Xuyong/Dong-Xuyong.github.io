@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta name="description" content="Audio flashcards from Dong's Wiki Insights videos" />
+  <title>Audio cards</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
+  <link rel="stylesheet" href="/ui/shell.css?v=1" />
+  <link rel="stylesheet" href="app.css?v=2" />
+  <script src="/dong-ui/theme.js?v=6"></script>
+</head>
+<body class="dx">
+  <header class="dx-header">
+    <a class="dx-home" href="/" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+    </a>
+    <h1 class="dx-title">Audio cards</h1>
+    <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
+  </header>
+
+  <main class="af-main">
+    <p id="sync-status" class="af-status" role="status">Loading…</p>
+    <div class="af-tabs" role="tablist" aria-label="Audio cards">
+      <button type="button" data-tab="practice" aria-current="page">Practice</button>
+      <button type="button" data-tab="decks">Decks</button>
+    </div>
+
+    <div id="view-practice">
+      <section id="study-idle" aria-label="Practice">
+        <div class="dx-card practice-goal">
+          <div class="goal-ring" id="goal-ring" role="img" aria-label="0 of 20 cards reviewed today">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="goal-ring-track" cx="60" cy="60" r="46"></circle>
+              <circle class="goal-ring-value" id="goal-ring-value" cx="60" cy="60" r="46"></circle>
+            </svg>
+            <div class="goal-ring-label">
+              <strong id="goal-count">0/20</strong>
+              <span>today</span>
+              <span id="goal-extra" hidden></span>
+            </div>
+          </div>
+          <h2 class="study-title">Practice</h2>
+          <p class="practice-streak" id="practice-streak">🔥 Streak starts when you finish 20</p>
+          <p class="study-lead" id="study-lead">20 cards today. Due cards are waiting.</p>
+          <label class="af-field">
+            Deck
+            <select id="deck-select">
+              <option value="">All decks</option>
+            </select>
+          </label>
+          <button type="button" id="study-more-card" class="af-primary" data-study-more hidden>Study more</button>
+        </div>
+        <button type="button" id="study-start" class="af-primary">
+          <span id="study-start-meta">0/20 today</span> · Start
+        </button>
+        <div id="practice-done" class="dx-card practice-goal" hidden>
+          <p id="practice-done-text">Daily goal complete. 20/20.</p>
+          <button type="button" id="study-more" class="af-primary" data-study-more>Study more</button>
+        </div>
+      </section>
+
+      <section id="study-session" hidden aria-label="Study session">
+        <button type="button" id="session-exit" class="af-ghost">Close</button>
+        <div class="dx-card study-progress-wrap">
+          <div class="practice-session-row">
+            <p id="study-progress" class="study-progress">0/20</p>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-valuetext="0 of 20">
+            <div id="study-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+        <div id="study-widen" class="dx-card practice-goal" hidden>
+          <p id="study-widen-text"></p>
+          <button type="button" id="study-widen-yes" class="af-primary">Continue with all decks</button>
+          <button type="button" id="study-widen-no" class="af-ghost">Stop here</button>
+        </div>
+        <div id="flashcard" class="dx-card flashcard" role="button" tabindex="0" aria-label="Flashcard, tap to reveal"></div>
+        <button type="button" id="btn-reveal" class="af-ghost">Reveal answer</button>
+        <div id="study-actions" class="rate-row" hidden>
+          <button type="button" class="again" data-rate="again">Again</button>
+          <button type="button" class="hard" data-rate="hard">Hard</button>
+          <button type="button" class="good" data-rate="good">Good</button>
+          <button type="button" class="easy" data-rate="easy">Easy</button>
+        </div>
+      </section>
+    </div>
+
+    <section id="view-decks" hidden aria-label="Decks">
+      <ul id="deck-list" class="deck-list"></ul>
+    </section>
+  </main>
+
+  <script src="/dong-ui/gh-sync.js?v=1"></script>
+  <script src="srs.js?v=1"></script>
+  <script src="daily.js?v=1"></script>
+  <script src="session.js?v=1"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>

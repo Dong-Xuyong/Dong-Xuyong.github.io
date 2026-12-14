@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "slug": "run-company-agent-swarms-karan-vaidya-composio",
+  "title": "Run a Company on Agent Swarms",
+  "insightSlug": "run-company-agent-swarms-karan-vaidya-composio",
+  "generatedAt": "2026-12-14T18:40:00+00:00",
+  "transcriptPath": "youtube-wiki/raw/UexsaUJzmjg.md",
+  "timing": {
+    "method": "char-offset",
+    "durationMin": 23
+  },
+  "video": {
+    "id": "UexsaUJzmjg",
+    "title": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+    "url": "https://www.youtube.com/watch?v=UexsaUJzmjg"
+  },
+  "cards": [
+    {
+      "id": "afc_UexsaUJzmjg_01",
+      "question": "What starts a Composio agent swarm?",
+      "answer": "A trigger. Sometimes that is a cron, such as every 30 minutes. Sometimes it is an event, such as a deploy.",
+      "quote": "they have a trigger in case in some cases it's a cron, it's a loop where okay, every 30 minutes do something. In some cases it gets triggered on an event. So you subscribe to like an",
+      "startSec": 203,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=203s"
+      },
+      "conceptSlug": "agent-swarm-ops-loop"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_02",
+      "question": "What happens after the trigger?",
+      "answer": "Agents fan out across surface areas, read that context, judge what they find, and tag the right human.",
+      "quote": "there is a fan-out of different surface areas that the agents should cover. So it can be, let's say, data dog logs or it can be cloud trail dot dot dot. Like ideally I kind of like",
+      "startSec": 222,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=222s"
+      },
+      "conceptSlug": "agent-swarm-ops-loop"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_03",
+      "question": "Why give each monitoring agent one surface?",
+      "answer": "So their contexts do not conflict. Datadog logs and CloudTrail stay with different agents.",
+      "quote": "one agent per surface area so there is no conflict of attention across these different surface areas. They go through all the context of that surface area. It can be new CVs, attacks,",
+      "startSec": 235,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=235s"
+      },
+      "conceptSlug": "surface-and-pattern-agents"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_04",
+      "question": "How do always-on agents avoid waking people for noise?",
+      "answer": "Clear threats get a ping. Activity that is worth a look but not urgent goes on a queue for the next morning.",
+      "quote": "it adds it to the queue. So the next morning, it publishes the queue so that the human without waking up in the night can look at it in the morning and judge if it needs to do any particular",
+      "startSec": 489,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=489s"
+      },
+      "conceptSlug": "page-now-or-morning-queue"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_05",
+      "question": "When does a human read the non-urgent security queue?",
+      "answer": "The next morning, so they can judge it without being woken in the night.",
+      "quote": "without waking up in the night can look at it in the morning and judge if it needs to do any particular action item. [snorts] And it's running 24 into seven, so like like engineers",
+      "startSec": 494,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=494s"
+      },
+      "conceptSlug": "page-now-or-morning-queue"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_06",
+      "question": "What happened to the time between a patch and an exploit?",
+      "answer": "Karan says it used to be 63 days from patch to exploitation. Now it is minus seven: attacks start before the patch.",
+      "quote": "63 days from a patch to kind of like exploitation to happen, now it's minus seven. So, you don't even have time for a patch to kind of come to like fix your systems. The attack start",
+      "startSec": 348,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=348s"
+      },
+      "conceptSlug": "ai-accelerated-exploitation"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_07",
+      "question": "Who is running most of the attacks he cites?",
+      "answer": "Agents. He says 80 to 90 percent of these attacks are being run by agents, so the defense has to be agents too.",
+      "quote": "80 to 90% of these are attacks are being run by agents. So, you have to have your defense also be done by these agents. And it's kind of like really really fast. It's like these attacks",
+      "startSec": 363,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=363s"
+      },
+      "conceptSlug": "ai-accelerated-exploitation"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_08",
+      "question": "How much access should swarm agents get?",
+      "answer": "Scoped, granular access to many apps. Do not give them write access to production, because they can still be prompt-injected.",
+      "quote": "You can't for example give write access to your production systems like because even like howsoever smart these swarms are uh they still are susceptible to prompt injections or they",
+      "startSec": 671,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=671s"
+      },
+      "conceptSlug": "agent-security-permissions"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_09",
+      "question": "Why is prompt injection a swarm problem?",
+      "answer": "Swarms read untrusted text: CVE feeds, advisories, GitHub issues. Any of that can poison the agent.",
+      "quote": "prompt injection is one of the top LLM risks. So if you are want to deploy your agent swarms across your company, the least you can do is protect them from anything outside that can",
+      "startSec": 756,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=756s"
+      },
+      "conceptSlug": "agent-firewall"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_10",
+      "question": "What is the agent firewall for?",
+      "answer": "A layer that flags malicious input before it reaches the agent, and that can also block a misaligned action going out.",
+      "quote": "you have to have a firewall which can protect them from getting attacked. [snorts] I think these are some stats where I think like like basically specific to security, attackers are",
+      "startSec": 326,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=326s"
+      },
+      "conceptSlug": "agent-firewall"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_11",
+      "question": "Why do agents need protection that web apps used to get from a WAF?",
+      "answer": "They run all the time and are easy to attack. A firewall should screen what goes in and what actions go out.",
+      "quote": "protect them from getting attacked. [snorts] I think these are some stats where I think like like basically specific to security, attackers are obviously using agents to attack you",
+      "startSec": 328,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=328s"
+      },
+      "conceptSlug": "agent-firewall"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_12",
+      "question": "How do you catch an attack that spans many systems?",
+      "answer": "Add pattern-based agents. A surface agent watches one system. A pattern agent follows one attack pattern across surfaces.",
+      "quote": "surface based agents as well as like pattern based agents. So if you find some pattern that has been used in a particular like like attack vector, we use that pattern and create an",
+      "startSec": 1006,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=1006s"
+      },
+      "conceptSlug": "surface-and-pattern-agents"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_13",
+      "question": "What is Karan's first rule for building your own swarm?",
+      "answer": "One surface per agent. Two agents on the same surface fight over context.",
+      "quote": "One like like one surface per agent, you don't want to have multiple agents looking at the same surface area because that can kind of conflict the context. You want to as I was mentioning,",
+      "startSec": 880,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=880s"
+      },
+      "conceptSlug": "surface-and-pattern-agents"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_14",
+      "question": "What triggers the SRE swarm?",
+      "answer": "Production changes. He says about 70 percent of incidents came from a deploy or an environment-variable change.",
+      "quote": "70% of it has been any changes to the production deployment which can be a deploy or any environment variable change or conflict changes, etc. So whenever such things happen, the agent",
+      "startSec": 549,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=549s"
+      },
+      "conceptSlug": "agent-on-call-triage"
+    },
+    {
+      "id": "afc_UexsaUJzmjg_15",
+      "question": "What should you do when a swarm keeps adding agents?",
+      "answer": "Prune duplicates. A research loop can add agents until two of them do the same job, and you should drop the redundant one.",
+      "quote": "these are almost the same agents. You don't need both of them. So you just like kind of reduce that like redundancy and optimize it.",
+      "startSec": 1371,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=1371s"
+      },
+      "conceptSlug": null
+    },
+    {
+      "id": "afc_UexsaUJzmjg_16",
+      "question": "How does he think about swarm token cost?",
+      "answer": "It is still a fraction of salary. He would not worry until it passed about half of that human cost, and he still prunes waste.",
+      "quote": "it's still a fraction of salary cost if I think about it like human cost. So I think at like I mean there was some start where I think different companies have different percentage",
+      "startSec": 1191,
+      "source": {
+        "videoTitle": "What It Takes to Run a Company on Agent Swarms — Karan Vaidya, Composio",
+        "videoUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg",
+        "atUrl": "https://www.youtube.com/watch?v=UexsaUJzmjg&t=1191s"
+      },
+      "conceptSlug": null
+    }
+  ]
+}
