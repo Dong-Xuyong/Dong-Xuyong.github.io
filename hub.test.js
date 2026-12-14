@@ -427,6 +427,7 @@ assert.deepStrictEqual(tileOrder, [
   "referee",
   "compass",
   "skills",
+  "swipe-jobs",
   "year-review",
 ]);
 assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
@@ -435,6 +436,9 @@ assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
 assert.ok(html.indexOf("assets/art/compass.webp") !== -1);
 assert.ok(html.indexOf('href="/compass/"><span class="row-emoji" aria-hidden="true">🧭</span>Compass</a>') !== -1);
 assert.ok(html.indexOf('data-tile="skills" href="/skills/"') !== -1);
+assert.ok(html.indexOf('data-tile="swipe-jobs" href="/job-hunt/swipe/"') !== -1);
+assert.ok(html.indexOf("assets/art/swipe-jobs.svg") !== -1);
+assert.ok(html.indexOf('href="/job-hunt/swipe/"><span class="row-emoji" aria-hidden="true">💼</span>Swipe Jobs</a>') !== -1);
 assert.ok(html.indexOf('data-tile="year-review" href="/year-review/"') !== -1);
 assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year review</a>') !== -1);
 assert.ok(html.indexOf("assets/art/year-review.svg") !== -1);
