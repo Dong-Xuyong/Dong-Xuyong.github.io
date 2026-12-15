@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "deckSlug": "keep-the-harness-own-your-inference-francisco-arceo-baseten",
+  "generatedAt": "2026-12-15T22:00:00Z",
+  "model": "test-fixture",
+  "cards": {
+    "afc_8qaJcrhTraA_01": {
+      "emoji": "🗽",
+      "keywords": ["open source", "Freedom", "fine-tune"],
+      "story": "The weights sit on a machine you can unplug. Francisco treats **open source** as freedom: you do not have to trust anyone else for how the job gets done. You take the model, **fine-tune** it on your own examples, and serve it however you want.\n\nThat **Freedom** is the whole point of keeping the harness. The disk, the recipe, and the switch stay in your hands. 🔧",
+      "storyStyle": "scene",
+      "takeaway": "I keep the harness so the weights, the fine-tune, and the serving stay mine."
+    },
+    "afc_8qaJcrhTraA_02": {
+      "emoji": "📦",
+      "keywords": ["marginal payload", "server"]
+    }
+  }
+}
