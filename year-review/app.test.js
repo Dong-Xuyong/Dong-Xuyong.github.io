@@ -197,10 +197,11 @@ test("null goal checks render as accessible hollow dots", function () {
   assert.match(css, /\.yr-goal-dot--empty\s*\{[^}]*border:[^}]*background:\s*transparent/s);
 });
 
-test("page is read-mostly and keeps sync, home, and theme controls", function () {
+test("page is read-mostly and keeps sync, title link, and theme controls", function () {
   var html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   var script = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
-  assert.match(html, /href="https:\/\/dong-xuyong\.github\.io\/"/);
+  assert.match(html, /<a class="dx-title-link" href="https:\/\/dong-xuyong\.github\.io\/" aria-label="Back to apps hub">Year Review<\/a>/);
+  assert.doesNotMatch(html, /class="dx-home"/);
   assert.match(html, /id="this-week-goals"/);
   assert.match(html, /id="weeks"/);
   assert.match(html, /id="week-sheet"/);
