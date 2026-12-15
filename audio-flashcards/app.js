@@ -14,6 +14,7 @@
     mode: "goal",
     reviewsAtStart: 0,
     deckSlug: "",
+    pinned: false,
     queue: [],
     index: 0,
     again: {},
@@ -37,6 +38,40 @@
     var m = Math.floor(s / 60);
     var r = s % 60;
     return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function scopeDeck() {
+    return session.pinned ? session.deckSlug : "";
+  }
+
+  function reviewedNow() {
+    return window.Daily.reviewedToday(new Date(), scopeDeck());
+  }
+
+  function countedToday(id) {
+    var journey = window.Daily.loadJourney();
+    var day = window.Daily.lisbonDay(new Date());
+    var want = scopeDeck();
+    var events = journey && journey.events ? journey.events : [];
+    var i;
+    var j;
+    for (i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (!ev || ev.type !== "study" || ev.date !== day) continue;
+      if ((ev.deck || "") !== want) continue;
+      if (!Array.isArray(ev.cards)) continue;
+      for (j = 0; j < ev.cards.length; j++) if (ev.cards[j] === id) return true;
+    }
+    return false;
+  }
+
+  function applyTitles() {
+    var title = session.pinned ? "AWS" : "Cards";
+    var node = $("app-title");
+    if (node) node.textContent = title;
+    var study = $("study-title");
+    if (study) study.textContent = title;
+    document.title = title;
   }
 
   function setStatus(text) {
@@ -87,10 +122,25 @@
   }
 
   function loadIndexAndDecks(cfg) {
+    function mergeIndex(remote, bundled) {
+      if (!remote || !Array.isArray(remote.decks)) return bundled;
+      if (!bundled || !Array.isArray(bundled.decks)) return remote;
+      var seen = {};
+      var decks = remote.decks.slice();
+      decks.forEach(function (row) { if (row && row.slug) seen[row.slug] = true; });
+      bundled.decks.forEach(function (row) {
+        if (row && row.slug && !seen[row.slug]) decks.push(row);
+      });
+      var copy = Object.assign({}, remote);
+      copy.decks = decks;
+      return copy;
+    }
     var indexPromise = cfg
       ? ghGet(cfg, "contents/audio-flashcards/index.json").then(function (remote) {
-          return remote && remote.decks ? remote : bundledIndex();
-        })
+          return bundledIndex().then(function (bundled) {
+            return mergeIndex(remote, bundled);
+          });
+        }).catch(function () { return bundledIndex(); })
       : bundledIndex();
     return indexPromise.then(function (index) {
       var rows = index && Array.isArray(index.decks) ? index.decks : [];
@@ -136,6 +186,9 @@
     var replay = [];
     cards.forEach(function (card) {
       if (!card || ahead[card.id]) return;
+      var row = window.SRS.getCardState(card.id);
+      if (row && row.known === true) return;
+      if (countedToday(card.id)) return;
       if (session.again[card.id]) {
         replay.push(card);
         return;
@@ -150,7 +203,7 @@
   function topUp() {
     var need = window.AudioSession.reviewsNeeded({
       mode: session.mode,
-      reviewedToday: window.Daily.reviewedToday(),
+      reviewedToday: reviewedNow(),
       reviewsAtStart: session.reviewsAtStart,
       extraTarget: window.AudioSession.EXTRA,
     });
@@ -179,13 +232,13 @@
   function stepNow() {
     return window.AudioSession.continueAfterAdvance({
       mode: session.mode,
-      reviewedToday: window.Daily.reviewedToday(),
+      reviewedToday: reviewedNow(),
       reviewsAtStart: session.reviewsAtStart,
       extraTarget: window.AudioSession.EXTRA,
       index: session.index,
       queueLength: session.queue.length,
       available: duePool(pool()).length,
-      canWiden: !!session.deckSlug && otherDecksAvailable(),
+      canWiden: !!session.deckSlug && !session.pinned && otherDecksAvailable(),
     });
   }
 
@@ -195,7 +248,7 @@
   }
 
   function paintHome() {
-    var reviewed = window.Daily.reviewedToday();
+    var reviewed = reviewedNow();
     var ring = window.Daily.ringDisplay(reviewed);
     var value = $("goal-ring-value");
     if (value) {
@@ -215,7 +268,7 @@
       extra.textContent = ring.extra > 0 ? "+" + ring.extra + " extra" : "";
     }
     var streak = $("practice-streak");
-    var n = window.Daily.streak();
+    var n = window.Daily.streak(new Date(), scopeDeck());
     if (streak) streak.textContent = n ? "🔥 " + n + " day streak" : "🔥 Streak starts when you finish 20";
     var lead = $("study-lead");
     var left = Math.max(0, 20 - reviewed);
@@ -234,7 +287,7 @@
   }
 
   function paintProgress() {
-    var reviewed = window.Daily.reviewedToday();
+    var reviewed = reviewedNow();
     var label;
     var shown;
     var max;
@@ -267,32 +320,64 @@
     return session.queue[session.index];
   }
 
+  function choiceHtml(card) {
+    if (!Array.isArray(card.choices)) return "";
+    return '<div class="choice-list">' + card.choices.map(function (text, i) {
+      var letter = "abcd".charAt(i);
+      return '<button type="button" class="choice" data-choice="' + letter + '">' +
+        letter + ") " + esc(text) + "</button>";
+    }).join("") + "</div>";
+  }
+
+  function sourceLink(card) {
+    var source = card.source || {};
+    var href = source.atUrl || source.videoUrl;
+    if (!href) return "";
+    var label = typeof card.startSec === "number" ? "Open at " + clock(card.startSec) : "Open video";
+    return '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + "</a>";
+  }
+
   function renderCard() {
     var card = currentCard();
     var face = $("flashcard");
     if (!face || !card) return;
     session.revealed = false;
-    var source = card.source || {};
+    session.picked = "";
+    var chip = card.domain ? '<span class="domain-chip">' + esc(card.domain) + "</span>" : "";
     face.innerHTML =
-      '<p class="flashcard-q">' + esc(card.question) + "</p>" +
+      '<div class="ux-swipe-label" aria-hidden="true"></div>' +
+      '<p class="flashcard-q">' + chip + esc(card.question) + "</p>" +
+      choiceHtml(card) +
       '<div id="flashcard-back" hidden>' +
+      '<p id="answer-verdict" class="answer-verdict" hidden></p>' +
       '<p class="flashcard-a">' + esc(card.answer) + "</p>" +
-      '<p class="flashcard-source">' + esc(source.videoTitle || card.deckTitle || "") +
-      "<br>" +
-      (source.atUrl
-        ? '<a href="' + esc(source.atUrl) + '" target="_blank" rel="noopener">Open at ' + esc(clock(card.startSec)) + "</a>"
-        : "") +
-      "</p></div>";
+      '<p class="flashcard-source">' + esc((card.source && card.source.videoTitle) || card.deckTitle || "") +
+      "<br>" + sourceLink(card) + "</p></div>";
     show("btn-reveal", true);
     show("study-actions", false);
     show("study-widen", false);
     paintProgress();
   }
 
-  function reveal() {
+  function reveal(picked) {
     var back = $("flashcard-back");
     if (back) back.hidden = false;
     session.revealed = true;
+    if (picked) session.picked = picked;
+    var card = currentCard();
+    var verdict = $("answer-verdict");
+    if (verdict && card && session.picked && card.correctChoice) {
+      var right = session.picked === card.correctChoice;
+      verdict.hidden = false;
+      verdict.textContent = right ? "Right" : "Wrong";
+      verdict.className = "answer-verdict " + (right ? "is-right" : "is-wrong");
+    }
+    document.querySelectorAll("#flashcard .choice").forEach(function (btn) {
+      var letter = btn.getAttribute("data-choice");
+      btn.disabled = true;
+      if (card && letter === card.correctChoice) btn.classList.add("is-right");
+      else if (letter && letter === session.picked) btn.classList.add("is-wrong");
+    });
     show("btn-reveal", false);
     show("study-actions", true);
   }
@@ -306,6 +391,7 @@
 
   function leaveSession() {
     session.active = false;
+    if (fullscreenOn) exitFullscreen();
     show("study-session", false);
     show("study-widen", false);
     show("study-idle", true);
@@ -320,7 +406,7 @@
   function finishShort() {
     leaveSession();
     var lead = $("study-lead");
-    var left = Math.max(0, 20 - window.Daily.reviewedToday());
+    var left = Math.max(0, 20 - reviewedNow());
     if (lead && left > 0) {
       lead.textContent = "No more cards are due. " + left + " still to go for today's 20.";
     }
@@ -332,7 +418,7 @@
     var deck = library.decks[session.deckSlug];
     var name = deck ? deck.title : "this deck";
     var left = duePool(pool()).length;
-    var still = Math.max(0, 20 - window.Daily.reviewedToday());
+    var still = Math.max(0, 20 - reviewedNow());
     if (text) {
       text.textContent = left > 0
         ? "Only " + left + " cards left in " + name + ". Continue with all decks?"
@@ -361,13 +447,13 @@
 
   function begin(mode) {
     session.mode = mode === "extra" ? "extra" : "goal";
-    session.reviewsAtStart = window.Daily.reviewedToday();
+    session.reviewsAtStart = reviewedNow();
     session.queue = [];
     session.index = 0;
     session.again = {};
     session.blocked = {};
     session.active = true;
-    if (session.mode === "goal" && window.Daily.reviewedToday() >= 20) {
+    if (session.mode === "goal" && reviewedNow() >= 20) {
       session.active = false;
       paintHome();
       return;
@@ -375,7 +461,7 @@
     topUp();
     if (!session.queue.length) {
       session.active = false;
-      if (session.deckSlug && otherDecksAvailable()) return showWiden();
+      if (session.deckSlug && !session.pinned && otherDecksAvailable()) return showWiden();
       finishShort();
       return;
     }
@@ -391,14 +477,22 @@
     } catch (err) {
       return;
     }
-    if (rating === "again") {
-      session.again[card.id] = true;
-      delete session.blocked[card.id];
-    } else {
-      session.blocked[card.id] = true;
-      delete session.again[card.id];
-    }
-    window.Daily.logStudy(1);
+    session.blocked[card.id] = true;
+    delete session.again[card.id];
+    window.Daily.logAnswer(card.id, new Date(), scopeDeck());
+    session.index += 1;
+    scheduleSave();
+    advance();
+  }
+
+  function markKnown() {
+    if (!session.active || !session.revealed) return;
+    var card = currentCard();
+    if (!card) return;
+    window.SRS.markKnown(card.id);
+    session.blocked[card.id] = true;
+    delete session.again[card.id];
+    window.Daily.logAnswer(card.id, new Date(), scopeDeck());
     session.index += 1;
     scheduleSave();
     advance();
@@ -471,22 +565,15 @@
     window.SRS.save(localSrs);
     var journey = window.Daily.loadJourney();
     var events = (data.journey && data.journey.events) || [];
-    events.forEach(function (ev) {
-      if (!ev || ev.type !== "study" || !ev.date) return;
-      var kept = false;
-      journey.events.forEach(function (row) {
-        if (row && row.type === "study" && row.date === ev.date) {
-          if ((ev.count || 0) > (row.count || 0)) row.count = ev.count;
-          kept = true;
-        }
-      });
-      if (!kept) journey.events.push({ date: ev.date, type: "study", count: ev.count || 1 });
-    });
-    window.Daily.saveJourney(journey);
+    window.Daily.saveJourney(mergeJourney(journey, { events: events }));
   }
 
   function numLast(card) {
     return card && typeof card.last === "number" ? card.last : 0;
+  }
+
+  function eventKey(ev) {
+    return ev.date + "|" + (typeof ev.deck === "string" ? ev.deck : "");
   }
 
   function mergeJourney(a, b) {
@@ -495,13 +582,26 @@
       var events = journey && journey.events ? journey.events : [];
       events.forEach(function (ev) {
         if (!ev || ev.type !== "study" || !ev.date) return;
+        var key = eventKey(ev);
         var count = ev.count > 0 ? ev.count : 1;
-        if (!map[ev.date] || count > map[ev.date]) map[ev.date] = count;
+        var cards = Array.isArray(ev.cards) ? ev.cards.slice() : [];
+        var prev = map[key];
+        if (!prev || count > prev.count) {
+          map[key] = { date: ev.date, deck: ev.deck || "", count: count, cards: cards };
+        } else if (prev) {
+          cards.forEach(function (id) {
+            if (prev.cards.indexOf(id) === -1) prev.cards.push(id);
+          });
+        }
       });
     });
     return {
-      events: Object.keys(map).sort().map(function (date) {
-        return { date: date, type: "study", count: map[date] };
+      events: Object.keys(map).sort().map(function (key) {
+        var row = map[key];
+        var ev = { date: row.date, type: "study", count: row.count };
+        if (row.deck) ev.deck = row.deck;
+        if (row.cards.length) ev.cards = row.cards;
+        return ev;
       }),
     };
   }
@@ -550,6 +650,99 @@
     }, 1200);
   }
 
+  function deckFromLocation() {
+    var params = new URLSearchParams(window.location.search);
+    var query = params.get("deck");
+    if (query) return query;
+    var match = (window.location.hash || "").match(/^#\/deck\/([A-Za-z0-9-]+)$/);
+    return match ? match[1] : "";
+  }
+
+  var fullscreenOn = false;
+  var fullscreenCssOnly = false;
+
+  function paintFullscreen() {
+    var btn = $("fullscreen-btn");
+    document.documentElement.classList.toggle("study-fullscreen", fullscreenOn);
+    if (!btn) return;
+    btn.textContent = fullscreenOn ? "Exit full screen" : "Full screen";
+    btn.setAttribute("aria-pressed", fullscreenOn ? "true" : "false");
+    btn.setAttribute("aria-label", fullscreenOn ? "Exit full screen" : "Full screen");
+  }
+
+  function enterFullscreen() {
+    fullscreenOn = true;
+    paintFullscreen();
+    var el = document.documentElement;
+    var request = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (typeof request !== "function") {
+      fullscreenCssOnly = true;
+      return;
+    }
+    var pending;
+    try {
+      pending = request.call(el);
+    } catch (err) {
+      fullscreenCssOnly = true;
+      return;
+    }
+    if (pending && typeof pending.then === "function") {
+      pending.then(function () {
+        fullscreenCssOnly = false;
+      }).catch(function () {
+        fullscreenCssOnly = true;
+      });
+    }
+  }
+
+  function exitFullscreen() {
+    fullscreenOn = false;
+    fullscreenCssOnly = false;
+    paintFullscreen();
+    var active = document.fullscreenElement || document.webkitFullscreenElement;
+    var exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (active && typeof exit === "function") {
+      try { exit.call(document); } catch (err) { /* already left */ }
+    }
+  }
+
+  function toggleFullscreen() {
+    if (fullscreenOn) exitFullscreen();
+    else enterFullscreen();
+  }
+
+  var pointer = null;
+
+  function swipeLabel(text, kind) {
+    var label = document.querySelector("#flashcard .ux-swipe-label");
+    if (!label) return;
+    label.textContent = text;
+    label.className = "ux-swipe-label is-on" + (kind ? " " + kind : "");
+  }
+
+  function clearDrag() {
+    var card = $("flashcard");
+    if (!card) return;
+    card.classList.remove("is-dragging");
+    card.style.transform = "";
+    var label = card.querySelector(".ux-swipe-label");
+    if (label) {
+      label.className = "ux-swipe-label";
+      label.textContent = "";
+    }
+  }
+
+  function finishSwipe(dx, dy) {
+    if (Math.abs(dx) < 48 && Math.abs(dy) < 48) return;
+    if (Math.abs(dy) > Math.abs(dx) && dy < -48) {
+      if (!session.revealed) reveal();
+      return;
+    }
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 48 && session.revealed) {
+      rate(dx < 0 ? "again" : "good");
+    }
+  }
+
   function boot() {
     var cfg = window.GhSync && window.GhSync.readConfig ? window.GhSync.readConfig() : null;
     setStatus(cfg ? "Loading decks…" : "Loading decks on this phone…");
@@ -560,10 +753,27 @@
       applyRemoteProgress(data);
       return loadIndexAndDecks(cfg);
     }).then(function () {
+      var slug = deckFromLocation();
+      if (slug) {
+        if (library.decks[slug]) {
+          session.deckSlug = slug;
+          session.pinned = true;
+          var field = $("deck-field");
+          if (field) field.hidden = true;
+        } else {
+          setStatus("Deck not found");
+        }
+      }
       fillDeckSelect();
       renderDeckList();
+      applyTitles();
       paintHome();
-      setStatus(library.cards.length + " cards");
+      if (!slug || library.decks[slug]) {
+        var n = library.cards.filter(function (card) {
+          return !session.pinned || card.deckSlug === session.deckSlug;
+        }).length;
+        setStatus(n + " cards");
+      }
     }).catch(function (err) {
       setStatus(err && err.message ? err.message : "Could not load decks");
     });
@@ -577,10 +787,54 @@
     document.querySelectorAll("[data-study-more]").forEach(function (btn) {
       btn.addEventListener("click", function () { begin("extra"); });
     });
-    $("btn-reveal").addEventListener("click", reveal);
+    $("btn-reveal").addEventListener("click", function () { reveal(); });
+    $("btn-known").addEventListener("click", markKnown);
+    $("fullscreen-btn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      toggleFullscreen();
+    });
     $("flashcard").addEventListener("click", function (e) {
-      if (e.target.closest("a")) return;
+      var choice = e.target.closest("[data-choice]");
+      if (choice && !session.revealed) {
+        e.stopPropagation();
+        reveal(choice.getAttribute("data-choice"));
+        return;
+      }
+      if (e.target.closest("a, button")) return;
       if (!session.revealed) reveal();
+    });
+    $("flashcard").addEventListener("pointerdown", function (e) {
+      if (e.target.closest("a, button")) return;
+      if (pointer) return;
+      pointer = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    });
+    $("flashcard").addEventListener("pointermove", function (e) {
+      if (!pointer || e.pointerId !== pointer.id) return;
+      pointer.dx = e.clientX - pointer.x;
+      pointer.dy = e.clientY - pointer.y;
+      if (Math.abs(pointer.dx) + Math.abs(pointer.dy) < 8) return;
+      var card = $("flashcard");
+      card.classList.add("is-dragging");
+      var x = Math.max(-72, Math.min(72, pointer.dx));
+      var y = Math.max(-64, Math.min(24, pointer.dy));
+      card.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+      if (Math.abs(pointer.dy) > Math.abs(pointer.dx) && pointer.dy < 0) swipeLabel("Reveal", "is-reveal");
+      else if (session.revealed && pointer.dx < 0) swipeLabel("Again", "is-again");
+      else if (session.revealed) swipeLabel("Good", "is-good");
+    });
+    function endPointer(e, act) {
+      if (!pointer || e.pointerId !== pointer.id) return;
+      var dx = pointer.dx;
+      var dy = pointer.dy;
+      pointer = null;
+      clearDrag();
+      if (act) finishSwipe(dx, dy);
+    }
+    $("flashcard").addEventListener("pointerup", function (e) { endPointer(e, true); });
+    $("flashcard").addEventListener("pointercancel", function (e) { endPointer(e, false); });
+    document.addEventListener("fullscreenchange", function () {
+      if (!fullscreenOn || fullscreenCssOnly) return;
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) exitFullscreen();
     });
     $("flashcard").addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") {

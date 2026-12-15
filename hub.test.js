@@ -422,6 +422,7 @@ assert.deepStrictEqual(tileOrder, [
   "wiki-insights",
   "study",
   "audio",
+  "aws",
   "health",
   "speaking",
   "mandarin",
@@ -432,7 +433,9 @@ assert.deepStrictEqual(tileOrder, [
   "year-review",
 ]);
 assert.ok(html.indexOf('data-tile="audio" href="/audio-flashcards/"') !== -1);
-assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Audio cards</a>') !== -1);
+assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Cards</a>') !== -1);
+assert.ok(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"') !== -1);
+assert.ok(html.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"><span class="row-emoji" aria-hidden="true">☁️</span>AWS</a>') !== -1);
 assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
 assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
