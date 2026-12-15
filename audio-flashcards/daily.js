@@ -82,23 +82,34 @@
     localStorage.setItem(GAME_KEY, JSON.stringify(game || {}));
   }
 
-  function studyCount(journey, day) {
+  function eventDeck(ev) {
+    return isPlain(ev) && typeof ev.deck === "string" ? ev.deck : "";
+  }
+
+  function studyCount(journey, day, deck) {
     var events = isPlain(journey) && Array.isArray(journey.events) ? journey.events : [];
+    var want = deck || "";
     var total = 0;
+    var saw = false;
     var i;
     for (i = 0; i < events.length; i++) {
       var ev = events[i];
       if (!isPlain(ev) || ev.type !== "study" || ev.date !== day) continue;
-      var n = num(ev.count);
-      total += n > 0 ? n : 1;
+      if (eventDeck(ev) !== want) continue;
+      saw = true;
+      var fromCards = Array.isArray(ev.cards) ? ev.cards.length : 0;
+      var fromCount = num(ev.count);
+      if (fromCount < 0) fromCount = 0;
+      total += fromCards > fromCount ? fromCards : fromCount;
     }
-    return total;
+    return saw ? total : null;
   }
 
-  function reviewedToday(now) {
+  function reviewedToday(now, deck) {
     var day = lisbonDay(now || new Date());
-    var fromLog = studyCount(loadJourney(), day);
-    if (fromLog > 0) return fromLog;
+    var fromLog = studyCount(loadJourney(), day, deck || "");
+    if (fromLog != null) return fromLog;
+    if (deck) return 0;
     var srs = global.SRS && global.SRS.load ? global.SRS.load() : null;
     if (!isPlain(srs)) return 0;
     var count = 0;
@@ -110,23 +121,51 @@
     return count;
   }
 
-  function logStudy(count, now) {
+  function findStudy(journey, day, deck) {
+    var want = deck || "";
+    var events = journey.events;
+    var i;
+    for (i = 0; i < events.length; i++) {
+      var ev = events[i];
+      if (ev && ev.type === "study" && ev.date === day && eventDeck(ev) === want) return ev;
+    }
+    return null;
+  }
+
+  // Count this card once today for Good, Mark as known, or a swipe.
+  function logAnswer(cardId, now, deck) {
     var day = lisbonDay(now || new Date());
     var journey = loadJourney();
     if (!Array.isArray(journey.events)) journey.events = [];
-    var found = false;
-    var i;
-    for (i = 0; i < journey.events.length; i++) {
-      var ev = journey.events[i];
-      if (ev && ev.type === "study" && ev.date === day) {
-        ev.count = num(ev.count) + (count > 0 ? count : 1);
-        found = true;
-        break;
-      }
+    var ev = findStudy(journey, day, deck);
+    if (!ev) {
+      ev = { date: day, type: "study", count: 0, cards: [] };
+      if (deck) ev.deck = deck;
+      journey.events.push(ev);
     }
-    if (!found) journey.events.push({ date: day, type: "study", count: count > 0 ? count : 1 });
+    if (!Array.isArray(ev.cards)) ev.cards = [];
+    if (ev.cards.indexOf(cardId) === -1) {
+      ev.cards.push(cardId);
+      ev.count = num(ev.count) + 1;
+    }
     saveJourney(journey);
-    return studyCount(journey, day);
+    return num(ev.count);
+  }
+
+  function logStudy(count, now, deck) {
+    var day = lisbonDay(now || new Date());
+    var journey = loadJourney();
+    if (!Array.isArray(journey.events)) journey.events = [];
+    var ev = findStudy(journey, day, deck);
+    if (!ev) {
+      ev = { date: day, type: "study", count: 0 };
+      if (deck) ev.deck = deck;
+      journey.events.push(ev);
+    }
+    ev.count = num(ev.count) + (count > 0 ? count : 1);
+    saveJourney(journey);
+    var n = studyCount(journey, day, deck);
+    return n == null ? 0 : n;
   }
 
   function shiftDay(day, delta) {
@@ -141,12 +180,16 @@
     return utc.getUTCFullYear() + "-" + month + "-" + date;
   }
 
-  function streak(now) {
+  function streak(now, deck) {
     var today = lisbonDay(now || new Date());
     var journey = loadJourney();
-    var cursor = studyCount(journey, today) >= GOAL ? today : shiftDay(today, -1);
+    var todayCount = studyCount(journey, today, deck || "");
+    var cursor = (todayCount != null && todayCount >= GOAL) ? today : shiftDay(today, -1);
     var n = 0;
-    while (cursor && studyCount(journey, cursor) >= GOAL && n < 5000) {
+    var count;
+    while (cursor && n < 5000) {
+      count = studyCount(journey, cursor, deck || "");
+      if (count == null || count < GOAL) break;
       n += 1;
       cursor = shiftDay(cursor, -1);
     }
@@ -176,7 +219,9 @@
     saveJourney: saveJourney,
     loadGame: loadGame,
     saveGame: saveGame,
+    studyCount: studyCount,
     reviewedToday: reviewedToday,
+    logAnswer: logAnswer,
     logStudy: logStudy,
     streak: streak,
     ringDisplay: ringDisplay,

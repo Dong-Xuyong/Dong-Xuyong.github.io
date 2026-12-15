@@ -59,6 +59,7 @@
       lapses: card.lapses,
     };
     if (typeof card.last === "number") copy.last = card.last;
+    if (card.known === true) copy.known = true;
     return copy;
   }
 
@@ -121,9 +122,27 @@
     var due = [];
     for (var i = 0; i < ids.length; i++) {
       var row = state[ids[i]];
+      if (row && row.known === true) continue;
       if (!row || typeof row.due !== "number" || row.due <= now) due.push(ids[i]);
     }
     return due;
+  }
+
+  function markKnown(id, now) {
+    now = typeof now === "number" ? now : Date.now();
+    var state = load();
+    var card = state[id] ? cloneCard(state[id]) : {
+      ease: DEFAULT_EASE,
+      interval: 0,
+      repetitions: 0,
+      due: now,
+      lapses: 0,
+    };
+    card.known = true;
+    card.last = now;
+    state[id] = card;
+    save(state);
+    return cloneCard(card);
   }
 
   global.SRS = {
@@ -132,6 +151,7 @@
     save: save,
     review: review,
     dueCards: dueCards,
+    markKnown: markKnown,
     getCardState: function (id) {
       return load()[id] || null;
     },

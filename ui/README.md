@@ -1,6 +1,6 @@
 # Shell kit (`/ui/`)
 
-One stylesheet, served from the hub origin, that gives every app the hub's look: the fixed portrait background with a soft dark overlay, translucent blurred cards, Encode Sans, the dong-ui colours, and one header with a home button. Live demo: <https://dong-xuyong.github.io/ui/demo.html>.
+One stylesheet, served from the hub origin, that gives every app the hub's look: the fixed portrait background with a soft dark overlay, translucent blurred cards, Encode Sans, the dong-ui colours, and one header whose title links back to the hub. Live demo: <https://dong-xuyong.github.io/ui/demo.html>.
 
 Light and dark follow the hub: `html.dark` (set by `dong-ui/theme.js`) or `[data-theme="dark"]` on `<html>`. With neither, `prefers-color-scheme` decides. Every rule is wrapped in `:where()`, so it has zero specificity and an app's own CSS always wins. Adopting the kit never needs `!important`.
 
@@ -23,10 +23,7 @@ Add `class="dx"` to `<body>`; that turns on the background (`body.dx::before`) a
 
 ```html
 <header class="dx-header">
-  <a class="dx-home" href="/" aria-label="Home">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-  </a>
-  <h1 class="dx-title">App title</h1>
+  <a class="dx-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">App title</a>
   <div class="dx-actions">
     <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
   </div>
@@ -50,7 +47,7 @@ Put directly after the header. `.suite-nav` (Career, Health, Study) gets the sam
 
 | Class | Use |
 | --- | --- |
-| `dx-header`, `dx-home`, `dx-title`, `dx-actions` | Sticky glass header |
+| `dx-header`, `dx-title`, `dx-actions` | Sticky glass header. The title is the link back to the hub. |
 | `dx` (on `<body>`) | Background art and overlay |
 | `dx-tabs`, `dx-tab` | Pill tab bar; active tab has `aria-current="page"` or `aria-selected="true"` |
 | `dx-card` | Translucent blurred card |

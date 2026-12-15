@@ -1,0 +1,459 @@
+{
+  "version": 1,
+  "slug": "aws-clf-c02",
+  "title": "AWS CLF-C02",
+  "insightSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp",
+  "generatedAt": "2026-12-15T21:39:00+00:00",
+  "transcriptPath": "youtube-wiki/raw/7HKot-brXFE.md",
+  "timing": {
+    "method": "none"
+  },
+  "video": {
+    "id": "7HKot-brXFE",
+    "title": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+    "url": "https://www.youtube.com/watch?v=7HKot-brXFE"
+  },
+  "cards": [
+    {
+      "id": "afc_7HKot-brXFE_01",
+      "question": "How is the CLF-C02 exam built?",
+      "answer": "65 questions (50 scored, 15 unscored), 90 minutes, pass mark about 70%.",
+      "domain": "EX",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_02",
+      "question": "What practice-exam score should you aim for?",
+      "answer": "About 85% on practice exams, which lands near 75% on the real one; don't chase 100%.",
+      "domain": "EX",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_03",
+      "question": "How long does it take to prepare?",
+      "answer": "About 24 h on average (e.g. 1–2 h/day for 14 days); 30 h for a beginner.",
+      "domain": "EX",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_04",
+      "question": "What are the four exam domains?",
+      "answer": "Cloud concepts; security and compliance; cloud technology and services (the biggest); billing, pricing and support.",
+      "domain": "EX",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_05",
+      "question": "Seven advantages of cloud in this course?",
+      "answer": "Cost effective, global, secure, reliable, scalable, elastic, current (AWS's own list adds agility and high availability).",
+      "domain": "D1",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_06",
+      "question": "Scalable vs elastic?",
+      "answer": "Scalable means adding or removing resources with demand; elastic means automating that during spikes and drops.",
+      "domain": "D1",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_07",
+      "question": "Five Well-Architected pillars?",
+      "answer": "Operational excellence, security, reliability, performance efficiency, cost optimization (you can trade off pillars by context).",
+      "domain": "D1",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_08",
+      "question": "Who secures what in the shared responsibility model?",
+      "answer": "AWS secures the physical layer and managed-service software; you secure IAM, OS, firewalls and data config.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_09",
+      "question": "What does zero trust mean?",
+      "answer": "Trust no one and verify everything; identity is the primary security perimeter.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_10",
+      "question": "Defense-in-depth layers?",
+      "answer": "Data, applications, compute, network, perimeter, identity and access, physical.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_11",
+      "question": "How do you build intelligent threat detection on AWS?",
+      "answer": "Feed CloudTrail logs into GuardDuty, then Detective; it needs real expertise.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_12",
+      "question": "Three kinds of storage?",
+      "answer": "Block (EBS), file (EFS), object (S3: key, value and metadata in buckets).",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_13",
+      "question": "When do you pick EFS over EBS?",
+      "answer": "When multiple VMs or users share one file system; EBS is a drive for one VM.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_14",
+      "question": "Why learn AWS initialisms?",
+      "answer": "They let you read service names and questions faster, and people use the short forms; POLP is a concept, not a service.",
+      "domain": "EX",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_15",
+      "question": "Five EC2 pricing models?",
+      "answer": "On-Demand, Spot, Reserved, Dedicated, Savings Plans.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_16",
+      "question": "When do you use Spot instances?",
+      "answer": "For interruptible, non-critical jobs; up to 90% off but they can be stopped any time.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_17",
+      "question": "What does Reserved pricing give you?",
+      "answer": "Up to 75% off for steady, predictable use on a 1- or 3-year term; unused ones can be resold.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_18",
+      "question": "What does only the Enterprise support plan include?",
+      "answer": "A concierge team and a Technical Account Manager (TAM); Developer has no third-party support.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_19",
+      "question": "What does consolidated billing do?",
+      "answer": "Pays for many accounts on one bill from the management account and pools usage for volume discounts.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_20",
+      "question": "Which service records every API call in an account?",
+      "answer": "AWS CloudTrail.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_21",
+      "question": "CapEx or OpEx: paying upfront for physical servers and deducting the cost from taxes over time?",
+      "answer": "CapEx.",
+      "domain": "D1",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_22",
+      "question": "How many Cloud Adoption Framework perspectives?",
+      "answer": "Six: Business, People, Governance, Platform, Security, Operations.",
+      "domain": "D1",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_23",
+      "question": "How long does the Free Tier last on a new account?",
+      "answer": "The first 12 months.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_24",
+      "question": "MC: block one abusive IP: (a) security group (b) NACL (c) IAM (d) Shield?",
+      "answer": "(b) NACL: subnet level, with allow and deny rules; security groups only have allow rules.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp",
+      "choices": [
+        "security group",
+        "NACL",
+        "IAM",
+        "Shield"
+      ],
+      "correctChoice": "b"
+    },
+    {
+      "id": "afc_7HKot-brXFE_25",
+      "question": "At what level does a security group act, and what's its default?",
+      "answer": "At the instance level; it implicitly denies all traffic.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_26",
+      "question": "Which service detects suspicious activity in CloudTrail logs, and which investigates?",
+      "answer": "GuardDuty detects; Amazon Detective investigates.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_27",
+      "question": "Which DDoS protection is free via Route 53 or CloudFront?",
+      "answer": "Shield Standard.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_28",
+      "question": "How do you apply a policy across all accounts in AWS Organizations?",
+      "answer": "A Service Control Policy (SCP).",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_29",
+      "question": "Where do you download AWS compliance reports?",
+      "answer": "AWS Artifact.",
+      "domain": "D2",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_30",
+      "question": "MC: data must physically stay in your data center: (a) Local Zones (b) Outposts (c) Wavelength (d) edge location?",
+      "answer": "(b) Outposts, a physical rack of AWS servers on premises.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp",
+      "choices": [
+        "Local Zones",
+        "Outposts",
+        "Wavelength",
+        "edge location"
+      ],
+      "correctChoice": "b"
+    },
+    {
+      "id": "afc_7HKot-brXFE_31",
+      "question": "Which two services use edge locations as an on-ramp to the AWS network?",
+      "answer": "Global Accelerator and S3 Transfer Acceleration.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_32",
+      "question": "Which service moves massive data offline, and what's its largest device?",
+      "answer": "The Snow family (Snowcone, Snowball Edge, Snowmobile); Snowmobile is the largest.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_33",
+      "question": "MC: real-time streaming data: (a) SQS (b) Kinesis (c) SNS (d) Step Functions?",
+      "answer": "(b) Kinesis; SQS is a pull queue.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp",
+      "choices": [
+        "SQS",
+        "Kinesis",
+        "SNS",
+        "Step Functions"
+      ],
+      "correctChoice": "b"
+    },
+    {
+      "id": "afc_7HKot-brXFE_34",
+      "question": "Service Health Dashboard vs Personal Health Dashboard?",
+      "answer": "The service one shows the general status of all AWS services; the personal one alerts on events affecting your own resources.",
+      "domain": "D3",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    },
+    {
+      "id": "afc_7HKot-brXFE_35",
+      "question": "Which free tool estimates AWS costs without an account, and what did it replace?",
+      "answer": "The AWS Pricing Calculator, which replaced the TCO calculator.",
+      "domain": "D4",
+      "source": {
+        "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+        "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+        "atUrl": "https://www.youtube.com/watch?v=7HKot-brXFE"
+      },
+      "conceptSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp"
+    }
+  ]
+}

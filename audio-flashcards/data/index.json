@@ -1,7 +1,7 @@
 {
   "app": "audio-flashcards",
   "version": 1,
-  "updatedAt": "2026-12-14T18:40:00+00:00",
+  "updatedAt": "2026-12-15T21:40:00+00:00",
   "decks": [
     {
       "slug": "keep-the-harness-own-your-inference-francisco-arceo-baseten",
@@ -52,6 +52,16 @@
       "insightSlug": "automate-ai-evals-correctly-shreya-shankar",
       "cardCount": 16,
       "path": "audio-flashcards/decks/automate-ai-evals-correctly-shreya-shankar.json"
+    },
+    {
+      "slug": "aws-clf-c02",
+      "title": "AWS CLF-C02",
+      "videoId": "7HKot-brXFE",
+      "videoTitle": "AWS Certified Cloud Practitioner Certification Course 2026 (CLF-C02) - Pass the Exam!",
+      "videoUrl": "https://www.youtube.com/watch?v=7HKot-brXFE",
+      "insightSlug": "aws-cloud-practitioner-clf-c02-full-course-freecodecamp",
+      "cardCount": 35,
+      "path": "audio-flashcards/decks/aws-clf-c02.json"
     }
   ]
 }
