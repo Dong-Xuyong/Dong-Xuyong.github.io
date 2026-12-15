@@ -153,25 +153,62 @@ body.dx {
   border: 1px solid var(--dx-border, #e2e0d9);
 }
 
-.study-progress-wrap { padding: 12px 14px; margin-bottom: 12px; }
-.practice-session-row {
+.study-bar {
   display: flex;
-  justify-content: space-between;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-.progress-track {
-  height: 8px;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 8px;
+  padding: 2px 4px 2px 2px;
+  border: 1px solid var(--dx-border, #e2e0d9);
   border-radius: 999px;
-  background: var(--dx-border, #e2e0d9);
-  margin-top: 8px;
-  overflow: hidden;
+  background: var(--dx-card-solid, #fff);
 }
-.progress-fill {
-  height: 100%;
-  width: 0;
-  background: var(--dx-accent, #1d4ed8);
+.study-x,
+.study-fs {
+  margin: 0;
+  border: 1px solid var(--dx-border, #e2e0d9);
+  background: var(--dx-card-solid, #fff);
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
 }
+.study-x {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+.study-count {
+  margin: 0;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+.auto-read {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.auto-read input { width: 18px; height: 18px; margin: 0; }
+.study-fs {
+  width: auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  flex: 0 0 auto;
+}
+
+body.is-studying .af-tabs,
+body.is-studying #sync-status { display: none !important; }
 
 .flashcard {
   min-height: 220px;
@@ -179,13 +216,72 @@ body.dx {
   text-align: left;
   cursor: pointer;
 }
+.q-line,
+.a-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.q-line .flashcard-q,
+.a-line .flashcard-a { flex: 1; min-width: 0; }
+.a-line { margin-top: 14px; }
+.card-emoji {
+  flex: 0 0 auto;
+  font-size: 1.7rem;
+  line-height: 1.2;
+}
+.speak-btn {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--dx-accent-soft, #dbeafe);
+  font-size: 1.15rem;
+  cursor: pointer;
+  padding: 0;
+}
 .flashcard-q {
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.35;
   font-weight: 700;
 }
-.flashcard-a { margin: 14px 0 0; font-size: 1.05rem; line-height: 1.45; }
+.flashcard-a { margin: 0; font-size: 1.05rem; line-height: 1.45; }
+mark.hl {
+  background: var(--dx-accent-soft, hsl(224 76% 48% / 0.18));
+  color: var(--dx-accent, #1d4ed8);
+  font-weight: 750;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+.card-story {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--dx-border, #e2e0d9);
+}
+.story-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.story-toggle {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.story-body p {
+  margin: 0 0 10px;
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+.story-body p:last-child { margin-bottom: 0; }
+.story-takeaway { font-size: 1.05rem; }
 .flashcard-source {
   margin-top: 16px;
   font-size: 0.92rem;
@@ -211,13 +307,6 @@ body.dx {
 }
 .rate-row .good { background: #dcfce7; }
 .rate-row .known { background: #dbeafe; }
-
-.session-tools {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.session-tools .af-ghost { margin-top: 0; }
 
 .domain-chip {
   display: inline-block;
@@ -295,17 +384,21 @@ html.study-fullscreen .af-main {
 html.study-fullscreen #study-session {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 16px);
+  min-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 24px);
 }
-html.study-fullscreen .flashcard { flex: 1 1 auto; }
+html.study-fullscreen .flashcard {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+/* CSS fallback: .study-fullscreen hides the hub chrome when the
+   Fullscreen API is missing. The button stays in the slim row. */
 html.study-fullscreen #fullscreen-btn {
-  position: fixed;
-  z-index: 60;
-  top: max(8px, env(safe-area-inset-top));
-  right: max(8px, env(safe-area-inset-right));
   width: auto;
   min-height: 44px;
   padding: 0 12px;
+  flex: 0 0 auto;
 }
 
 .deck-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

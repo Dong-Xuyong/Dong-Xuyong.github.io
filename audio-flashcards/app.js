@@ -3,6 +3,7 @@
  * Study more (10) after the goal, deck picker, tap to reveal.
  * Progress uses GhSync (dong-gh-sync) when a token is already stored.
  * Decks ship in data/ and are refreshed from progress-sync when connected.
+ * Optional story overlays use that same refresh path, then data/stories/.
  */
 (function () {
   "use strict";
@@ -21,7 +22,7 @@
     blocked: {},
     revealed: false,
   };
-  var library = { index: null, decks: {}, cards: [] };
+  var library = { index: null, decks: {}, cards: [], stories: {} };
 
   function $(id) { return document.getElementById(id); }
 
@@ -165,7 +166,18 @@
             library.cards.push(card);
           });
         });
-        return library;
+        library.stories = {};
+        var slugs = Object.keys(library.decks);
+        if (!window.CardOverlay) return library;
+        return Promise.all(slugs.map(function (slug) {
+          return window.CardOverlay.fetchOverlay(slug, {
+            cfg: cfg,
+            ghGet: ghGet,
+            fetchJson: fetchJson,
+          }).then(function (overlay) {
+            if (overlay) library.stories[slug] = overlay;
+          });
+        })).then(function () { return library; });
       });
     });
   }
@@ -320,6 +332,80 @@
     return session.queue[session.index];
   }
 
+  function overlayRow(card) {
+    if (!card || !library.stories) return null;
+    var deck = library.stories[card.deckSlug];
+    if (!deck || !deck.cards) return null;
+    var row = deck.cards[card.id];
+    return row && typeof row === "object" ? row : null;
+  }
+
+  function speechOk() {
+    return !!(window.speechSynthesis && typeof window.speechSynthesis.speak === "function");
+  }
+
+  var speakTimer = 0;
+  function stopSpeech() {
+    if (speakTimer) {
+      clearTimeout(speakTimer);
+      speakTimer = 0;
+    }
+    if (!speechOk()) return;
+    try { window.speechSynthesis.cancel(); } catch (err) { /* already quiet */ }
+  }
+
+  function speak(text) {
+    if (!speechOk() || !window.CardOverlay) return;
+    var spoken = window.CardOverlay.stripSpeech(text);
+    if (!spoken) return;
+    stopSpeech();
+    var utter = new SpeechSynthesisUtterance(spoken);
+    utter.rate = window.CardOverlay.SPEECH_RATE;
+    utter.lang = "en-US";
+    var voice = window.CardOverlay.pickVoice(window.speechSynthesis.getVoices());
+    if (voice) {
+      utter.voice = voice;
+      if (voice.lang) utter.lang = voice.lang;
+    }
+    speakTimer = setTimeout(function () {
+      speakTimer = 0;
+      try { window.speechSynthesis.speak(utter); } catch (err) { /* no voice available */ }
+    }, 40);
+  }
+
+  function autoReadOn() {
+    try { return localStorage.getItem(window.CardOverlay.AUTO_READ_KEY) === "1"; }
+    catch (err) { return false; }
+  }
+
+  function setAutoRead(on) {
+    try { localStorage.setItem(window.CardOverlay.AUTO_READ_KEY, on ? "1" : "0"); }
+    catch (err) { /* private mode */ }
+  }
+
+  function readPart(which) {
+    var card = currentCard();
+    if (!card) return;
+    if (which === "question") speak(card.question);
+    else if (which === "answer") speak(card.answer);
+    else if (which === "story" && window.CardOverlay) speak(window.CardOverlay.storySpeech(overlayRow(card)));
+  }
+
+  function highlighted(text, row) {
+    var keys = row && Array.isArray(row.keywords) ? row.keywords : [];
+    if (!window.CardOverlay) return esc(text);
+    return window.CardOverlay.highlight(text, keys);
+  }
+
+  function speakButton(which, label) {
+    if (!speechOk()) return "";
+    return '<button type="button" class="speak-btn" data-speak="' + which + '" aria-label="' + label + '">🔊</button>';
+  }
+
+  function setStudying(on) {
+    document.body.classList.toggle("is-studying", !!on);
+  }
+
   function choiceHtml(card) {
     if (!Array.isArray(card.choices)) return "";
     return '<div class="choice-list">' + card.choices.map(function (text, i) {
@@ -338,25 +424,39 @@
   }
 
   function renderCard() {
+    stopSpeech();
     var card = currentCard();
     var face = $("flashcard");
     if (!face || !card) return;
     session.revealed = false;
     session.picked = "";
+    var row = overlayRow(card);
     var chip = card.domain ? '<span class="domain-chip">' + esc(card.domain) + "</span>" : "";
+    var emoji = row && row.emoji
+      ? '<span class="card-emoji" aria-hidden="true">' + esc(row.emoji) + "</span>"
+      : "";
+    var story = window.CardOverlay
+      ? window.CardOverlay.storySection(row, { speak: speechOk() })
+      : "";
     face.innerHTML =
       '<div class="ux-swipe-label" aria-hidden="true"></div>' +
-      '<p class="flashcard-q">' + chip + esc(card.question) + "</p>" +
+      '<div class="q-line">' + emoji +
+      '<p class="flashcard-q">' + chip + highlighted(card.question, row) + "</p>" +
+      speakButton("question", "Read question") +
+      "</div>" +
       choiceHtml(card) +
       '<div id="flashcard-back" hidden>' +
       '<p id="answer-verdict" class="answer-verdict" hidden></p>' +
-      '<p class="flashcard-a">' + esc(card.answer) + "</p>" +
+      '<div class="a-line"><p class="flashcard-a">' + highlighted(card.answer, row) + "</p>" +
+      speakButton("answer", "Read answer") + "</div>" +
+      story +
       '<p class="flashcard-source">' + esc((card.source && card.source.videoTitle) || card.deckTitle || "") +
       "<br>" + sourceLink(card) + "</p></div>";
     show("btn-reveal", true);
     show("study-actions", false);
     show("study-widen", false);
     paintProgress();
+    if (autoReadOn()) speak(card.question);
   }
 
   function reveal(picked) {
@@ -380,9 +480,11 @@
     });
     show("btn-reveal", false);
     show("study-actions", true);
+    if (autoReadOn() && card) speak(card.answer);
   }
 
   function enterSession() {
+    setStudying(true);
     show("study-idle", false);
     show("view-decks", false);
     show("study-session", true);
@@ -390,7 +492,9 @@
   }
 
   function leaveSession() {
+    stopSpeech();
     session.active = false;
+    setStudying(false);
     if (fullscreenOn) exitFullscreen();
     show("study-session", false);
     show("study-widen", false);
@@ -413,6 +517,8 @@
   }
 
   function showWiden() {
+    stopSpeech();
+    setStudying(true);
     session.active = true;
     var text = $("study-widen-text");
     var deck = library.decks[session.deckSlug];
@@ -793,7 +899,43 @@
       e.stopPropagation();
       toggleFullscreen();
     });
+    var autoLabel = $("auto-read-label");
+    var autoBox = $("auto-read");
+    if (speechOk() && autoLabel && autoBox && window.CardOverlay) {
+      autoLabel.hidden = false;
+      autoBox.checked = autoReadOn();
+      autoBox.addEventListener("change", function () {
+        setAutoRead(autoBox.checked);
+        if (!session.active) return;
+        if (!autoBox.checked) {
+          stopSpeech();
+          return;
+        }
+        var card = currentCard();
+        if (!card) return;
+        speak(session.revealed ? card.answer : card.question);
+      });
+      if (window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener("voiceschanged", function () {});
+      }
+    }
     $("flashcard").addEventListener("click", function (e) {
+      var speakBtn = e.target.closest("[data-speak]");
+      if (speakBtn) {
+        e.stopPropagation();
+        readPart(speakBtn.getAttribute("data-speak"));
+        return;
+      }
+      var storyBtn = e.target.closest(".story-toggle");
+      if (storyBtn) {
+        e.stopPropagation();
+        var section = storyBtn.closest(".card-story");
+        var body = section ? section.querySelector(".story-body") : null;
+        var opening = !!(body && body.hidden);
+        if (body) body.hidden = !opening;
+        storyBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+        return;
+      }
       var choice = e.target.closest("[data-choice]");
       if (choice && !session.revealed) {
         e.stopPropagation();
