@@ -11,7 +11,7 @@ Load the kit after `dong-ui/theme.css` and before the app's own stylesheet:
 ```html
 <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="dong-ui/theme.css" />
-<link rel="stylesheet" href="/ui/shell.css?v=1" />
+<link rel="stylesheet" href="/ui/shell.css?v=3" />
 <link rel="stylesheet" href="styles.css" />
 ```
 
@@ -23,14 +23,14 @@ Add `class="dx"` to `<body>`; that turns on the background (`body.dx::before`) a
 
 ```html
 <header class="dx-header">
-  <a class="dx-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">App title</a>
+  <h1 class="dx-title"><a class="dx-title-link" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">App title</a></h1>
   <div class="dx-actions">
     <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
   </div>
 </header>
 ```
 
-`.dx-actions` is optional; put sync or menu buttons there too. Keep the app's existing element ids (for example `id="topbar"`) on the `<header>` if its JS uses them.
+The title text is the link back to the hub: at least 44px tall, no underline, the header colour, and a visible focus ring. `.dx-actions` is optional; put sync or menu buttons there too. Keep the app's existing element ids (for example `id="topbar"`) on the `<header>` if its JS uses them. `.dx-home` (the house icon) is still styled, so a page that has not moved the link onto the title keeps working. `?v=3` adds `.dx-title-link`. Older copies still style `.dx-home` and `a.dx-title`.
 
 ## 3. Suite tabs (apps in a suite)
 
@@ -47,7 +47,8 @@ Put directly after the header. `.suite-nav` (Career, Health, Study) gets the sam
 
 | Class | Use |
 | --- | --- |
-| `dx-header`, `dx-title`, `dx-actions` | Sticky glass header. The title is the link back to the hub. |
+| `dx-header`, `dx-title`, `dx-title-link`, `dx-actions` | Sticky glass header. `dx-title-link` is the title text linking back to the hub. |
+| `dx-home` | House-icon home button. Still styled so unmigrated pages keep working. |
 | `dx` (on `<body>`) | Background art and overlay |
 | `dx-tabs`, `dx-tab` | Pill tab bar; active tab has `aria-current="page"` or `aria-selected="true"` |
 | `dx-card` | Translucent blurred card |

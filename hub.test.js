@@ -434,8 +434,12 @@ assert.deepStrictEqual(tileOrder, [
 ]);
 assert.ok(html.indexOf('data-tile="audio" href="/audio-flashcards/"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Cards</a>') !== -1);
+assert.ok(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Study</a>') !== -1);
+assert.strictEqual(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Cards</a>'), -1);
 assert.ok(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"><span class="row-emoji" aria-hidden="true">☁️</span>AWS</a>') !== -1);
+assert.ok(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS Study</a>') !== -1);
+assert.strictEqual(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS</a>'), -1);
 assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
 assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
@@ -444,9 +448,9 @@ assert.ok(html.indexOf('href="/compass/"><span class="row-emoji" aria-hidden="tr
 assert.ok(html.indexOf('data-tile="skills" href="/skills/"') !== -1);
 assert.ok(html.indexOf('data-tile="swipe-jobs" href="/job-hunt/swipe/"') !== -1);
 assert.ok(html.indexOf("assets/art/swipe-jobs.svg") !== -1);
-assert.ok(html.indexOf('href="/job-hunt/swipe/"><span class="row-emoji" aria-hidden="true">💼</span>Swipe Jobs</a>') !== -1);
+assert.ok(html.indexOf('href="/job-hunt/swipe/"><span class="row-emoji" aria-hidden="true">💼</span>Jobs</a>') !== -1);
 assert.ok(html.indexOf('data-tile="year-review" href="/year-review/"') !== -1);
-assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year review</a>') !== -1);
+assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year Review</a>') !== -1);
 assert.ok(html.indexOf("assets/art/year-review.svg") !== -1);
 assert.ok(html.indexOf('id="year-review-strip"') !== -1);
 var reviewStrip = Hub.yearReviewStrip({
@@ -695,7 +699,7 @@ assert.strictEqual(Hub.hubWeatherLine({
     },
   },
 }, "2026-10-17"), "🌤️ 21° · 13°/24°");
-assert.ok(html.indexOf('href="/mirror/"><span class="row-emoji" aria-hidden="true">📖</span>News</a>') !== -1);
+assert.ok(html.indexOf('href="/mirror/"><span class="row-emoji" aria-hidden="true">📖</span>Brief</a>') !== -1);
 assert.strictEqual(html.indexOf("Morning Brief"), -1);
 assert.ok(hubSrc.indexOf('"Morning journal"') !== -1);
 assert.ok(hubSrc.indexOf('fetchJson(cfg, "mirror")') !== -1);
