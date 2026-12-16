@@ -378,7 +378,7 @@ assert.ok(appSrc.indexOf("watchAutoplay(entry)") !== -1, "song change retries pl
 assert.strictEqual((appSrc.match(/errorHops = 0;\n\s+document\.getElementById\("(prev|next)"\)\.click\(\);\n\s+paintKaraokeTransport\(\);/g) || []).length, 2, "karaoke Prev/Next use the existing Prev/Next queue buttons");
 assert.ok(cssSrc.indexOf("Karaoke header buttons uniform") !== -1 && /\.karaoke-head \.karaoke-btn,\s*\.karaoke-head \.karaoke-btn\.karaoke-skip \{[^}]*width: 46px;[^}]*height: 46px/.test(cssSrc), "karaoke header buttons uniform 46px circles");
 assert.ok(/\.karaoke-head \.karaoke-btn svg \{[^}]*width: 24px;[^}]*height: 24px/.test(cssSrc), "karaoke header icons share one size");
-assert.ok(appSrc.indexOf("KARAOKE_ICONS.pause") !== -1 && appSrc.indexOf("KARAOKE_ICONS.close") !== -1, "karaoke header uses inline SVG icons");
+assert.ok(appSrc.indexOf("KARAOKE_ICONS[want]") !== -1 && appSrc.indexOf("KARAOKE_ICONS.close") !== -1, "karaoke header uses inline SVG icons");
 assert.ok(/\.karaoke-title \{[^}]*text-overflow: ellipsis/.test(cssSrc), "karaoke title truncates with an ellipsis");
 
 // Karaoke lyrics are centred horizontally in a centred column.
