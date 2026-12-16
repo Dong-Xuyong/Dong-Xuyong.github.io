@@ -14,6 +14,9 @@
   var OPENCC_URL = "opencc-t2cn.js?v=1";
   var CJK_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   var simp = { convert: null, loading: false, failed: false };
+  // Last player state reported by onStateChange (-1 UNSTARTED, 0 ENDED, 1 PLAYING, 2 PAUSED, 3 BUFFERING, 5 CUED).
+  var playerState = null;
+  var karaokeTimer = null;
   var USES = [
     { id: "driving", label: "🚗 Driving" },
     { id: "gym", label: "🏋️ Gym" },
@@ -770,7 +773,7 @@
 
   function buildKaraoke() {
     var ov = karaokeEl();
-    var head, title, play, close, body;
+    var head, title, play, close, body, prev, next;
     if (ov) return ov;
     ov = document.createElement("div");
     ov.id = "karaoke";
@@ -796,7 +799,21 @@
     close.className = "karaoke-btn karaoke-close";
     close.setAttribute("aria-label", "Close full screen lyrics");
     close.textContent = "\u2715";
+    prev = document.createElement("button");
+    prev.type = "button";
+    prev.id = "karaoke-prev";
+    prev.className = "karaoke-btn karaoke-skip";
+    prev.setAttribute("aria-label", "Previous song");
+    prev.textContent = "\u23ee";
+    next = document.createElement("button");
+    next.type = "button";
+    next.id = "karaoke-next";
+    next.className = "karaoke-btn karaoke-skip";
+    next.setAttribute("aria-label", "Next song");
+    next.textContent = "\u23ed";
+    head.appendChild(prev);
     head.appendChild(play);
+    head.appendChild(next);
     head.appendChild(title);
     head.appendChild(close);
     body = document.createElement("div");
@@ -806,6 +823,17 @@
     ov.appendChild(body);
     document.body.appendChild(ov);
     close.addEventListener("click", function () { closeKaraoke(true); });
+    // Same queue logic as the mini player's Prev/Next; the overlay stays open.
+    prev.addEventListener("click", function () {
+      errorHops = 0;
+      document.getElementById("prev").click();
+      paintKaraokeTransport();
+    });
+    next.addEventListener("click", function () {
+      errorHops = 0;
+      document.getElementById("next").click();
+      paintKaraokeTransport();
+    });
     play.addEventListener("click", function () {
       var playing;
       if (!player || !playerReady) return;
@@ -820,7 +848,6 @@
           player.playVideo();
         }
       } catch (err) {}
-      setTimeout(paintKaraokePlay, 300);
     });
     body.addEventListener("click", function (event) {
       var line = event.target.closest(".karaoke-line");
@@ -875,13 +902,22 @@
     } catch (err) { karaoke.fs = false; }
   }
 
+  function paintKaraokeTransport() {
+    var pv = document.getElementById("karaoke-prev");
+    var nx = document.getElementById("karaoke-next");
+    var list;
+    if (!pv || !nx) return;
+    list = queue();
+    pv.disabled = !prevId(list, currentId);
+    nx.disabled = !nextId(list, currentId);
+  }
+
   function paintKaraokePlay() {
     var btn = document.getElementById("karaoke-play");
     var playing = false;
     if (!btn) return;
-    try {
-      playing = player && playerReady && currentId === karaoke.entryId && player.getPlayerState() === stateCode("PLAYING", 1);
-    } catch (err) {}
+    // Driven by onStateChange only: PLAYING/BUFFERING -> pause icon; PAUSED, ENDED, CUED, UNSTARTED -> play icon.
+    playing = playerState === stateCode("PLAYING", 1) || playerState === stateCode("BUFFERING", 3);
     btn.textContent = playing ? "\u275a\u275a" : "\u25b6";
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
   }
@@ -974,7 +1010,9 @@
       } catch (err) { karaoke.fs = false; }
     }
     stopLyricsSync();
-    lyricsTimer = setInterval(function () { tickLyrics(); tickKaraoke(); }, 300);
+    if (karaokeTimer) clearInterval(karaokeTimer);
+    karaokeTimer = setInterval(tickKaraoke, 300);
+    paintKaraokeTransport();
     document.getElementById("karaoke-close").focus();
   }
 
@@ -989,6 +1027,8 @@
       try { document.exitFullscreen().catch(function () {}); } catch (err) {}
     }
     karaoke.fs = false;
+    if (karaokeTimer) clearInterval(karaokeTimer);
+    karaokeTimer = null;
     if (fromHistory && karaoke.pushed) {
       karaoke.pushed = false;
       try { history.back(); } catch (err) {}
@@ -1047,6 +1087,7 @@
     lyricsTitleVariants: lyricsTitleVariants,
     parseSyncedLyrics: parseSyncedLyrics,
     activeLyricIndex: activeLyricIndex,
+    karaokeIconFor: function (st) { return st === 1 || st === 3 ? "pause" : "play"; },
     hasCjk: hasCjk,
     toSimplified: toSimplified,
     setSimplifier: function (fn) { simp.convert = fn || null; },
@@ -1399,7 +1440,22 @@
       } else if (entry.youtubeId) {
         player.loadVideoById({ videoId: entry.youtubeId });
       }
+      // Song change (Next/Prev, auto-advance, list change): make sure the new track plays.
+      try { if (player.playVideo) player.playVideo(); } catch (err) {}
+      watchAutoplay(entry);
     });
+  }
+
+  // If the new track is still not playing shortly after loading (e.g. autoplay blocked),
+  // try once more; if it stays CUED/UNSTARTED the buttons show play and one tap starts it.
+  function watchAutoplay(entry) {
+    setTimeout(function () {
+      var st;
+      if (!player || wanted !== entry) return;
+      try { st = player.getPlayerState(); } catch (err) { return; }
+      if (st === stateCode("PLAYING", 1) || st === stateCode("BUFFERING", 3) || st === stateCode("PAUSED", 2)) return;
+      try { player.playVideo(); } catch (err) {}
+    }, 1500);
   }
 
   function cuePlayback(entry) {
@@ -1503,6 +1559,8 @@
   function onState(event) {
     var entry;
     if (!event) return;
+    playerState = event.data;
+    if (karaoke.open) paintKaraokePlay();
     if (event.data === stateCode("PLAYING", 1)) {
       errorHops = 0;
       clearEmbedError();
