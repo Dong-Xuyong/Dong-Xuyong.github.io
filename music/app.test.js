@@ -183,8 +183,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=8") !== -1, "app.js cache version bumped to v=8");
-assert.ok(htmlSrc.indexOf("styles.css?v=5") !== -1, "styles.css cache version bumped to v=5");
+assert.ok(htmlSrc.indexOf("app.js?v=9") !== -1, "app.js cache version bumped to v=9");
+assert.ok(htmlSrc.indexOf("styles.css?v=6") !== -1, "styles.css cache version bumped to v=6");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -376,7 +376,13 @@ assert.ok(appSrc.indexOf("watchAutoplay(entry)") !== -1, "song change retries pl
   assert.ok(appSrc.indexOf('id = "' + id + '"') !== -1, id + " button exists in the karaoke header");
 });
 assert.strictEqual((appSrc.match(/errorHops = 0;\n\s+document\.getElementById\("(prev|next)"\)\.click\(\);\n\s+paintKaraokeTransport\(\);/g) || []).length, 2, "karaoke Prev/Next use the existing Prev/Next queue buttons");
-assert.ok(/\.karaoke-btn\.karaoke-skip \{[^}]*width: 44px;[^}]*height: 44px/.test(cssSrc), "karaoke Prev/Next tap targets are 44px");
+assert.ok(cssSrc.indexOf("Karaoke header buttons uniform") !== -1 && /\.karaoke-head \.karaoke-btn,\s*\.karaoke-head \.karaoke-btn\.karaoke-skip \{[^}]*width: 46px;[^}]*height: 46px/.test(cssSrc), "karaoke header buttons uniform 46px circles");
+assert.ok(/\.karaoke-head \.karaoke-btn svg \{[^}]*width: 24px;[^}]*height: 24px/.test(cssSrc), "karaoke header icons share one size");
+assert.ok(appSrc.indexOf("KARAOKE_ICONS[want]") !== -1 && appSrc.indexOf("KARAOKE_ICONS.close") !== -1, "karaoke header uses inline SVG icons");
 assert.ok(/\.karaoke-title \{[^}]*text-overflow: ellipsis/.test(cssSrc), "karaoke title truncates with an ellipsis");
+
+// Karaoke lyrics are centred horizontally in a centred column.
+assert.ok(/\.karaoke-body \{[^}]*text-align: center/.test(cssSrc), "karaoke body centres text");
+assert.ok(/\.karaoke-line \{[^}]*max-width: 40rem;[^}]*margin-left: auto;[^}]*margin-right: auto;[^}]*text-align: center/.test(cssSrc), "karaoke lines sit in a centred column with a max width");
 
 
