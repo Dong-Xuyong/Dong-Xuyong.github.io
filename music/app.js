@@ -10,7 +10,8 @@
   var GENRE_CHIP_LIMIT = 15;
   var WATCH_VIDEOS_LIMIT = 50;
   // Traditional -> Simplified Chinese (OpenCC t2s), loaded lazily from jsDelivr.
-  var OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/t2cn.js";
+  // Same-origin copy of opencc-js@1.4.2 dist/umd/t2cn.js: no CDN dependency (Brave Shields etc.).
+  var OPENCC_URL = "opencc-t2cn.js?v=1";
   var CJK_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   var simp = { convert: null, loading: false, failed: false };
   var USES = [

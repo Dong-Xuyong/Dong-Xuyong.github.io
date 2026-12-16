@@ -183,7 +183,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=6") !== -1, "app.js cache version bumped to v=6");
+assert.ok(htmlSrc.indexOf("app.js?v=7") !== -1, "app.js cache version bumped to v=7");
 assert.ok(htmlSrc.indexOf("styles.css?v=4") !== -1, "styles.css cache version bumped to v=4");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
@@ -306,7 +306,7 @@ assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters ful
 assert.ok(/if \(id !== karaoke\.entryId\) \{[\s\S]{0,200}fillKaraoke\(findEntry\(id\)\)/.test(appSrc), "popstate to another song keeps karaoke open and follows it");
 
 // Traditional -> Simplified Chinese at display time (OpenCC loaded lazily from a pinned CDN build).
-assert.ok(/^https:\/\/cdn\.jsdelivr\.net\/npm\/opencc-js@\d+\.\d+\.\d+\/dist\/umd\/t2cn\.js$/.test(Music.OPENCC_URL), "OpenCC is pinned to a version on jsDelivr");
+assert.ok(Music.OPENCC_URL === "opencc-t2cn.js?v=1", "OpenCC is served from the app itself (same origin), versioned");
 assert.ok(htmlSrc.indexOf("opencc-js") === -1, "OpenCC is not loaded eagerly from index.html");
 assert.ok(appSrc.indexOf('O.Converter({ from: "tw", to: "cn" })') !== -1, "OpenCC converts tw -> cn");
 assert.strictEqual(Music.hasCjk("晴天"), true);
@@ -314,7 +314,7 @@ assert.strictEqual(Music.hasCjk("Yellow"), false);
 // Before OpenCC loads (or if the CDN fails) the original text is shown.
 Music.setSimplifier(null);
 assert.strictEqual(Music.toSimplified("故事的小黃花"), "故事的小黃花");
-var OpenCC = require("/workspace/music-enrich/openccjs/t2cn.js");
+var OpenCC = require("./opencc-t2cn.js");
 Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
 assert.strictEqual(Music.toSimplified("故事的小黃花 從出生那年就飄著"), "故事的小黄花 从出生那年就飘着");
 assert.strictEqual(Music.toSimplified("Hello world"), "Hello world");
@@ -342,6 +342,21 @@ var simpTitleOf = Music.toSimplified(trad.title);
 assert.strictEqual(Music.matches(trad, null, simpTitleOf), true, "Simplified query finds the song");
 assert.strictEqual(Music.matches(trad, null, trad.title), true, "Traditional query finds the song");
 assert.strictEqual(Music.matches(trad, null, trad.title), true, "original title still finds the song");
+Music.setSimplifier(null);
+
+Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
+// Every CJK string is converted whatever the song's tags; 童話 (光良) characters reported by Dong.
+assert.strictEqual(Music.toSimplified("童話"), "童话");
+assert.strictEqual(Music.toSimplified("聽對說麼裡騙變個張雙"), "听对说么里骗变个张双");
+assert.strictEqual(Music.toSimplified("你哭著對我說 童話裡都是騙人的"), "你哭着对我说 童话里都是骗人的");
+["㐀", "豈", "\uf900", "光良"].forEach(function (ch) { assert.strictEqual(Music.hasCjk(ch), true, "CJK detected: " + ch); });
+assert.ok(fs.existsSync(path.join(__dirname, "opencc-t2cn.js")), "vendored OpenCC file is committed");
+assert.ok(appSrc.indexOf("cdn.jsdelivr.net") === -1, "no CDN dependency for OpenCC");
+// Re-render after OpenCC loads covers the song page, list, mini player, karaoke and Media Session.
+["renderLyricsInto(box, entry, rec)", "fillKaraoke(ke)", "renderNow()", "updateMediaSession()"].forEach(function (call) {
+  var body = appSrc.slice(appSrc.indexOf("function onSimplifierReady()"), appSrc.indexOf("function haystack(entry)"));
+  assert.ok(body.indexOf(call) !== -1, "onSimplifierReady re-renders: " + call);
+});
 Music.setSimplifier(null);
 
 
