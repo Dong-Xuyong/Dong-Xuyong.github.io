@@ -5,8 +5,9 @@
 (function (root) {
   "use strict";
 
-  var GROUPS = ["use", "genre", "mood", "playlist", "artist", "tempo", "energy"];
+  var GROUPS = ["use", "genre", "mood", "playlist", "artist", "language", "decade", "tempo", "energy"];
   var ARTIST_CHIP_LIMIT = 30;
+  var GENRE_CHIP_LIMIT = 15;
   var WATCH_VIDEOS_LIMIT = 50;
   var USES = [
     { id: "driving", label: "🚗 Driving" },
@@ -22,7 +23,7 @@
   var FILTER_KEY = "music-filters";
 
   function blankFilters() {
-    return { use: [], genre: [], mood: [], playlist: [], artist: [], tempo: [], energy: [] };
+    return { use: [], genre: [], mood: [], playlist: [], artist: [], language: [], decade: [], tempo: [], energy: [] };
   }
 
   function anySelected(filters) {
@@ -82,6 +83,9 @@
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
     for (i = 0; i < (entry.playlists || []).length; i++) parts.push(entry.playlists[i]);
+    if (entry.language) parts.push(entry.language);
+    if (entry.decade) parts.push(entry.decade);
+    if (typeof entry.year === "number") parts.push(String(entry.year));
     return parts.join("\n").toLowerCase();
   }
 
@@ -98,6 +102,8 @@
     tempo = tempoBucket(entry.bpm);
     if (f.tempo && f.tempo.length && (!tempo || f.tempo.indexOf(tempo) === -1)) return false;
     if (!includesOne(f.energy, entry.energy ? [entry.energy] : [])) return false;
+    if (!includesOne(f.language, entry.language ? [entry.language] : [])) return false;
+    if (!includesOne(f.decade, entry.decade ? [entry.decade] : [])) return false;
     if (q && haystack(entry).indexOf(q) === -1) return false;
     return true;
   }
@@ -167,6 +173,9 @@
     var artistCount = {};
     var tempoOn = {};
     var energyOn = {};
+    var genreCount = {};
+    var language = [];
+    var decade = [];
     var i;
     var j;
     var entry;
@@ -177,6 +186,7 @@
       for (j = 0; j < (entry.use || []).length; j++) useOn[entry.use[j]] = true;
       for (j = 0; j < (entry.genre || []).length; j++) {
         if (genre.indexOf(entry.genre[j]) === -1) genre.push(entry.genre[j]);
+        genreCount[entry.genre[j]] = (genreCount[entry.genre[j]] || 0) + 1;
       }
       for (j = 0; j < (entry.mood || []).length; j++) {
         if (mood.indexOf(entry.mood[j]) === -1) mood.push(entry.mood[j]);
@@ -189,7 +199,11 @@
       tempo = tempoBucket(entry.bpm);
       if (tempo) tempoOn[tempo] = true;
       if (entry.energy) energyOn[entry.energy] = true;
+      if (entry.language && language.indexOf(entry.language) === -1) language.push(entry.language);
+      if (entry.decade && decade.indexOf(entry.decade) === -1) decade.push(entry.decade);
     }
+    language.sort();
+    decade.sort(function (a, b) { return parseInt(b, 10) - parseInt(a, 10); });
     return [
       {
         id: "use",
@@ -198,10 +212,12 @@
           return { value: item.id, label: item.label };
         }),
       },
-      { id: "genre", label: "Genre", chips: genre.map(pair) },
+      { id: "genre", label: "Genre", chips: genre.map(pair), top: topGenres(genre, genreCount).map(pair) },
       { id: "mood", label: "Mood", chips: mood.map(pair) },
       { id: "playlist", label: "Playlist", chips: playlist.map(pair) },
       { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(pair) },
+      { id: "language", label: "Language", chips: language.map(pair) },
+      { id: "decade", label: "Decade", chips: decade.map(pair) },
       {
         id: "tempo",
         label: "Tempo",
@@ -231,6 +247,22 @@
     return ranked.slice(0, ARTIST_CHIP_LIMIT).map(function (item) { return item.name; });
   }
 
+  // Keep the Genre row small: the most frequent genres, ties keep catalog order.
+  function topGenres(genre, counts) {
+    var ranked;
+    if (genre.length <= GENRE_CHIP_LIMIT) return genre;
+    ranked = genre.map(function (name, index) {
+      return { name: name, index: index, count: counts[name] || 0 };
+    });
+    ranked.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.index - b.index;
+    });
+    ranked = ranked.slice(0, GENRE_CHIP_LIMIT);
+    ranked.sort(function (a, b) { return a.index - b.index; });
+    return ranked.map(function (item) { return item.name; });
+  }
+
   function pair(value) {
     return { value: value, label: value };
   }
@@ -247,7 +279,659 @@
     for (i = 0; i < (entry.mood || []).length; i++) out.push(entry.mood[i]);
     if (entry.energy) out.push(labelEnergy(entry.energy));
     if (typeof entry.bpm === "number") out.push(entry.bpm + " BPM");
+    if (entry.language) out.push(entry.language);
+    if (typeof entry.year === "number") out.push(String(entry.year));
+    else if (entry.decade) out.push(entry.decade);
     return out;
+  }
+
+
+  // ---- Lyrics (fetched live from LRCLIB; never stored in the repo) ----
+  var LRCLIB = "https://lrclib.net/api/";
+  var LYRICS_CACHE_PREFIX = "music-lyrics:";
+  var LYRICS_CACHE_MAX_AGE = 30 * 24 * 3600 * 1000;
+  var lyricsToken = 0;
+  var lyricsTimer = null;
+  var lyricsState = null; // { entryId, lines: [{t, text}], els: [], active: -1 }
+
+  var LYRICS_JUNK = /\b(official\s*(music\s*)?(video|audio|lyric[s]?\s*video|visuali[sz]er|mv)?|lyric[s]?(\s*video)?|mv|m\/v|audio|video|hd|hq|4k|visuali[sz]er|remaster(ed)?(\s*\d{4})?|v[ií]deo\s*oficial|video\s*oficial|legendado|letra[s]?|with\s*lyrics|music\s*video|live|bgm)\b/i;
+
+  function stripJunkBrackets(t) {
+    return t.replace(/[\(\[\{【〔（]([^\)\]\}】〕）]*)[\)\]\}】〕）]/g, function (all, inner) {
+      inner = inner.trim();
+      if (!inner || LYRICS_JUNK.test(inner) || /^(ft\.?|feat\.?|featuring|com|with)\b/i.test(inner)) return " ";
+      return all;
+    });
+  }
+
+  function cleanLyricsTitle(title, artist) {
+    var t = String(title || "");
+    try { t = t.normalize("NFKC"); } catch (err) {}
+    t = stripJunkBrackets(t);
+    t = t.replace(/\s*[\(\[]?\b(ft\.?|feat\.?|featuring)\s+.*?(?=\s[-–—|]\s|$)/gi, " ");
+    t = t.replace(/\s*[\|\-–—/]?\s*(official\s*(music\s*)?(video|audio)|lyric[s]?\s*video|v[ií]deo\s*oficial|video\s*oficial|official)\s*$/i, "");
+    t = t.replace(/\s+(mv|m\/v)\s*$/i, "");
+    if (artist && t.indexOf(" - ") !== -1) {
+      var left = t.split(" - ")[0];
+      var right = t.split(" - ").slice(1).join(" - ");
+      if (right.trim() && normText(left) === normText(artist)) t = right;
+    }
+    t = t.replace(/\s+/g, " ").replace(/^[\s\-–—|"']+|[\s\-–—|"']+$/g, "");
+    return t || String(title || "");
+  }
+
+  function normText(s) {
+    s = String(s || "");
+    try { s = s.normalize("NFKC"); } catch (err) {}
+    s = s.toLowerCase();
+    try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (err) {}
+    s = s.replace(/[\(\[\{【〔（]([^\)\]\}】〕）]*)[\)\]\}】〕）]/g, " ");
+    s = s.replace(/\b(ft|feat|featuring)\b.*$/, " ");
+    s = s.replace(/[^\w\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, " ");
+    return s.replace(/\s+/g, " ").trim();
+  }
+
+  function similarity(a, b) {
+    a = normText(a); b = normText(b);
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    var prev = [];
+    var i;
+    var j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      var cur = [i];
+      for (j = 1; j <= b.length; j++) {
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      }
+      prev = cur;
+    }
+    return 1 - prev[b.length] / Math.max(a.length, b.length);
+  }
+
+  function titleSimilarity(a, b) {
+    var s = similarity(a, b);
+    var na = normText(a);
+    var nb = normText(b);
+    if (na && nb && (na.indexOf(nb) !== -1 || nb.indexOf(na) !== -1) &&
+        Math.min(na.length, nb.length) / Math.max(na.length, nb.length) >= 0.6) {
+      s = Math.max(s, 0.88);
+    }
+    return s;
+  }
+
+  function artistSimilarity(entryArtist, candArtist) {
+    var best = similarity(entryArtist, candArtist);
+    var a = normText(entryArtist).split(" ").sort().join(" ");
+    var c = normText(candArtist).split(" ").sort().join(" ");
+    if (a && a === c) best = 1;
+    String(entryArtist || "").split(/\s*(?:,|&|\bx\b|\/|\bfeat\.?\b|\bft\.?\b)\s*/i).forEach(function (part) {
+      if (part.trim()) best = Math.max(best, similarity(part, candArtist));
+    });
+    var na = normText(entryArtist);
+    var nc = normText(candArtist);
+    if (na && nc && Math.min(na.length, nc.length) >= 3 && (na.indexOf(nc) !== -1 || nc.indexOf(na) !== -1)) {
+      best = Math.max(best, 0.9);
+    }
+    return best;
+  }
+
+  function lyricsTitleVariants(entry) {
+    var out = [];
+    function add(t) {
+      t = String(t || "").replace(/\s+/g, " ").replace(/^[\s\-–—|"']+|[\s\-–—|"']+$/g, "");
+      if (!t) return;
+      if (out.some(function (o) { return o.toLowerCase() === t.toLowerCase(); })) return;
+      out.push(t);
+    }
+    var title = String(entry.title || "");
+    var cleaned = cleanLyricsTitle(title, entry.artist);
+    add(title);
+    add(cleaned);
+    [cleaned, title].forEach(function (base) {
+      var b = base;
+      try { b = b.normalize("NFKC"); } catch (err) {}
+      var seps = [" - ", " – ", " — ", " | "];
+      var k;
+      for (k = 0; k < seps.length; k++) {
+        if (b.indexOf(seps[k]) !== -1) {
+          var parts = b.split(seps[k]);
+          add(cleanLyricsTitle(parts[0], entry.artist));
+          add(cleanLyricsTitle(parts.slice(1).join(seps[k]), entry.artist));
+          break;
+        }
+      }
+      add(stripJunkBrackets(b));
+    });
+    var m = /《([^》]{1,40})》/.exec(title);
+    if (m) add(m[1].replace(/^#/, ""));
+    var names = [normText(entry.artist)];
+    return [out[0]].concat(out.slice(1).filter(function (t) { return names.indexOf(normText(t)) === -1; })).slice(0, 7);
+  }
+
+  function firstArtist(artist) {
+    return String(artist || "").split(/\s*(?:,|&)\s*/)[0].trim();
+  }
+
+  function lyricsCandidateScore(entry, cand, titles) {
+    var ts = 0;
+    titles.forEach(function (t) { ts = Math.max(ts, titleSimilarity(t, cand.trackName || cand.name || "")); });
+    var ar = artistSimilarity(entry.artist, cand.artistName || "");
+    return { ts: ts, ar: ar };
+  }
+
+  function lyricsCandidateOk(sc, strict) {
+    if (sc.ts >= 0.85 && sc.ar >= 0.75) return true;
+    if (!strict && sc.ts >= 0.6 && sc.ar >= 0.5) return true;
+    return false;
+  }
+
+  function candidateHasLyrics(c) {
+    return !!(c && ((c.plainLyrics && c.plainLyrics.trim()) || (c.syncedLyrics && c.syncedLyrics.trim())));
+  }
+
+  function fetchJson(url) {
+    return fetch(url, { headers: { Accept: "application/json" } }).then(function (res) {
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error("lrclib " + res.status);
+      return res.json();
+    });
+  }
+
+  // Resolves to an LRCLIB record, or null when nothing matches.
+  function lookupLyrics(entry) {
+    var titles = lyricsTitleVariants(entry);
+    var artist = firstArtist(entry.artist) || entry.artist || "";
+    var found = null;
+    var chain = Promise.resolve();
+    if (entry.lrclibId) {
+      chain = chain.then(function () {
+        return fetchJson(LRCLIB + "get/" + encodeURIComponent(entry.lrclibId)).then(function (rec) {
+          if (rec && rec.id) found = rec;
+        });
+      });
+    }
+    // /api/get: original title, cleaned title, then each side of " - "
+    titles.slice(0, 4).forEach(function (t) {
+      chain = chain.then(function () {
+        if (found && candidateHasLyrics(found)) return null;
+        var url = LRCLIB + "get?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(entry.artist || artist);
+        return fetchJson(url).then(function (rec) {
+          if (!rec || !rec.id) return;
+          if (!lyricsCandidateOk(lyricsCandidateScore(entry, rec, titles), false)) return;
+          if (!found || (candidateHasLyrics(rec) && !candidateHasLyrics(found))) found = rec;
+        });
+      });
+    });
+    // /api/search fallback: best match on title + artist
+    var queries = titles.slice(0, 3).map(function (t) { return (t + " " + (entry.artist || "")).trim(); });
+    queries.push(titles[0]);
+    queries.forEach(function (q) {
+      chain = chain.then(function () {
+        if (found && candidateHasLyrics(found)) return null;
+        return fetchJson(LRCLIB + "search?q=" + encodeURIComponent(q)).then(function (list) {
+          if (!Array.isArray(list)) return;
+          var best = null;
+          var bestKey = -1;
+          list.forEach(function (c) {
+            var sc = lyricsCandidateScore(entry, c, titles);
+            if (!lyricsCandidateOk(sc, true)) return;
+            var key = (candidateHasLyrics(c) ? 10 : 0) + (c.syncedLyrics ? 2 : 0) + sc.ts + sc.ar;
+            if (key > bestKey) { bestKey = key; best = c; }
+          });
+          if (best && (!found || (candidateHasLyrics(best) && !candidateHasLyrics(found)))) found = best;
+        });
+      });
+    });
+    return chain.then(function () { return found; });
+  }
+
+  function readLyricsCache(id) {
+    try {
+      var raw = localStorage.getItem(LYRICS_CACHE_PREFIX + id);
+      var rec = raw ? JSON.parse(raw) : null;
+      if (!rec || typeof rec !== "object") return null;
+      if (rec.at && Date.now() - rec.at > LYRICS_CACHE_MAX_AGE && rec.none) return null;
+      return rec;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeLyricsCache(id, rec) {
+    try {
+      rec.at = Date.now();
+      localStorage.setItem(LYRICS_CACHE_PREFIX + id, JSON.stringify(rec));
+    } catch (err) {}
+  }
+
+  // "[mm:ss.xx] line" -> [{t, text}], sorted by time. Empty lines are kept as gaps.
+  function parseSyncedLyrics(text) {
+    var out = [];
+    String(text || "").split(/\r?\n/).forEach(function (line) {
+      var re = /\[(\d{1,3}):(\d{1,2}(?:\.\d+)?)\]/g;
+      var m;
+      var stamps = [];
+      var last = 0;
+      while ((m = re.exec(line))) {
+        stamps.push(parseInt(m[1], 10) * 60 + parseFloat(m[2]));
+        last = re.lastIndex;
+      }
+      if (!stamps.length) return;
+      var body = line.slice(last).trim();
+      stamps.forEach(function (t) { out.push({ t: t, text: body }); });
+    });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  function activeLyricIndex(lines, time) {
+    var idx = -1;
+    var i;
+    for (i = 0; i < lines.length; i++) {
+      if (lines[i].t <= time + 0.15) idx = i;
+      else break;
+    }
+    return idx;
+  }
+
+  function playerIsPlaying(entryId) {
+    if (!player || !playerReady || currentId !== entryId) return false;
+    try {
+      return player.getPlayerState() === stateCode("PLAYING", 1);
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function stopLyricsSync() {
+    if (lyricsTimer) clearInterval(lyricsTimer);
+    lyricsTimer = null;
+  }
+
+  function tickLyrics() {
+    var box = document.getElementById("lyrics-body");
+    var st = lyricsState;
+    var time;
+    var idx;
+    var el;
+    if (!st || !box || hashId() !== st.entryId || document.visibilityState !== "visible") {
+      if (!box || hashId() !== (st && st.entryId)) stopLyricsSync();
+      return;
+    }
+    if (!st.lines || !playerIsPlaying(st.entryId)) return;
+    try { time = player.getCurrentTime(); } catch (err) { return; }
+    if (typeof time !== "number") return;
+    idx = activeLyricIndex(st.lines, time);
+    if (idx === st.active) return;
+    if (st.active >= 0 && st.els[st.active]) st.els[st.active].classList.remove("is-active");
+    st.active = idx;
+    el = idx >= 0 ? st.els[idx] : null;
+    if (!el) return;
+    el.classList.add("is-active");
+    try {
+      el.scrollIntoView({ block: "center", behavior: "smooth" });
+    } catch (err) {
+      el.scrollIntoView();
+    }
+  }
+
+  function renderLyricsInto(body, entry, rec) {
+    var lines;
+    var plain;
+    body.textContent = "";
+    lyricsState = null;
+    if (!rec || rec.none || (!rec.synced && !rec.plain && !rec.instrumental)) {
+      body.className = "lyrics-body is-empty";
+      body.textContent = "No lyrics found";
+      return;
+    }
+    if (rec.synced) {
+      lines = parseSyncedLyrics(rec.synced);
+      if (lines.length) {
+        body.className = "lyrics-body is-synced";
+        var els = lines.map(function (l) {
+          var p = document.createElement("p");
+          p.className = "lyric-line" + (l.text ? "" : " is-gap");
+          p.textContent = l.text || "\u266a";
+          body.appendChild(p);
+          return p;
+        });
+        lyricsState = { entryId: entry.id, lines: lines, els: els, active: -1 };
+        stopLyricsSync();
+        lyricsTimer = setInterval(tickLyrics, 300);
+        return;
+      }
+    }
+    plain = String(rec.plain || "").trim();
+    if (!plain) {
+      body.className = "lyrics-body is-empty";
+      body.textContent = "No lyrics found";
+      return;
+    }
+    body.className = "lyrics-body";
+    plain.split(/\r?\n/).forEach(function (line) {
+      var p = document.createElement("p");
+      p.className = "lyric-line" + (line.trim() ? "" : " is-gap");
+      p.textContent = line.trim() ? line : "\u266a";
+      body.appendChild(p);
+    });
+  }
+
+  function lyricsSection(entry) {
+    var section = document.createElement("section");
+    var heading = document.createElement("h3");
+    var body = document.createElement("div");
+    var token = ++lyricsToken;
+    var cached;
+    stopLyricsSync();
+    lyricsState = null;
+    section.className = "lyrics";
+    section.id = "lyrics";
+    heading.className = "lyrics-title";
+    heading.textContent = "Lyrics";
+    body.id = "lyrics-body";
+    body.className = "lyrics-body is-loading";
+    body.setAttribute("aria-live", "polite");
+    body.textContent = "Loading lyrics\u2026";
+    section.appendChild(heading);
+    section.appendChild(body);
+    addKaraokeButton(section, entry);
+    if (entry.type !== "track") {
+      body.className = "lyrics-body is-empty";
+      body.textContent = "No lyrics found";
+      return section;
+    }
+    cached = readLyricsCache(entry.id);
+    if (cached) {
+      renderLyricsInto(body, entry, cached);
+      return section;
+    }
+    lookupLyrics(entry).then(function (rec) {
+      var store = rec ? {
+        synced: rec.syncedLyrics || "",
+        plain: rec.plainLyrics || "",
+        instrumental: !!rec.instrumental,
+        lrclibId: rec.id,
+      } : { none: true };
+      writeLyricsCache(entry.id, store);
+      if (token !== lyricsToken || !body.isConnected) return;
+      renderLyricsInto(body, entry, store);
+      if (karaoke.open && karaoke.entryId === entry.id) fillKaraoke(entry);
+    }).catch(function () {
+      // Network error: say nothing loud, and do not cache so it retries later.
+      if (token !== lyricsToken || !body.isConnected) return;
+      renderLyricsInto(body, entry, null);
+    });
+    return section;
+  }
+
+
+  // ---- Full-screen karaoke lyrics view ----
+  // The overlay is a separate element on <body>, placed above the YouTube
+  // player. The player iframe is never moved, hidden or remounted.
+  var karaoke = { open: false, entryId: null, els: [], lines: null, active: -1, synced: false, pushed: false, fs: false };
+
+  function karaokeEl() {
+    return document.getElementById("karaoke");
+  }
+
+  function buildKaraoke() {
+    var ov = karaokeEl();
+    var head, title, play, close, body;
+    if (ov) return ov;
+    ov = document.createElement("div");
+    ov.id = "karaoke";
+    ov.className = "karaoke";
+    ov.hidden = true;
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "Full screen lyrics");
+    head = document.createElement("div");
+    head.className = "karaoke-head";
+    play = document.createElement("button");
+    play.type = "button";
+    play.id = "karaoke-play";
+    play.className = "karaoke-btn";
+    play.setAttribute("aria-label", "Play or pause");
+    play.textContent = "\u25b6";
+    title = document.createElement("p");
+    title.id = "karaoke-title";
+    title.className = "karaoke-title";
+    close = document.createElement("button");
+    close.type = "button";
+    close.id = "karaoke-close";
+    close.className = "karaoke-btn karaoke-close";
+    close.setAttribute("aria-label", "Close full screen lyrics");
+    close.textContent = "\u2715";
+    head.appendChild(play);
+    head.appendChild(title);
+    head.appendChild(close);
+    body = document.createElement("div");
+    body.id = "karaoke-body";
+    body.className = "karaoke-body";
+    ov.appendChild(head);
+    ov.appendChild(body);
+    document.body.appendChild(ov);
+    close.addEventListener("click", function () { closeKaraoke(true); });
+    play.addEventListener("click", function () {
+      var playing;
+      if (!player || !playerReady) return;
+      try {
+        playing = player.getPlayerState() === stateCode("PLAYING", 1);
+        if (playing) player.pauseVideo();
+        else {
+          if (currentId !== karaoke.entryId) {
+            var e = findEntry(karaoke.entryId);
+            if (e) { currentId = e.id; startPlayback(e); renderNow(); return; }
+          }
+          player.playVideo();
+        }
+      } catch (err) {}
+      setTimeout(paintKaraokePlay, 300);
+    });
+    body.addEventListener("click", function (event) {
+      var line = event.target.closest(".karaoke-line");
+      var idx;
+      if (!line || !karaoke.synced || !karaoke.lines) return;
+      idx = parseInt(line.getAttribute("data-idx"), 10);
+      if (isNaN(idx) || !karaoke.lines[idx]) return;
+      if (!player || !playerReady || currentId !== karaoke.entryId) return;
+      try {
+        player.seekTo(karaoke.lines[idx].t, true);
+        if (player.getPlayerState() !== stateCode("PLAYING", 1)) player.playVideo();
+      } catch (err) {}
+      karaoke.active = -2;
+      setTimeout(tickKaraoke, 200);
+    });
+    document.addEventListener("fullscreenchange", function () {
+      if (!karaoke.open || !karaoke.fs || document.fullscreenElement) return;
+      // Changing song (location.hash) makes the browser leave fullscreen. Keep the
+      // overlay open as the CSS fallback and ask for fullscreen again.
+      if (karaoke.songChangedAt && Date.now() - karaoke.songChangedAt < 3000) {
+        karaoke.fs = false;
+        refullscreenKaraoke();
+        return;
+      }
+      closeKaraoke(true);
+    });
+    window.addEventListener("popstate", function () {
+      if (!karaoke.open) return;
+      var id = hashId();
+      if (!id) { closeKaraoke(false); return; }
+      if (id !== karaoke.entryId) {
+        // Moved to another song while the overlay is open: follow it.
+        karaoke.songChangedAt = Date.now();
+        karaoke.pushed = false;
+        fillKaraoke(findEntry(id));
+        return;
+      }
+      if (history.state && history.state.karaoke) return;
+      // Back on the same song: the user left the overlay.
+      closeKaraoke(false);
+    });
+    return ov;
+  }
+
+  function refullscreenKaraoke() {
+    var ov = karaokeEl();
+    if (!ov || !ov.requestFullscreen || !karaoke.open) return;
+    try {
+      var p = ov.requestFullscreen();
+      karaoke.fs = true;
+      if (p && p.catch) p.catch(function () { karaoke.fs = false; });
+    } catch (err) { karaoke.fs = false; }
+  }
+
+  function paintKaraokePlay() {
+    var btn = document.getElementById("karaoke-play");
+    var playing = false;
+    if (!btn) return;
+    try {
+      playing = player && playerReady && currentId === karaoke.entryId && player.getPlayerState() === stateCode("PLAYING", 1);
+    } catch (err) {}
+    btn.textContent = playing ? "\u275a\u275a" : "\u25b6";
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  function fillKaraoke(entry) {
+    var body = document.getElementById("karaoke-body");
+    var rec = readLyricsCache(entry.id);
+    var lines;
+    karaoke.entryId = entry.id;
+    karaoke.els = [];
+    karaoke.lines = null;
+    karaoke.active = -1;
+    karaoke.synced = false;
+    document.getElementById("karaoke-title").textContent = entry.title || "";
+    body.textContent = "";
+    body.className = "karaoke-body";
+    body.scrollTop = 0;
+    if (!rec || rec.none || (!rec.synced && !rec.plain)) {
+      body.classList.add("is-empty");
+      body.textContent = rec ? "No lyrics found" : "Loading lyrics\u2026";
+      paintKaraokePlay();
+      return;
+    }
+    if (rec.synced) lines = parseSyncedLyrics(rec.synced);
+    if (lines && lines.length) {
+      karaoke.synced = true;
+      karaoke.lines = lines;
+      body.classList.add("is-synced");
+      karaoke.els = lines.map(function (l, i) {
+        var p = document.createElement("p");
+        p.className = "karaoke-line" + (l.text ? "" : " is-gap");
+        p.setAttribute("data-idx", String(i));
+        p.textContent = l.text || "\u266a";
+        body.appendChild(p);
+        return p;
+      });
+    } else {
+      String(rec.plain || "").trim().split(/\r?\n/).forEach(function (line) {
+        var p = document.createElement("p");
+        p.className = "karaoke-line" + (line.trim() ? "" : " is-gap");
+        p.textContent = line.trim() ? line : "\u266a";
+        body.appendChild(p);
+      });
+    }
+    paintKaraokePlay();
+  }
+
+  function tickKaraoke() {
+    var time;
+    var idx;
+    var el;
+    var body;
+    if (!karaoke.open) return;
+    paintKaraokePlay();
+    if (!karaoke.synced || !karaoke.lines) return;
+    if (document.visibilityState !== "visible") return;
+    if (!player || !playerReady || currentId !== karaoke.entryId) return;
+    try { time = player.getCurrentTime(); } catch (err) { return; }
+    if (typeof time !== "number") return;
+    idx = activeLyricIndex(karaoke.lines, time);
+    if (idx === karaoke.active) return;
+    karaoke.els.forEach(function (node) { node.classList.remove("is-active"); });
+    karaoke.active = idx;
+    el = idx >= 0 ? karaoke.els[idx] : null;
+    body = document.getElementById("karaoke-body");
+    if (!el || !body) return;
+    el.classList.add("is-active");
+    // Centre the active line inside the overlay's own scroll area.
+    var br = body.getBoundingClientRect();
+    var er = el.getBoundingClientRect();
+    body.scrollTo({ top: body.scrollTop + (er.top + er.height / 2) - (br.top + br.height / 2), behavior: "smooth" });
+  }
+
+  function openKaraoke(entry) {
+    var ov = buildKaraoke();
+    karaoke.open = true;
+    fillKaraoke(entry);
+    ov.hidden = false;
+    document.body.classList.add("karaoke-open");
+    try {
+      history.pushState({ karaoke: true }, "");
+      karaoke.pushed = true;
+    } catch (err) { karaoke.pushed = false; }
+    if (ov.requestFullscreen) {
+      try {
+        var p = ov.requestFullscreen();
+        karaoke.fs = true;
+        if (p && p.catch) p.catch(function () { karaoke.fs = false; });
+      } catch (err) { karaoke.fs = false; }
+    }
+    stopLyricsSync();
+    lyricsTimer = setInterval(function () { tickLyrics(); tickKaraoke(); }, 300);
+    document.getElementById("karaoke-close").focus();
+  }
+
+  // fromHistory: also drop the history entry added on open.
+  function closeKaraoke(fromHistory) {
+    var ov = karaokeEl();
+    if (!karaoke.open) return;
+    karaoke.open = false;
+    if (ov) ov.hidden = true;
+    document.body.classList.remove("karaoke-open");
+    if (karaoke.fs && document.fullscreenElement && document.exitFullscreen) {
+      try { document.exitFullscreen().catch(function () {}); } catch (err) {}
+    }
+    karaoke.fs = false;
+    if (fromHistory && karaoke.pushed) {
+      karaoke.pushed = false;
+      try { history.back(); } catch (err) {}
+    } else {
+      karaoke.pushed = false;
+    }
+    placePlayer();
+  }
+
+  // Called on every render: follow song changes, close when leaving song pages.
+  function syncKaraoke() {
+    var id = hashId();
+    var entry = id ? findEntry(id) : null;
+    if (!karaoke.open) return;
+    if (!entry) { closeKaraoke(true); return; }
+    if (entry.id !== karaoke.entryId) {
+      karaoke.songChangedAt = Date.now();
+      fillKaraoke(entry);
+    }
+  }
+
+  function addKaraokeButton(section, entry) {
+    var head = section.querySelector(".lyrics-title");
+    var btn = document.createElement("button");
+    var row = document.createElement("div");
+    row.className = "lyrics-head";
+    btn.type = "button";
+    btn.id = "lyrics-fullscreen";
+    btn.className = "lyrics-fs-btn";
+    btn.textContent = "Full screen";
+    btn.addEventListener("click", function () { openKaraoke(entry); });
+    if (head && head.parentNode === section) {
+      section.insertBefore(row, head);
+      row.appendChild(head);
+      row.appendChild(btn);
+    }
   }
 
   var api = {
@@ -266,6 +950,10 @@
     tagLabels: tagLabels,
     queueVideoIds: queueVideoIds,
     watchVideosUrl: watchVideosUrl,
+    cleanLyricsTitle: cleanLyricsTitle,
+    lyricsTitleVariants: lyricsTitleVariants,
+    parseSyncedLyrics: parseSyncedLyrics,
+    activeLyricIndex: activeLyricIndex,
   };
 
   root.Music = api;
@@ -352,7 +1040,8 @@
     chipGroups(catalog).forEach(function (group) {
       var sep;
       var label;
-      if (!group.chips.length) return;
+      var chips = group.top || group.chips;
+      if (!chips.length) return;
       sep = document.createElement("span");
       sep.className = "chip-sep";
       sep.setAttribute("aria-hidden", "true");
@@ -361,7 +1050,7 @@
       label.textContent = group.label;
       row.appendChild(sep);
       row.appendChild(label);
-      group.chips.forEach(function (chip) {
+      chips.forEach(function (chip) {
         var on = (filters[group.id] || []).indexOf(chip.value) !== -1;
         row.appendChild(chipButton(chip.label, {
           "data-group": group.id,
@@ -531,6 +1220,7 @@
     article.appendChild(mount);
     article.appendChild(link);
     article.appendChild(tags);
+    article.appendChild(lyricsSection(entry));
     view.appendChild(article);
   }
 
@@ -583,6 +1273,7 @@
     else renderList();
     paintChips();
     renderNow();
+    syncKaraoke();
     pinTools();
     placePlayer();
     ensureEmbed();
@@ -928,6 +1619,10 @@
       playId(id);
     });
     document.getElementById("back-btn").addEventListener("click", function () {
+      if (karaoke.open) {
+        closeKaraoke(true);
+        return;
+      }
       resumePlay = false;
       if (location.hash && location.hash !== "#/") location.hash = "#/";
       else render();
@@ -942,7 +1637,10 @@
       if (event.target === event.currentTarget) event.currentTarget.hidden = true;
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") document.getElementById("sheet").hidden = true;
+      if (event.key === "Escape") {
+        document.getElementById("sheet").hidden = true;
+        if (karaoke.open) closeKaraoke(true);
+      }
     });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("resize", function () { pinTools(); placePlayer(); });

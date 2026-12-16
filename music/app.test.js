@@ -19,7 +19,9 @@ var allowed = {
   use: true,
   energy: true,
 };
-var importedAllowed = Object.assign({ playlists: true }, allowed);
+var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true };
+var importedAllowed = Object.assign({ playlists: true }, allowed, enriched);
+var seedAllowed = Object.assign({}, allowed, enriched);
 var uses = { driving: true, gym: true, focus: true, rest: true };
 var importedUses = { workout: true, karaoke: true, party: true };
 var energies = { low: true, medium: true, high: true };
@@ -28,7 +30,7 @@ assert.ok(entries.length >= 5);
 assert.strictEqual(seeds.length, 5);
 seeds.forEach(function (entry) {
   Object.keys(entry).forEach(function (key) {
-    assert.ok(allowed[key], key);
+    assert.ok(seedAllowed[key], key);
   });
   assert.ok(entry.id && entry.title && entry.artist && entry.youtube);
   assert.ok(entry.type === "track" || entry.type === "album");
@@ -84,7 +86,7 @@ assert.strictEqual(Music.tempoBucket(121), ">120 BPM");
 assert.strictEqual(Music.tempoBucket(null), "");
 
 var groups = Music.chipGroups(seeds).map(function (group) { return group.id; });
-assert.deepStrictEqual(groups, ["use", "genre", "mood", "playlist", "artist", "tempo", "energy"]);
+assert.deepStrictEqual(groups, ["use", "genre", "mood", "playlist", "artist", "language", "decade", "tempo", "energy"]);
 var tempos = Music.chipGroups(seeds).filter(function (group) { return group.id === "tempo"; })[0];
 assert.deepStrictEqual(tempos.chips.map(function (chip) { return chip.value; }), [
   "100\u2013120 BPM",
@@ -181,8 +183,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=4") !== -1, "app.js cache version bumped to v=4");
-assert.ok(htmlSrc.indexOf("styles.css?v=3") !== -1, "styles.css cache version bumped to v=3");
+assert.ok(htmlSrc.indexOf("app.js?v=5") !== -1, "app.js cache version bumped to v=5");
+assert.ok(htmlSrc.indexOf("styles.css?v=4") !== -1, "styles.css cache version bumped to v=4");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -214,3 +216,93 @@ assert.ok(appSrc.indexOf("navigator.mediaSession") !== -1);
 assert.ok(appSrc.indexOf('setActionHandler("nexttrack"') !== -1);
 assert.ok(appSrc.indexOf('setActionHandler("previoustrack"') !== -1);
 assert.ok(appSrc.indexOf("https://i.ytimg.com/vi/") !== -1);
+
+// Enrichment fields: lrclibId (LRCLIB record id only, never lyrics text),
+// language, year and decade (from iTunes release dates).
+var languages = { English: true, Chinese: true, Portuguese: true, Spanish: true, Japanese: true, Korean: true, French: true, Italian: true };
+entries.forEach(function (entry) {
+  Object.keys(entry).forEach(function (key) {
+    assert.ok(!/lyric/i.test(key) || key === "lrclibId", "no lyrics text in music.json: " + key);
+  });
+  if ("lrclibId" in entry) assert.ok(Number.isInteger(entry.lrclibId) && entry.lrclibId > 0, "lrclibId " + entry.id);
+  if ("language" in entry) assert.ok(languages[entry.language], "language " + entry.language + " " + entry.id);
+  if ("year" in entry) {
+    assert.ok(Number.isInteger(entry.year) && entry.year >= 1900 && entry.year <= 2026, "year " + entry.id);
+    assert.strictEqual(entry.decade, Math.floor(entry.year / 10) * 10 + "s", "decade " + entry.id);
+  } else {
+    assert.ok(!("decade" in entry), "decade without year " + entry.id);
+  }
+});
+assert.ok(entries.some(function (e) { return e.lrclibId; }), "some entries carry an LRCLIB id");
+assert.ok(entries.some(function (e) { return e.language; }), "some entries carry a language");
+assert.ok(entries.some(function (e) { return e.year; }), "some entries carry a year");
+// No lyrics text anywhere in the data file.
+var rawJson = fs.readFileSync(path.join(__dirname, "data/music.json"), "utf8");
+assert.ok(!/plainLyrics|syncedLyrics/.test(rawJson), "no lyrics payloads in music.json");
+
+// Language and Decade chip groups filter (OR inside, AND across groups).
+var fullGroups = Music.chipGroups(entries);
+var langGroup = fullGroups.filter(function (g) { return g.id === "language"; })[0];
+var decGroup = fullGroups.filter(function (g) { return g.id === "decade"; })[0];
+assert.ok(langGroup.chips.length > 0 && decGroup.chips.length > 0);
+var decNums = decGroup.chips.map(function (c) { return parseInt(c.value, 10); });
+assert.deepStrictEqual(decNums, decNums.slice().sort(function (a, b) { return b - a; }), "decades newest first");
+langGroup.chips.forEach(function (chip) {
+  var f = Music.toggleFilter(Music.blankFilters(), "language", chip.value);
+  var list = Music.applyFilters(entries, f, "");
+  assert.ok(list.length > 0);
+  list.forEach(function (e) { assert.strictEqual(e.language, chip.value); });
+});
+decGroup.chips.forEach(function (chip) {
+  var f = Music.toggleFilter(Music.blankFilters(), "decade", chip.value);
+  var list = Music.applyFilters(entries, f, "");
+  assert.ok(list.length > 0);
+  list.forEach(function (e) { assert.strictEqual(e.decade, chip.value); });
+});
+var langAndDec = Music.toggleFilter(Music.toggleFilter(Music.blankFilters(), "language", langGroup.chips[0].value), "decade", decGroup.chips[0].value);
+Music.applyFilters(entries, langAndDec, "").forEach(function (e) {
+  assert.strictEqual(e.language, langGroup.chips[0].value);
+  assert.strictEqual(e.decade, decGroup.chips[0].value);
+});
+var langTags = entries.filter(function (e) { return e.language; })[0];
+assert.ok(Music.tagLabels(langTags).indexOf(langTags.language) !== -1, "language shown as a tag");
+var yearTags = entries.filter(function (e) { return e.year; })[0];
+assert.ok(Music.tagLabels(yearTags).indexOf(String(yearTags.year)) !== -1, "year shown as a tag");
+
+// Genre chips in the top row are capped; the sheet keeps every genre.
+var genreGroup = fullGroups.filter(function (g) { return g.id === "genre"; })[0];
+assert.ok((genreGroup.top || genreGroup.chips).length <= 15, "top genre chips capped at 15");
+
+// Lyrics: fetched live from LRCLIB, cleaned titles, synced parsing.
+assert.ok(appSrc.indexOf("https://lrclib.net/api/") !== -1, "lyrics come from LRCLIB");
+assert.ok(appSrc.indexOf("No lyrics found") !== -1);
+assert.strictEqual(Music.cleanLyricsTitle("Fall (Official Music Video)", "Eminem"), "Fall");
+assert.deepStrictEqual(Music.lyricsTitleVariants({ title: "喜剧之王 - King of Comedy", artist: "Ronghao Li" }), ["喜剧之王 - King of Comedy", "喜剧之王", "King of Comedy"]);
+assert.deepStrictEqual(Music.parseSyncedLyrics("[00:16.82] a\n[01:02.50] b\n[00:10.00]"), [
+  { t: 10, text: "" },
+  { t: 16.82, text: "a" },
+  { t: 62.5, text: "b" },
+]);
+var parsed = Music.parseSyncedLyrics("[00:10.00] a\n[00:20.00] b\n[00:30.00] c");
+assert.strictEqual(Music.activeLyricIndex(parsed, 5), -1);
+assert.strictEqual(Music.activeLyricIndex(parsed, 20), 1);
+assert.strictEqual(Music.activeLyricIndex(parsed, 29.5), 1);
+assert.strictEqual(Music.activeLyricIndex(parsed, 45), 2);
+
+// Full-screen karaoke lyrics view: overlay on <body>, button in the Lyrics
+// section, and the YouTube iframe is never moved, hidden or remounted.
+assert.ok(appSrc.indexOf('btn.id = "lyrics-fullscreen"') !== -1, "Full screen button in Lyrics");
+assert.ok(appSrc.indexOf('document.body.appendChild(ov)') !== -1, "karaoke overlay lives on body");
+assert.ok(appSrc.indexOf('ov.requestFullscreen') !== -1, "uses requestFullscreen when available");
+assert.ok(appSrc.indexOf('player.seekTo(') !== -1, "tapping a synced line seeks");
+assert.ok(appSrc.indexOf('"fullscreenchange"') !== -1 && appSrc.indexOf('"popstate"') !== -1, "exit via fullscreen exit and Back");
+assert.ok(appSrc.indexOf("player-wrap\").style.display") === -1, "player is not hidden");
+assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1 && appSrc.indexOf("ov.appendChild(wrap)") === -1, "player is not moved into a view or overlay");
+var cssSrc = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
+assert.ok(/\.karaoke-line \{[^}]*font-size: 28px/.test(cssSrc), "karaoke lines are 28px");
+assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fixed/.test(cssSrc), "karaoke overlay is fixed over the viewport");// Karaoke stays open when the song changes (hash navigation leaves fullscreen and fires popstate).
+assert.ok(appSrc.indexOf("karaoke.songChangedAt = Date.now()") !== -1, "karaoke notes song changes");
+assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters fullscreen after a song change");
+assert.ok(/if \(id !== karaoke\.entryId\) \{[\s\S]{0,200}fillKaraoke\(findEntry\(id\)\)/.test(appSrc), "popstate to another song keeps karaoke open and follows it");
+
+

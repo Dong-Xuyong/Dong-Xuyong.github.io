@@ -21,7 +21,13 @@ Array of entries.
 | use | `driving`, `gym`, `focus`, `rest`; imported tracks may also use `workout`, `karaoke`, `party` |
 | energy | `low`, `medium`, `high`, or `null` when unknown |
 | playlists | string[], optional. YouTube Music playlist names the track came from (`Liked` = liked music). Drives the Playlist chip group |
+| lrclibId | number, optional. LRCLIB record id for the song's lyrics, found by a batch lookup. The lyrics text itself is never stored in the repo |
+| language | string, optional. From the title/artist script, the playlist (Rap pt, cpop), or the LRCLIB lyrics text. Left empty when unknown |
+| year | number, optional. Release year from a matched iTunes Search result |
+| decade | string, optional. Derived from `year`, e.g. `2010s` |
 
 Tempo chips come from `bpm`: `<100 BPM`, `100–120 BPM`, `>120 BPM`. `null` matches none.
 
 Imported tracks keep `bpm: null` and `energy: null` until verified. Filters: OR inside a group, AND across groups. The Artist group shows the 30 most frequent artists when there are more.
+
+Lyrics: a song page fetches lyrics live from LRCLIB (`/api/get/<lrclibId>`, then `/api/get` with the original title, the cleaned title and each side of ` - `, then `/api/search`). Synced lyrics follow the player time while this song is playing. Results are cached in localStorage. "No lyrics found" is shown when nothing matches. Language and Decade chip groups filter like the others; the top Genre row shows the 15 most frequent genres, and the Filters sheet lists them all.
