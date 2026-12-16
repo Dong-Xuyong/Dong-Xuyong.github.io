@@ -183,7 +183,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=6") !== -1, "app.js cache version bumped to v=6");
+assert.ok(htmlSrc.indexOf("app.js?v=7") !== -1, "app.js cache version bumped to v=7");
 assert.ok(htmlSrc.indexOf("styles.css?v=4") !== -1, "styles.css cache version bumped to v=4");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
