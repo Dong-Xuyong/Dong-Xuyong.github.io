@@ -86,7 +86,7 @@ assert.strictEqual(Music.tempoBucket(121), ">120 BPM");
 assert.strictEqual(Music.tempoBucket(null), "");
 
 var groups = Music.chipGroups(seeds).map(function (group) { return group.id; });
-assert.deepStrictEqual(groups, ["use", "genre", "mood", "playlist", "artist", "language", "decade", "tempo", "energy"]);
+assert.deepStrictEqual(groups, ["use", "mood", "playlist", "artist", "language", "decade", "genre", "tempo", "energy"]);
 var tempos = Music.chipGroups(seeds).filter(function (group) { return group.id === "tempo"; })[0];
 assert.deepStrictEqual(tempos.chips.map(function (chip) { return chip.value; }), [
   "100\u2013120 BPM",
@@ -183,7 +183,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=9") !== -1, "app.js cache version bumped to v=9");
+assert.ok(htmlSrc.indexOf("app.js?v=10") !== -1, "app.js cache version bumped to v=10");
 assert.ok(htmlSrc.indexOf("styles.css?v=6") !== -1, "styles.css cache version bumped to v=6");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
