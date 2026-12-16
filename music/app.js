@@ -7,6 +7,7 @@
 
   var GROUPS = ["use", "genre", "mood", "playlist", "artist", "tempo", "energy"];
   var ARTIST_CHIP_LIMIT = 30;
+  var WATCH_VIDEOS_LIMIT = 50;
   var USES = [
     { id: "driving", label: "🚗 Driving" },
     { id: "gym", label: "🏋️ Gym" },
@@ -263,6 +264,8 @@
     playlistEnded: playlistEnded,
     chipGroups: chipGroups,
     tagLabels: tagLabels,
+    queueVideoIds: queueVideoIds,
+    watchVideosUrl: watchVideosUrl,
   };
 
   root.Music = api;
@@ -482,6 +485,26 @@
     wrap.style.height = rect.height + "px";
   }
 
+  // Anonymous YouTube playlist of the current filtered queue, starting at the
+  // current song: track entries only, at most 50 ids.
+  function queueVideoIds(list, id) {
+    var tracks = (list || []).filter(function (e) { return e && e.type === "track" && e.youtubeId; });
+    var start = -1;
+    var i;
+    for (i = 0; i < tracks.length; i++) {
+      if (tracks[i].id === id) { start = i; break; }
+    }
+    if (start === -1) start = 0;
+    return tracks.slice(start, start + WATCH_VIDEOS_LIMIT).map(function (e) { return e.youtubeId; });
+  }
+
+  function watchVideosUrl(list, id) {
+    var ids = queueVideoIds(list, id);
+    if (!ids.length) return "";
+    if (ids.length === 1) return "https://www.youtube.com/watch?v=" + encodeURIComponent(ids[0]);
+    return "https://www.youtube.com/watch_videos?video_ids=" + ids.map(encodeURIComponent).join(",");
+  }
+
   function renderDetail(entry) {
     var view = document.getElementById("view");
     var article = document.createElement("article");
@@ -511,14 +534,41 @@
     view.appendChild(article);
   }
 
+  // Lock-screen / notification metadata and Previous/Next controls.
+  function updateMediaSession() {
+    var ms = navigator.mediaSession;
+    var entry = findEntry(currentId);
+    if (!ms) return;
+    try {
+      if (entry && root.MediaMetadata) {
+        var art = entry.youtubeId ? [{ src: "https://i.ytimg.com/vi/" + entry.youtubeId + "/hqdefault.jpg", sizes: "480x360", type: "image/jpeg" }] : [];
+        ms.metadata = new root.MediaMetadata({ title: entry.title || "", artist: entry.artist || "", album: "Music", artwork: art });
+      } else if (!entry) {
+        ms.metadata = null;
+      }
+    } catch (err) {}
+  }
+
+  function bindMediaSession() {
+    var ms = navigator.mediaSession;
+    if (!ms || !ms.setActionHandler) return;
+    try {
+      ms.setActionHandler("previoustrack", function () { document.getElementById("prev").click(); });
+      ms.setActionHandler("nexttrack", function () { document.getElementById("next").click(); });
+    } catch (err) {}
+  }
+
   function renderNow() {
     var entry = findEntry(currentId);
+    var ytBtn = document.getElementById("play-yt");
+    if (ytBtn) ytBtn.disabled = !queue().length;
     var list = queue();
     document.getElementById("now-title").textContent = entry ? entry.title : "";
     document.getElementById("now-artist").textContent = entry ? entry.artist : "";
     document.getElementById("play-all").disabled = !list.length;
     document.getElementById("prev").disabled = !prevId(list, currentId);
     document.getElementById("next").disabled = !nextId(list, currentId);
+    updateMediaSession();
   }
 
   function render() {
@@ -862,6 +912,15 @@
       errorHops = 0;
       playId(id);
     });
+    document.getElementById("play-yt").addEventListener("click", function () {
+      var list = queue();
+      var id = currentId || (list.length ? list[0].id : null);
+      var url = watchVideosUrl(list, id);
+      // Fallback: if no queue URL can be built, open just the current song.
+      if (!url && id && findEntry(id)) url = findEntry(id).youtube || "";
+      if (!url) return;
+      window.open(url, "_blank", "noopener");
+    });
     document.getElementById("next").addEventListener("click", function () {
       var id = nextId(queue(), currentId);
       if (!id) return;
@@ -902,6 +961,7 @@
     catalog = Array.isArray(data) ? data : [];
     filters = loadFilters();
     bind();
+    bindMediaSession();
     render();
     if (hashId() && findEntry(hashId())) cuePlayback(findEntry(hashId()));
     loadYouTube();

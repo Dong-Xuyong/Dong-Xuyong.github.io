@@ -181,4 +181,36 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=3") !== -1, "app.js cache version bumped to v=3");
+assert.ok(htmlSrc.indexOf("app.js?v=4") !== -1, "app.js cache version bumped to v=4");
+assert.ok(htmlSrc.indexOf("styles.css?v=3") !== -1, "styles.css cache version bumped to v=3");
+
+// Background-play escape hatches: "Play on YouTube" opens the filtered queue
+// as an anonymous YouTube playlist, starting at the current song.
+assert.ok(htmlSrc.indexOf('id="play-yt"') !== -1, "Play on YouTube button exists");
+assert.ok(htmlSrc.indexOf("bg-hint") === -1, "no background-setting hint");
+assert.ok(appSrc.indexOf("Open in YouTube Music") === -1 && htmlSrc.indexOf("music.youtube.com") === -1, "no YouTube Music link");
+var q = Music.queueVideoIds(entries, entries[20].id);
+assert.strictEqual(q.length, 50);
+assert.strictEqual(q[0], entries[20].youtubeId);
+assert.strictEqual(q[1], entries[21].youtubeId);
+assert.ok(q.indexOf(entries[4].playlistId) === -1);
+assert.deepStrictEqual(Music.queueVideoIds(entries, entries[entries.length - 1].id), [entries[entries.length - 1].youtubeId]);
+assert.strictEqual(Music.queueVideoIds(entries, "awake").length, 50);
+assert.strictEqual(Music.queueVideoIds(entries, "awake")[0], entries[0].youtubeId);
+var rock = Music.applyFilters(entries, Music.toggleFilter(Music.blankFilters(), "genre", "Rock"), "");
+var rockIds = Music.queueVideoIds(rock, rock[3].id);
+assert.strictEqual(rockIds[0], rock[3].youtubeId);
+rockIds.forEach(function (vid) {
+  assert.ok(rock.some(function (e) { return e.youtubeId === vid; }));
+});
+var url = Music.watchVideosUrl(entries, entries[20].id);
+assert.ok(url.indexOf("https://www.youtube.com/watch_videos?video_ids=" + entries[20].youtubeId + ",") === 0, url);
+assert.strictEqual(url.split(",").length, 50);
+assert.strictEqual(Music.watchVideosUrl(entries, entries[entries.length - 1].id), "https://www.youtube.com/watch?v=" + entries[entries.length - 1].youtubeId);
+assert.strictEqual(Music.watchVideosUrl([], null), "");
+
+// Media Session metadata and previous/next handlers are wired.
+assert.ok(appSrc.indexOf("navigator.mediaSession") !== -1);
+assert.ok(appSrc.indexOf('setActionHandler("nexttrack"') !== -1);
+assert.ok(appSrc.indexOf('setActionHandler("previoustrack"') !== -1);
+assert.ok(appSrc.indexOf("https://i.ytimg.com/vi/") !== -1);
