@@ -88,7 +88,7 @@ assert.strictEqual(Music.tempoBucket(121), ">120 BPM");
 assert.strictEqual(Music.tempoBucket(null), "");
 
 var groups = Music.chipGroups(seeds).map(function (group) { return group.id; });
-assert.deepStrictEqual(groups, ["use", "mood", "playlist", "artist", "language", "decade", "genre", "tempo", "energy"]);
+assert.deepStrictEqual(groups, ["use", "mood", "playlist", "artist", "language", "decade", "genre", "moods", "tempo", "energy"]);
 var tempos = Music.chipGroups(seeds).filter(function (group) { return group.id === "tempo"; })[0];
 assert.deepStrictEqual(tempos.chips.map(function (chip) { return chip.value; }), [
   "100\u2013120 BPM",
@@ -185,7 +185,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=10") !== -1, "app.js cache version bumped to v=10");
+assert.ok(htmlSrc.indexOf("app.js?v=11") !== -1, "app.js cache version bumped to v=11");
 assert.ok(htmlSrc.indexOf("styles.css?v=6") !== -1, "styles.css cache version bumped to v=6");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
@@ -413,3 +413,39 @@ var withMain = entries.filter(function (e) { return e.mainGenre; })[0];
 assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main genre is the first genre label");
 
 
+
+// NetEase moods: Mood chips next to Genre, mood filter, mood search in English and Chinese, moods on the song page.
+(function () {
+  var withMoods = entries.filter(function (e) { return Array.isArray(e.moods) && e.moods.length; });
+  assert.ok(withMoods.length > 0, "some songs have moods");
+  var allowedMoods = ["Liked", "Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"];
+  withMoods.forEach(function (e) { e.moods.forEach(function (m) { assert.ok(allowedMoods.indexOf(m) !== -1, "unknown mood " + m); }); });
+  var imported = entries.filter(function (e) { return (e.playlists || []).indexOf("NetEase") !== -1; });
+  assert.ok(imported.length > 0, "NetEase songs imported");
+  imported.forEach(function (e) {
+    assert.ok(e.source && typeof e.source.netease === "number" && Array.isArray(e.source.playlists), "NetEase source kept");
+    assert.strictEqual(e.id, "yt-" + e.youtubeId);
+  });
+  var idsYt = {};
+  entries.forEach(function (e) { if (e.youtubeId) { assert.ok(!idsYt[e.youtubeId], "duplicate video " + e.youtubeId); idsYt[e.youtubeId] = true; } });
+  var moodGroup = Music.chipGroups(entries).filter(function (g) { return g.id === "moods"; })[0];
+  assert.ok(moodGroup && moodGroup.label === "Mood");
+  assert.ok(moodGroup.chips.some(function (c) { return c.value === "Happy"; }), "Happy mood chip");
+  var happy = Music.toggleFilter(Music.blankFilters(), "moods", "Happy");
+  var happyList = Music.applyFilters(entries, happy, "");
+  assert.ok(happyList.length > 0);
+  happyList.forEach(function (e) { assert.ok(e.moods.indexOf("Happy") !== -1); });
+  assert.strictEqual(happyList.length, entries.filter(function (e) { return (e.moods || []).indexOf("Happy") !== -1; }).length);
+  var chill = entries.filter(function (e) { return (e.moods || []).indexOf("Chill") !== -1; }).map(function (e) { return e.id; }).sort();
+  ["\u653e\u677e", "Chill"].forEach(function (q) {
+    var got = Music.applyFilters(entries, Music.blankFilters(), q).filter(function (e) { return (e.moods || []).indexOf("Chill") !== -1; }).map(function (e) { return e.id; }).sort();
+    assert.deepStrictEqual(got, chill, "search " + q + " finds every Chill song");
+  });
+  var happyZh = Music.applyFilters(entries, Music.blankFilters(), "\u5feb\u4e50");
+  assert.ok(happyZh.filter(function (e) { return (e.moods || []).indexOf("Happy") !== -1; }).length === entries.filter(function (e) { return (e.moods || []).indexOf("Happy") !== -1; }).length, "快乐 finds Happy");
+  var sadZh = Music.applyFilters(entries, Music.blankFilters(), "\u60b2\u4f24");
+  assert.ok(sadZh.filter(function (e) { return (e.moods || []).indexOf("Sad") !== -1; }).length === entries.filter(function (e) { return (e.moods || []).indexOf("Sad") !== -1; }).length, "悲伤 finds Sad");
+  var sample = withMoods[0];
+  sample.moods.forEach(function (m) { assert.ok(Music.tagLabels(sample).indexOf(m) !== -1, "song page shows mood " + m); });
+  console.log("mood tests ok:", withMoods.length, "songs with moods,", imported.length, "NetEase imports");
+})();

@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
 
-  var GROUPS = ["use", "genre", "mood", "playlist", "artist", "language", "decade", "tempo", "energy"];
+  var GROUPS = ["use", "genre", "moods", "mood", "playlist", "artist", "language", "decade", "tempo", "energy"];
   var ARTIST_CHIP_LIMIT = 30;
   var GENRE_CHIP_LIMIT = 15;
   var WATCH_VIDEOS_LIMIT = 50;
@@ -50,7 +50,7 @@
   var FILTER_KEY = "music-filters";
 
   function blankFilters() {
-    return { use: [], genre: [], mood: [], playlist: [], artist: [], language: [], decade: [], tempo: [], energy: [] };
+    return { use: [], genre: [], moods: [], mood: [], playlist: [], artist: [], language: [], decade: [], tempo: [], energy: [] };
   }
 
   function anySelected(filters) {
@@ -207,12 +207,45 @@
     return terms;
   }
 
+  // NetEase mood categories: English name -> Chinese words (Simplified and Traditional).
+  var MOOD_WORDS = {
+    Liked: ["\u559c\u6b22", "\u6211\u559c\u6b22\u7684\u97f3\u4e50"],
+    Happy: ["\u5feb\u4e50", "\u5f00\u5fc3"],
+    Sad: ["\u60b2\u4f24", "\u96be\u8fc7", "\u96e3\u904e", "sadness"],
+    Rock: ["\u6447\u6eda", "\u6416\u6efe", "\u6447\u6efe"],
+    Rap: ["\u8bf4\u5531", "\u8aaa\u5531", "\u563b\u54c8"],
+    Chill: ["\u653e\u677e"],
+    Romance: ["\u6d6a\u6f2b"],
+    Workout: ["\u5065\u8eab"],
+    Energetic: ["\u95ea\u7535", "\u9583\u96fb", "lightning"],
+    Nostalgic: ["\u601d\u5ff5", "\u6000\u65e7", "\u61f7\u820a"],
+    Moonlight: ["\u6708\u5149"],
+    Chilly: ["\u5bd2\u610f"],
+    Party: ["\u6d3e\u5bf9", "\u6d3e\u5c0d", "hometown party"],
+  };
+  var MOOD_ORDER = ["Liked", "Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"];
+
+  function moodLabels(entry) {
+    return (entry && Array.isArray(entry.moods)) ? entry.moods : [];
+  }
+
+  // Moods of a song plus their Chinese words, for search.
+  function moodSearchText(entry) {
+    var out = [];
+    moodLabels(entry).forEach(function (m) {
+      out.push(m);
+      (MOOD_WORDS[m] || []).forEach(function (w) { out.push(w); });
+    });
+    return out;
+  }
+
   function haystack(entry) {
     var parts = [entry.title || "", entry.artist || ""];
     var i;
     if (typeof entry.bpm === "number") parts.push(String(entry.bpm));
     genreLabels(entry).forEach(function (g) { parts.push(g); });
     for (i = 0; i < (entry.mood || []).length; i++) parts.push(entry.mood[i]);
+    moodSearchText(entry).forEach(function (m) { parts.push(m); });
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
     for (i = 0; i < (entry.playlists || []).length; i++) parts.push(entry.playlists[i]);
@@ -233,6 +266,7 @@
     if (!entry) return false;
     if (!includesOne(f.use, entry.use || [])) return false;
     if (!includesOne(f.genre, genreLabels(entry))) return false;
+    if (!includesOne(f.moods, moodLabels(entry))) return false;
     if (!includesOne(f.mood, entry.mood || [])) return false;
     if (!includesOne(f.playlist, entry.playlists || [])) return false;
     if (!includesOne(f.artist, entry.artist ? [entry.artist] : [])) return false;
@@ -309,6 +343,7 @@
     var useOn = {};
     var genre = [];
     var mood = [];
+    var moods = [];
     var artist = [];
     var playlist = [];
     var artistCount = {};
@@ -332,6 +367,7 @@
       for (j = 0; j < (entry.mood || []).length; j++) {
         if (mood.indexOf(entry.mood[j]) === -1) mood.push(entry.mood[j]);
       }
+      moodLabels(entry).forEach(function (m) { if (moods.indexOf(m) === -1) moods.push(m); });
       if (entry.artist && artist.indexOf(entry.artist) === -1) artist.push(entry.artist);
       if (entry.artist) artistCount[entry.artist] = (artistCount[entry.artist] || 0) + 1;
       for (j = 0; j < (entry.playlists || []).length; j++) {
@@ -359,6 +395,7 @@
       { id: "language", label: "Language", chips: language.map(pair) },
       { id: "decade", label: "Decade", chips: decade.map(pair) },
       { id: "genre", label: "Genre", chips: genre.map(pair), top: topGenres(genre, genreCount).map(pair) },
+      { id: "moods", label: "Mood", chips: moodChips(list) },
       {
         id: "tempo",
         label: "Tempo",
@@ -372,6 +409,17 @@
         }),
       },
     ];
+  }
+
+  // Mood chips in a fixed order; unknown moods follow in catalog order.
+  function moodChips(list) {
+    var seen = [];
+    list.forEach(function (entry) {
+      moodLabels(entry).forEach(function (m) { if (m && seen.indexOf(m) === -1) seen.push(m); });
+    });
+    var known = MOOD_ORDER.filter(function (m) { return seen.indexOf(m) !== -1; });
+    var extra = seen.filter(function (m) { return MOOD_ORDER.indexOf(m) === -1; });
+    return known.concat(extra).map(pair);
   }
 
   // Keep the Artist group small: the most frequent artists, ties keep catalog order.
@@ -417,6 +465,7 @@
       if (map[entry.use[i]]) out.push(map[entry.use[i]]);
     }
     genreLabels(entry).forEach(function (g) { out.push(g); });
+    moodLabels(entry).forEach(function (m) { if (out.indexOf(m) === -1) out.push(m); });
     for (i = 0; i < (entry.mood || []).length; i++) out.push(entry.mood[i]);
     if (entry.energy) out.push(labelEnergy(entry.energy));
     if (typeof entry.bpm === "number") out.push(entry.bpm + " BPM");
@@ -1151,6 +1200,7 @@
     karaokeIconFor: function (st) { return st === 1 || st === 3 ? "pause" : "play"; },
     genreLabels: genreLabels,
     genreQueryTerms: genreQueryTerms,
+    moodLabels: moodLabels,
     hasCjk: hasCjk,
     toSimplified: toSimplified,
     setSimplifier: function (fn) { simp.convert = fn || null; },
