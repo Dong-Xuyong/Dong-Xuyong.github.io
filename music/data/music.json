@@ -16,7 +16,9 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Synth-pop", "Indie/Alternative", "Electronic/Dance"]
+    "genres": ["Alternative", "Synth-pop", "Indie/Alternative", "Electronic/Dance"],
+    "moods": ["Sad", "Rock", "Workout"],
+    "moodSource": "inferred"
   },
   {
     "id": "strobe",
@@ -33,7 +35,9 @@
     "year": 2009,
     "decade": "2000s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Progressive House"]
+    "genres": ["Dance", "Progressive House"],
+    "moods": ["Sad", "Workout"],
+    "moodSource": "inferred"
   },
   {
     "id": "intro",
@@ -50,7 +54,9 @@
     "year": 2009,
     "decade": "2000s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative", "Indie Pop", "Trip Hop", "Electronic/Dance"]
+    "genres": ["Alternative", "Indie Pop", "Trip Hop", "Electronic/Dance"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "opus",
@@ -67,7 +73,9 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Electro", "Progressive House"]
+    "genres": ["Dance", "Electro", "Progressive House"],
+    "moods": ["Sad", "Workout"],
+    "moodSource": "inferred"
   },
   {
     "id": "awake",
@@ -84,7 +92,9 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Alternative", "Electro", "Ambient", "Post-Rock"]
+    "genres": ["Alternative", "Electro", "Ambient", "Post-Rock"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-lY-oz1rhho8",
@@ -265,7 +275,9 @@
     "year": 2004,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-hj83cwfOF3Y",
@@ -436,7 +448,9 @@
     "playlists": ["Liked"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-SzwXWwXCscM",
@@ -664,7 +678,9 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Rock", "Workout"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-W4C-NEWrnSQ",
@@ -721,7 +737,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Classical",
-    "genres": ["Classical Crossover"]
+    "genres": ["Classical Crossover"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-UtF6Jej8yb4",
@@ -773,7 +791,9 @@
     "playlists": ["Liked"],
     "mainGenre": "Children's Music",
     "genres": [],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Happy"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-0Wa_CR0H8g4",
@@ -811,7 +831,9 @@
     "playlists": ["Liked"],
     "mainGenre": "Children's Music",
     "genres": [],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Happy"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-KYwNrelmicc",
@@ -825,7 +847,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Liked"]
+    "playlists": ["Liked"],
+    "moods": ["Happy"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-u-_ddoWuK64",
@@ -844,7 +868,9 @@
     "decade": "2000s",
     "mainGenre": "Children's Music",
     "genres": [],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Happy"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-MYSVMgRr6pw",
@@ -905,7 +931,9 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Tm8LGxTLtQk",
@@ -946,7 +974,9 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-EjOJ_VUduSM",
@@ -980,7 +1010,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-TU91X-nQXXY",
@@ -997,7 +1029,9 @@
     "playlists": ["Liked", "Rap pt"],
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-LpIpzuka3QE",
@@ -1017,7 +1051,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-MfTbHITdhEI",
@@ -1037,7 +1073,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-lexLAjh8fPA",
@@ -1057,7 +1095,9 @@
     "year": 2004,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-KV2ssT8lzj8",
@@ -1077,7 +1117,9 @@
     "year": 2010,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-qlF0g1ZyTbE",
@@ -1123,7 +1165,9 @@
     "lrclibId": 987032,
     "language": "English",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-8MPbR6Cbwi4",
@@ -1163,7 +1207,9 @@
     "year": 2010,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-cSeBpKHHwJQ",
@@ -1183,7 +1229,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Akrq-TO9EvU",
@@ -1203,7 +1251,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-IFbAI1m1J8Q",
@@ -1288,7 +1338,9 @@
     "year": 2008,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-aJOTlE1K90k",
@@ -1410,7 +1462,9 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-7OrLroFa0AI",
@@ -1430,7 +1484,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-gAg3uMlNyHA",
@@ -1519,7 +1575,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-UX6vao_sfso",
@@ -1537,7 +1595,9 @@
     "lrclibId": 24642619,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-VwcubyFxYmU",
@@ -1555,7 +1615,9 @@
     "lrclibId": 2942106,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-nB7FGhP9-L4",
@@ -1575,7 +1637,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-HIgP-Xk7DxQ",
@@ -1595,7 +1659,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-miEKYeQoUqM",
@@ -1615,7 +1681,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-nH6VMlTztMM",
@@ -1635,7 +1703,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-fz4MzJTeL0c",
@@ -1655,7 +1725,9 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Classical",
-    "genres": ["Classical Crossover"]
+    "genres": ["Classical Crossover"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-QgaTQ5-XfMM",
@@ -1673,7 +1745,9 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Classical",
-    "genres": ["Classical Crossover"]
+    "genres": ["Classical Crossover"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-RBumgq5yVrA",
@@ -1714,7 +1788,9 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-OQU8MhUvQgE",
@@ -1734,7 +1810,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-VXL-iRr3bT0",
@@ -1750,7 +1828,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-gfGiCjzz8TE",
@@ -1768,7 +1848,9 @@
     "year": 2026,
     "decade": "2020s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-SLsTskih7_I",
@@ -1788,7 +1870,9 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-ACPd7HSZkc0",
@@ -1808,7 +1892,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-r-7UVySqAc8",
@@ -1826,7 +1912,9 @@
     "lrclibId": 5426730,
     "language": "English",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Wof6pvlfvKY",
@@ -1844,7 +1932,9 @@
     "lrclibId": 22995562,
     "language": "English",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-bSsE_G39F0Y",
@@ -1860,7 +1950,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-plqFvp6nm9o",
@@ -1876,7 +1968,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-0501BTnbrxg",
@@ -1937,7 +2031,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-wOzQMCyPc8o",
@@ -1957,7 +2053,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-KgMzxQW2raE",
@@ -1977,7 +2075,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Po5zT1krKOc",
@@ -1997,7 +2097,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-jMgE61PjKKw",
@@ -2017,7 +2119,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Ms1uqdX6wXY",
@@ -2051,7 +2155,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-by3yRdlQvzs",
@@ -2112,7 +2218,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-lwk5OUII9Vc",
@@ -2132,7 +2240,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": ["Pop", "R&B/Soul"]
+    "genres": ["Pop", "R&B/Soul"],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-aGwhLsH9cKo",
@@ -2152,7 +2262,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-vAs7H_OoCeM",
@@ -2232,7 +2344,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-tQjsAJhsSw8",
@@ -2252,7 +2366,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-4GFAZBKZVJY",
@@ -2272,7 +2388,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-5Wiio4KoGe8",
@@ -2305,7 +2423,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-OpdlQTOMzeM",
@@ -2325,7 +2445,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-LYU-8IFcDPw",
@@ -2345,7 +2467,9 @@
     "year": 2003,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-vSW2M-BB1NE",
@@ -2568,7 +2692,9 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-XbGs_qK2PQA",
@@ -2588,7 +2714,9 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt--59jGD4WrmE",
@@ -2746,7 +2874,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-hNBlfyYHu80",
@@ -2786,7 +2916,9 @@
     "year": 2006,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-PWgvGjAhvIw",
@@ -2806,7 +2938,9 @@
     "year": 2003,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-uSD4vsh1zDA",
@@ -3090,7 +3224,9 @@
     "year": 2002,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-fV4DiAyExN0",
@@ -3110,7 +3246,9 @@
     "year": 2003,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-r00ikilDxW4",
@@ -3169,7 +3307,9 @@
     "year": 2001,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Pop"]
+    "genres": ["Hard Rock", "Pop"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-gnhXHvRoUd0",
@@ -3189,7 +3329,9 @@
     "year": 2008,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-ScNNfyq3d_w",
@@ -3209,7 +3351,9 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-8sgycukafqQ",
@@ -3229,7 +3373,9 @@
     "year": 2007,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-eVTXPUF4Oz4",
@@ -3270,7 +3416,9 @@
     "year": 2003,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-BiQIc7fG9pA",
@@ -3393,7 +3541,9 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-BxuY9FET9Y4",
@@ -3712,7 +3862,9 @@
     "year": 2010,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-kkx-7fsiWgg",
@@ -4109,7 +4261,9 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-VbfpW0pbvaU",
@@ -4426,7 +4580,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-i_kF4zLNKio",
@@ -4446,7 +4602,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-_Z5-P9v3F8w",
@@ -4525,7 +4683,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-yzTuBuRdAyA",
@@ -4585,7 +4745,9 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-whH2oDg28-k",
@@ -4685,7 +4847,9 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-ekzHIouo8Q4",
@@ -8666,7 +8830,9 @@
     "energy": null,
     "playlists": ["Rock instromental"],
     "mainGenre": "Rock",
-    "genres": ["Instrumental"]
+    "genres": ["Instrumental"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-hO43HEqaByI",
@@ -8682,7 +8848,9 @@
     "energy": null,
     "playlists": ["Rock instromental"],
     "mainGenre": "Rock",
-    "genres": ["Instrumental"]
+    "genres": ["Instrumental"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-BlQ2mP2EE4A",
@@ -8698,7 +8866,9 @@
     "energy": null,
     "playlists": ["Rock instromental"],
     "mainGenre": "Rock",
-    "genres": ["Instrumental"]
+    "genres": ["Instrumental"],
+    "moods": ["Rock", "Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-N4kFTOJcFLU",
@@ -8714,7 +8884,9 @@
     "energy": null,
     "playlists": ["Rock instromental"],
     "mainGenre": "Rock",
-    "genres": ["Instrumental"]
+    "genres": ["Instrumental"],
+    "moods": ["Rock", "Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-9ssQKlLxBdQ",
@@ -11314,7 +11486,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": ["Chinese Hip-Hop", "C-pop"]
+    "genres": ["Chinese Hip-Hop", "C-pop"],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-bU3I79GdLKA",
@@ -13350,7 +13524,9 @@
     "year": 1998,
     "decade": "1990s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-gS86jipcKzw",
@@ -13412,7 +13588,9 @@
     "year": 2007,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-06HcqK2vvlw",
@@ -13453,7 +13631,9 @@
     "year": 2000,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-oMfMUfgjiLg",
@@ -13553,7 +13733,9 @@
     "lrclibId": 1027379,
     "language": "English",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Aqc3VTpz9HQ",
@@ -13739,7 +13921,9 @@
     "year": 2003,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-f8OHybVhQwc",
@@ -13780,7 +13964,9 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-BaxnrepwXck",
@@ -14550,7 +14736,9 @@
     "lrclibId": 1165917,
     "language": "English",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-KvoOy9PgBIA",
@@ -14568,7 +14756,9 @@
     "lrclibId": 1514272,
     "language": "English",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Rock"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-mofqXszGcDw",
@@ -15296,7 +15486,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap", "Workout"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Kx7B-XvmFtE",
@@ -16382,7 +16574,9 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Classical",
-    "genres": ["Classical Crossover", "Piano"]
+    "genres": ["Classical Crossover", "Piano"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-p29JUpsOSTE",
@@ -16400,7 +16594,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Classical",
-    "genres": ["Piano"]
+    "genres": ["Piano"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-b3E6E6hYSSI",
@@ -16416,7 +16612,9 @@
     "energy": null,
     "playlists": ["Piano"],
     "mainGenre": "Classical",
-    "genres": ["Piano"]
+    "genres": ["Piano"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-LbQvd99RSiY",
@@ -16434,7 +16632,9 @@
     "year": 2001,
     "decade": "2000s",
     "mainGenre": "Easy Listening",
-    "genres": ["New Age", "Piano", "Pop", "Classical"]
+    "genres": ["New Age", "Piano", "Pop", "Classical"],
+    "moods": ["Chill"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-UGh8CZsCw98",
@@ -16469,7 +16669,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Wsv95K8wIzw",
@@ -16489,7 +16691,9 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-cOgEVSI9ZY4",
@@ -16509,7 +16713,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-2IjH0zPgUOk",
@@ -16529,7 +16735,9 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Fjr9BTIAXyQ",
@@ -16549,7 +16757,9 @@
     "year": 2020,
     "decade": "2020s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-Pmcl09rf_-8",
@@ -16569,7 +16779,9 @@
     "year": 2006,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-DhnvRwrE6GM",
@@ -16589,7 +16801,9 @@
     "year": 2006,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-8UJ7YyNKxas",
@@ -16607,7 +16821,9 @@
     "lrclibId": 13828459,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-dvqAI5lYTio",
@@ -16627,7 +16843,9 @@
     "year": 2006,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-kEOk9xIUaaM",
@@ -16645,7 +16863,9 @@
     "lrclibId": 10328272,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-OWBNrsgd_Bo",
@@ -16665,7 +16885,9 @@
     "year": 2006,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-N8iU7_ZXSCw",
@@ -16685,7 +16907,9 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-7O85Bo91UUE",
@@ -16703,7 +16927,9 @@
     "lrclibId": 13828416,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-rLGi8EgvL0Y",
@@ -16723,7 +16949,9 @@
     "year": 2023,
     "decade": "2020s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-9oXvLWwh100",
@@ -16741,7 +16969,9 @@
     "lrclibId": 1912015,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-I1QZPz-Drng",
@@ -16759,7 +16989,9 @@
     "lrclibId": 2941638,
     "language": "Portuguese",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-7DXlY8LhWnI",
@@ -16842,7 +17074,9 @@
     "year": 2004,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock", "Hip-Hop/Rap"]
+    "genres": ["Hard Rock", "Hip-Hop/Rap"],
+    "moods": ["Rock", "Rap"],
+    "moodSource": "inferred"
   },
   {
     "id": "yt-r5MR7_INQwg",
