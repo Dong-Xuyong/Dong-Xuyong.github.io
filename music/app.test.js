@@ -183,7 +183,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=5") !== -1, "app.js cache version bumped to v=5");
+assert.ok(htmlSrc.indexOf("app.js?v=6") !== -1, "app.js cache version bumped to v=6");
 assert.ok(htmlSrc.indexOf("styles.css?v=4") !== -1, "styles.css cache version bumped to v=4");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
@@ -304,5 +304,44 @@ assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fix
 assert.ok(appSrc.indexOf("karaoke.songChangedAt = Date.now()") !== -1, "karaoke notes song changes");
 assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters fullscreen after a song change");
 assert.ok(/if \(id !== karaoke\.entryId\) \{[\s\S]{0,200}fillKaraoke\(findEntry\(id\)\)/.test(appSrc), "popstate to another song keeps karaoke open and follows it");
+
+// Traditional -> Simplified Chinese at display time (OpenCC loaded lazily from a pinned CDN build).
+assert.ok(/^https:\/\/cdn\.jsdelivr\.net\/npm\/opencc-js@\d+\.\d+\.\d+\/dist\/umd\/t2cn\.js$/.test(Music.OPENCC_URL), "OpenCC is pinned to a version on jsDelivr");
+assert.ok(htmlSrc.indexOf("opencc-js") === -1, "OpenCC is not loaded eagerly from index.html");
+assert.ok(appSrc.indexOf('O.Converter({ from: "tw", to: "cn" })') !== -1, "OpenCC converts tw -> cn");
+assert.strictEqual(Music.hasCjk("晴天"), true);
+assert.strictEqual(Music.hasCjk("Yellow"), false);
+// Before OpenCC loads (or if the CDN fails) the original text is shown.
+Music.setSimplifier(null);
+assert.strictEqual(Music.toSimplified("故事的小黃花"), "故事的小黃花");
+var OpenCC = require("/workspace/music-enrich/openccjs/t2cn.js");
+Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
+assert.strictEqual(Music.toSimplified("故事的小黃花 從出生那年就飄著"), "故事的小黄花 从出生那年就飘着");
+assert.strictEqual(Music.toSimplified("Hello world"), "Hello world");
+// Synced lyrics: timestamps survive, only line text is converted.
+var simpLines = Music.parseSyncedLyrics("[00:12.34]故事的小黃花\n[00:15.00]從出生那年就飄著");
+assert.strictEqual(simpLines.length, 2);
+assert.strictEqual(simpLines[0].t, 12.34);
+assert.strictEqual(Music.toSimplified(simpLines[1].text), "从出生那年就飘着");
+assert.strictEqual(Music.activeLyricIndex(simpLines, 15.0), 1);
+// Lyrics views convert line text after parsing; cached lyrics go through the same renderers.
+assert.ok(/p\.textContent = toSimplified\(l\.text\) \|\| "\\u266a";/.test(appSrc), "song-page synced lyrics converted per line");
+assert.ok(appSrc.indexOf("p.textContent = line.trim() ? toSimplified(line)") !== -1, "plain lyrics converted per line");
+assert.ok((appSrc.match(/toSimplified\(l\.text\)/g) || []).length === 2, "karaoke synced lyrics converted per line too");
+assert.ok((appSrc.match(/toSimplified\(line\)/g) || []).length === 2, "karaoke plain lyrics converted per line too");
+// Titles and artists shown in Simplified, data untouched.
+["simpTitle(entry)", "simpArtist(entry)"].forEach(function (fn) {
+  assert.ok(appSrc.indexOf(fn) !== -1, fn + " used for display");
+});
+assert.ok(appSrc.indexOf('title: simpTitle(entry), artist: simpArtist(entry)') !== -1, "Media Session metadata in Simplified");
+assert.ok(appSrc.indexOf('getElementById("karaoke-title").textContent = simpTitle(entry)') !== -1, "karaoke header in Simplified");
+// Search matches Traditional and Simplified typing.
+var trad = entries.filter(function (e) { return e.title && Music.hasCjk(e.title) && Music.toSimplified(e.title) !== e.title; })[0];
+assert.ok(trad, "catalog has Chinese entries");
+var simpTitleOf = Music.toSimplified(trad.title);
+assert.strictEqual(Music.matches(trad, null, simpTitleOf), true, "Simplified query finds the song");
+assert.strictEqual(Music.matches(trad, null, trad.title), true, "Traditional query finds the song");
+assert.strictEqual(Music.matches(trad, null, trad.title), true, "original title still finds the song");
+Music.setSimplifier(null);
 
 

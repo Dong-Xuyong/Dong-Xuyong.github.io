@@ -9,6 +9,10 @@
   var ARTIST_CHIP_LIMIT = 30;
   var GENRE_CHIP_LIMIT = 15;
   var WATCH_VIDEOS_LIMIT = 50;
+  // Traditional -> Simplified Chinese (OpenCC t2s), loaded lazily from jsDelivr.
+  var OPENCC_URL = "https://cdn.jsdelivr.net/npm/opencc-js@1.4.2/dist/umd/t2cn.js";
+  var CJK_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  var simp = { convert: null, loading: false, failed: false };
   var USES = [
     { id: "driving", label: "🚗 Driving" },
     { id: "gym", label: "🏋️ Gym" },
@@ -74,6 +78,87 @@
     return false;
   }
 
+  // ---- Traditional -> Simplified Chinese, display time only ----
+  function hasCjk(text) {
+    return CJK_RE.test(String(text || ""));
+  }
+
+  // Returns the Simplified form once OpenCC is loaded; otherwise the original.
+  function toSimplified(text) {
+    var str = String(text == null ? "" : text);
+    if (!simp.convert || !hasCjk(str)) return str;
+    try { return simp.convert(str); } catch (err) { return str; }
+  }
+
+  function simpTitle(entry) {
+    return toSimplified(entry && entry.title);
+  }
+
+  function simpArtist(entry) {
+    return toSimplified(entry && entry.artist);
+  }
+
+  // Load OpenCC only when something on screen has CJK characters.
+  function ensureSimplifier(text) {
+    if (simp.convert || simp.loading || simp.failed) return;
+    if (text != null && !hasCjk(text)) return;
+    if (typeof document === "undefined") return;
+    simp.loading = true;
+    var sc = document.createElement("script");
+    sc.src = OPENCC_URL;
+    sc.async = true;
+    sc.onload = function () {
+      simp.loading = false;
+      try {
+        var O = root.OpenCC;
+        if (O && O.Converter) simp.convert = O.Converter({ from: "tw", to: "cn" });
+      } catch (err) {}
+      if (!simp.convert) { simp.failed = true; return; }
+      onSimplifierReady();
+    };
+    sc.onerror = function () {
+      simp.loading = false;
+      simp.failed = true; // CDN failed: keep showing the original text.
+    };
+    document.head.appendChild(sc);
+  }
+
+  // Re-render what is on screen so it switches to Simplified in place.
+  function onSimplifierReady() {
+    var id = hashId();
+    var entry = id ? findEntry(id) : null;
+    var box;
+    var rec;
+    var y = window.scrollY;
+    if (entry) {
+      var t = document.querySelector(".detail-title");
+      var a = document.querySelector(".detail-artist");
+      if (t) t.textContent = simpTitle(entry);
+      if (a) a.textContent = simpArtist(entry);
+      box = document.getElementById("lyrics-body");
+      rec = readLyricsCache(entry.id);
+      if (box && rec && !box.classList.contains("is-loading")) renderLyricsInto(box, entry, rec);
+    } else {
+      Array.prototype.forEach.call(document.querySelectorAll(".card[data-id]"), function (card) {
+        var e = findEntry(card.getAttribute("data-id"));
+        var ct = card.querySelector(".card-title");
+        var ca = card.querySelector(".card-artist");
+        if (!e) return;
+        if (ct) ct.textContent = simpTitle(e);
+        if (ca) ca.textContent = simpArtist(e);
+      });
+      window.scrollTo(0, y);
+    }
+    renderNow();
+    if (karaoke.open) {
+      var ke = findEntry(karaoke.entryId);
+      if (ke) fillKaraoke(ke);
+    }
+    var playing = currentId ? findEntry(currentId) : null;
+    if (playing) updateMediaSession();
+    if (query) render();
+  }
+
   function haystack(entry) {
     var parts = [entry.title || "", entry.artist || ""];
     var i;
@@ -83,6 +168,10 @@
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
     for (i = 0; i < (entry.playlists || []).length; i++) parts.push(entry.playlists[i]);
+    if (simp.convert) {
+      parts.push(toSimplified(entry.title || ""));
+      parts.push(toSimplified(entry.artist || ""));
+    }
     if (entry.language) parts.push(entry.language);
     if (entry.decade) parts.push(entry.decade);
     if (typeof entry.year === "number") parts.push(String(entry.year));
@@ -104,7 +193,7 @@
     if (!includesOne(f.energy, entry.energy ? [entry.energy] : [])) return false;
     if (!includesOne(f.language, entry.language ? [entry.language] : [])) return false;
     if (!includesOne(f.decade, entry.decade ? [entry.decade] : [])) return false;
-    if (q && haystack(entry).indexOf(q) === -1) return false;
+    if (q && haystack(entry).indexOf(q) === -1 && haystack(entry).indexOf(toSimplified(q)) === -1) return false;
     return true;
   }
 
@@ -590,10 +679,11 @@
       lines = parseSyncedLyrics(rec.synced);
       if (lines.length) {
         body.className = "lyrics-body is-synced";
+        ensureSimplifier(rec.synced);
         var els = lines.map(function (l) {
           var p = document.createElement("p");
           p.className = "lyric-line" + (l.text ? "" : " is-gap");
-          p.textContent = l.text || "\u266a";
+          p.textContent = toSimplified(l.text) || "\u266a";
           body.appendChild(p);
           return p;
         });
@@ -610,10 +700,11 @@
       return;
     }
     body.className = "lyrics-body";
+    ensureSimplifier(plain);
     plain.split(/\r?\n/).forEach(function (line) {
       var p = document.createElement("p");
       p.className = "lyric-line" + (line.trim() ? "" : " is-gap");
-      p.textContent = line.trim() ? line : "\u266a";
+      p.textContent = line.trim() ? toSimplified(line) : "\u266a";
       body.appendChild(p);
     });
   }
@@ -803,7 +894,8 @@
     karaoke.lines = null;
     karaoke.active = -1;
     karaoke.synced = false;
-    document.getElementById("karaoke-title").textContent = entry.title || "";
+    document.getElementById("karaoke-title").textContent = simpTitle(entry);
+    ensureSimplifier((entry.title || "") + (rec && (rec.synced || rec.plain) || ""));
     body.textContent = "";
     body.className = "karaoke-body";
     body.scrollTop = 0;
@@ -822,7 +914,7 @@
         var p = document.createElement("p");
         p.className = "karaoke-line" + (l.text ? "" : " is-gap");
         p.setAttribute("data-idx", String(i));
-        p.textContent = l.text || "\u266a";
+        p.textContent = toSimplified(l.text) || "\u266a";
         body.appendChild(p);
         return p;
       });
@@ -830,7 +922,7 @@
       String(rec.plain || "").trim().split(/\r?\n/).forEach(function (line) {
         var p = document.createElement("p");
         p.className = "karaoke-line" + (line.trim() ? "" : " is-gap");
-        p.textContent = line.trim() ? line : "\u266a";
+        p.textContent = line.trim() ? toSimplified(line) : "\u266a";
         body.appendChild(p);
       });
     }
@@ -954,6 +1046,10 @@
     lyricsTitleVariants: lyricsTitleVariants,
     parseSyncedLyrics: parseSyncedLyrics,
     activeLyricIndex: activeLyricIndex,
+    hasCjk: hasCjk,
+    toSimplified: toSimplified,
+    setSimplifier: function (fn) { simp.convert = fn || null; },
+    OPENCC_URL: OPENCC_URL,
   };
 
   root.Music = api;
@@ -1113,9 +1209,10 @@
     link.setAttribute("data-id", entry.id);
     if (entry.id === currentId) link.setAttribute("aria-current", "true");
     title.className = "card-title";
-    title.textContent = entry.title;
+    title.textContent = simpTitle(entry);
     artist.className = "card-artist";
-    artist.textContent = entry.artist;
+    artist.textContent = simpArtist(entry);
+    ensureSimplifier((entry.title || "") + (entry.artist || ""));
     tags.className = "tags";
     tagsFor(entry, tags);
     link.appendChild(title);
@@ -1204,9 +1301,10 @@
     var tags = document.createElement("div");
     article.className = "detail";
     title.className = "detail-title";
-    title.textContent = entry.title;
+    title.textContent = simpTitle(entry);
     artist.className = "detail-artist";
-    artist.textContent = entry.artist;
+    artist.textContent = simpArtist(entry);
+    ensureSimplifier((entry.title || "") + (entry.artist || ""));
     mount.id = "detail-player";
     link.className = "yt-link";
     link.href = entry.youtube;
@@ -1232,7 +1330,7 @@
     try {
       if (entry && root.MediaMetadata) {
         var art = entry.youtubeId ? [{ src: "https://i.ytimg.com/vi/" + entry.youtubeId + "/hqdefault.jpg", sizes: "480x360", type: "image/jpeg" }] : [];
-        ms.metadata = new root.MediaMetadata({ title: entry.title || "", artist: entry.artist || "", album: "Music", artwork: art });
+        ms.metadata = new root.MediaMetadata({ title: simpTitle(entry), artist: simpArtist(entry), album: "Music", artwork: art });
       } else if (!entry) {
         ms.metadata = null;
       }
@@ -1253,8 +1351,8 @@
     var ytBtn = document.getElementById("play-yt");
     if (ytBtn) ytBtn.disabled = !queue().length;
     var list = queue();
-    document.getElementById("now-title").textContent = entry ? entry.title : "";
-    document.getElementById("now-artist").textContent = entry ? entry.artist : "";
+    document.getElementById("now-title").textContent = entry ? simpTitle(entry) : "";
+    document.getElementById("now-artist").textContent = entry ? simpArtist(entry) : "";
     document.getElementById("play-all").disabled = !list.length;
     document.getElementById("prev").disabled = !prevId(list, currentId);
     document.getElementById("next").disabled = !nextId(list, currentId);
