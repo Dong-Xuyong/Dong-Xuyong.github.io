@@ -1,0 +1,67 @@
+[
+  {
+    "id": "midnight-city",
+    "type": "track",
+    "title": "Midnight City",
+    "artist": "M83",
+    "youtube": "https://www.youtube.com/watch?v=dX3k_QDnzHE",
+    "youtubeId": "dX3k_QDnzHE",
+    "bpm": 105,
+    "genre": ["synth-pop", "electronic"],
+    "mood": ["somber"],
+    "use": ["driving", "gym"],
+    "energy": "high"
+  },
+  {
+    "id": "strobe",
+    "type": "track",
+    "title": "Strobe",
+    "artist": "deadmau5",
+    "youtube": "https://www.youtube.com/watch?v=tKi9Z-f6qX4",
+    "youtubeId": "tKi9Z-f6qX4",
+    "bpm": 128,
+    "genre": ["progressive house"],
+    "mood": ["melancholic"],
+    "use": ["driving", "gym"],
+    "energy": "medium"
+  },
+  {
+    "id": "intro",
+    "type": "track",
+    "title": "Intro",
+    "artist": "The xx",
+    "youtube": "https://www.youtube.com/watch?v=xMV6l2y67rk",
+    "youtubeId": "xMV6l2y67rk",
+    "bpm": 100,
+    "genre": ["indie pop", "trip hop"],
+    "mood": ["minimal"],
+    "use": ["driving", "focus"],
+    "energy": "medium"
+  },
+  {
+    "id": "opus",
+    "type": "track",
+    "title": "Opus",
+    "artist": "Eric Prydz",
+    "youtube": "https://www.youtube.com/watch?v=iRA82xLsb_w",
+    "youtubeId": "iRA82xLsb_w",
+    "bpm": 125,
+    "genre": ["progressive house"],
+    "mood": ["melancholic"],
+    "use": ["driving", "gym"],
+    "energy": "high"
+  },
+  {
+    "id": "awake",
+    "type": "album",
+    "title": "Awake",
+    "artist": "Tycho",
+    "youtube": "https://www.youtube.com/playlist?list=PLsUysWJo4Njzs1Iri97K1mOwcIBHSZIFI",
+    "playlistId": "PLsUysWJo4Njzs1Iri97K1mOwcIBHSZIFI",
+    "bpm": null,
+    "genre": ["electronic", "ambient", "post-rock"],
+    "mood": ["calm"],
+    "use": ["driving", "focus", "rest"],
+    "energy": "low"
+  }
+]

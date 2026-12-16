@@ -424,6 +424,7 @@ assert.deepStrictEqual(tileOrder, [
   "audio",
   "aws",
   "health",
+  "music",
   "speaking",
   "mandarin",
   "referee",
@@ -469,14 +470,17 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=28") !== -1);
+assert.ok(html.indexOf("styles.css?v=29") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=22") !== -1);
+assert.ok(html.indexOf("hub.js?v=23") !== -1);
+assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
+assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
+assert.ok(html.indexOf("assets/art/music.webp") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/reps.json") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/index.json") !== -1);
 assert.ok(hubSrc.indexOf('getItem("speaking-done:" + today) === "1"') !== -1);

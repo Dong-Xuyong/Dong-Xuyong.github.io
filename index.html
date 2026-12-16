@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="dong-ui/theme.css?v=5" />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
   <style>
     .boot {
       position: fixed;
@@ -103,6 +103,13 @@
           <span class="tile-count">—</span>
         </span>
       </a>
+      <a class="tile" data-tile="music" href="/music/" data-area="music">
+        <img class="tile-art" src="assets/art/music.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎵</span>Music</span>
+        <span class="tile-copy">
+          <span class="tile-count">Open</span>
+        </span>
+      </a>
       <a class="tile" data-tile="speaking" href="https://dong-xuyong.github.io/speaking-analysis/" data-area="speaking">
         <img class="tile-art" src="assets/art/speaking.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</span>
@@ -183,6 +190,7 @@
           <a data-area="journal" href="/mirror/"><span class="row-emoji" aria-hidden="true">📖</span>Brief</a>
           <a data-area="mandarin" href="/chinese-library/"><span class="row-emoji" aria-hidden="true">🏮</span>Chinese</a>
           <a href="/piano/"><span class="row-emoji" aria-hidden="true">🎹</span>Piano</a>
+          <a data-area="music" href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>
           <a data-area="study" href="/thesis/"><span class="row-emoji" aria-hidden="true">📚</span>Thesis</a>
           <a data-area="compass" href="/compass/"><span class="row-emoji" aria-hidden="true">🧭</span>Compass</a>
           <a data-area="skills" href="/skills/"><span class="row-emoji" aria-hidden="true">🎯</span>Skills</a>
@@ -205,7 +213,7 @@
     </details>
   </main>
   <script src="dong-ui/gh-sync.js?v=1"></script>
-  <script src="hub.js?v=22"></script>
+  <script src="hub.js?v=23"></script>
   <script>
     (function () {
       var el = document.querySelector(".boot");

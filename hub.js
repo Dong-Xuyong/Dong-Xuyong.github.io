@@ -1037,6 +1037,7 @@
     mandarin: true,
     referee: true,
     "wiki-insights": true,
+    music: true,
   };
 
   function paletteArea(area) {
