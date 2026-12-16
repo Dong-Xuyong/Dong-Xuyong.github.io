@@ -710,3 +710,13 @@ button:disabled {
   font-size: 1.1rem;
   padding-top: 2rem;
 }
+
+/* Karaoke header: Prev / play / Next, 44px+ tap targets, title truncates. */
+.karaoke-head { gap: 0.4rem; }
+.karaoke-btn.karaoke-skip { width: 44px; height: 44px; font-size: 1.15rem; background: rgba(255, 255, 255, 0.06); }
+.karaoke-btn.karaoke-skip:disabled { opacity: 0.35; }
+.karaoke-title { min-width: 0; }
+@media (max-width: 380px) {
+  .karaoke-head { gap: 0.3rem; padding: 0.4rem; }
+  .karaoke-head .karaoke-btn { width: 44px; height: 44px; }
+}
