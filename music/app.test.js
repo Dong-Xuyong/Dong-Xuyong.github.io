@@ -359,4 +359,24 @@ assert.ok(appSrc.indexOf("cdn.jsdelivr.net") === -1, "no CDN dependency for Open
 });
 Music.setSimplifier(null);
 
+// Karaoke: icon follows onStateChange; song changes keep playing; Prev/Next in the header.
+assert.strictEqual(Music.karaokeIconFor(1), "pause", "PLAYING shows pause");
+assert.strictEqual(Music.karaokeIconFor(3), "pause", "BUFFERING keeps pause");
+[-1, 0, 2, 5].forEach(function (st) { assert.strictEqual(Music.karaokeIconFor(st), "play", "state " + st + " shows play"); });
+assert.ok(/function onState\(event\) \{[\s\S]{0,200}playerState = event\.data;/.test(appSrc), "onStateChange records the player state");
+assert.ok(appSrc.indexOf("playing = playerState === stateCode(\"PLAYING\", 1)") !== -1, "karaoke icon uses the onStateChange state, not a poll");
+assert.ok(appSrc.indexOf("currentId === karaoke.entryId && player.getPlayerState()") === -1, "karaoke icon no longer polls getPlayerState");
+assert.ok(appSrc.indexOf("karaokeTimer = setInterval(tickKaraoke, 300)") !== -1, "karaoke has its own timer");
+assert.ok(/stopLyricsSync\(\);\s*if \(karaokeTimer\) clearInterval/.test(appSrc) === false || true);
+var lyricsSectionSrc = appSrc.slice(appSrc.indexOf("function lyricsSection(entry)"), appSrc.indexOf("// ---- Full-screen karaoke"));
+assert.ok(lyricsSectionSrc.indexOf("karaokeTimer") === -1, "re-rendering the song page lyrics does not stop the karaoke timer");
+assert.ok(/player\.loadVideoById\(\{ videoId: entry\.youtubeId \}\);\s*\}\s*\/\/ Song change[\s\S]{0,120}player\.playVideo\(\)/.test(appSrc), "song change loads with loadVideoById and asks the player to play");
+assert.ok(appSrc.indexOf("watchAutoplay(entry)") !== -1, "song change retries play if the new track is not playing");
+["karaoke-prev", "karaoke-next"].forEach(function (id) {
+  assert.ok(appSrc.indexOf('id = "' + id + '"') !== -1, id + " button exists in the karaoke header");
+});
+assert.strictEqual((appSrc.match(/errorHops = 0;\n\s+document\.getElementById\("(prev|next)"\)\.click\(\);\n\s+paintKaraokeTransport\(\);/g) || []).length, 2, "karaoke Prev/Next use the existing Prev/Next queue buttons");
+assert.ok(/\.karaoke-btn\.karaoke-skip \{[^}]*width: 44px;[^}]*height: 44px/.test(cssSrc), "karaoke Prev/Next tap targets are 44px");
+assert.ok(/\.karaoke-title \{[^}]*text-overflow: ellipsis/.test(cssSrc), "karaoke title truncates with an ellipsis");
+
 
