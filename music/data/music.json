@@ -849,7 +849,10 @@
     "energy": null,
     "playlists": ["Liked"],
     "moods": ["Happy"],
-    "moodSource": "inferred"
+    "moodSource": "inferred",
+    "mainGenre": "Children's Music",
+    "genres": [],
+    "genreSource": "title"
   },
   {
     "id": "yt-u-_ddoWuK64",
@@ -12997,7 +13000,10 @@
     "energy": null,
     "playlists": ["Moonlight"],
     "language": "Chinese",
-    "moods": ["Moonlight"]
+    "moods": ["Moonlight"],
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": [],
+    "genreSource": "artist"
   },
   {
     "id": "yt-FDEYHxtimKk",
@@ -13177,7 +13183,10 @@
     "use": [],
     "energy": null,
     "playlists": ["Moonlight"],
-    "moods": ["Moonlight"]
+    "moods": ["Moonlight"],
+    "mainGenre": "Easy Listening",
+    "genres": ["Instrumental"],
+    "genreSource": "title"
   },
   {
     "id": "yt-TqyLnMa3DJw",
@@ -19460,7 +19469,9 @@
     "source": {
       "netease": 25906124,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Cantopop", "Mandopop"]
   },
   {
     "id": "yt-msJr_Qfb768",
@@ -22023,7 +22034,9 @@
     "source": {
       "netease": 64093,
       "playlists": ["我喜欢的音乐", "思念", "悲伤"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-S7dzAVUerV4",
@@ -22143,7 +22156,9 @@
     "source": {
       "netease": 65766,
       "playlists": ["我喜欢的音乐", "悲伤"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-SUc6v5sZZZc",
@@ -24165,7 +24180,9 @@
     "source": {
       "netease": 65800,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-vXXmNhmsHLY",
@@ -25616,7 +25633,9 @@
     "source": {
       "netease": 25730757,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-pOIzyjJIcU8",
@@ -26504,7 +26523,9 @@
     "source": {
       "netease": 65107,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-rDaf7p0hu9U",
@@ -27072,7 +27093,9 @@
     "source": {
       "netease": 35403523,
       "playlists": ["我喜欢的音乐", "快乐", "放松"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-sIxy8OnLAAI",
@@ -27405,7 +27428,9 @@
     "source": {
       "netease": 500410133,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-8TY22ZOlBX8",
@@ -27466,7 +27491,9 @@
     "source": {
       "netease": 536154884,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock"]
   },
   {
     "id": "yt-xLWr-67SytU",
@@ -27485,7 +27512,9 @@
     "source": {
       "netease": 1396071537,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-DYXvb3wgFF4",
@@ -27525,7 +27554,9 @@
     "source": {
       "netease": 1500290153,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-QjIIZx0A57A",
@@ -27624,7 +27655,9 @@
     "source": {
       "netease": 1382234517,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-8q2n9MnjBNc",
@@ -27744,7 +27777,9 @@
     "source": {
       "netease": 1453763036,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-oa15VHy8Hfc",
@@ -27824,7 +27859,9 @@
     "source": {
       "netease": 1396939671,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-vhu2OHCyAlQ",
@@ -27963,7 +28000,9 @@
     "source": {
       "netease": 1396150112,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": []
   },
   {
     "id": "yt-8nzIejYZT2Y",
@@ -28003,7 +28042,9 @@
     "source": {
       "netease": 1454053035,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-FXEA9e4nREw",
@@ -28022,7 +28063,9 @@
     "source": {
       "netease": 1398679705,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-Rt6TK49nMMA",
@@ -28367,7 +28410,9 @@
     "source": {
       "netease": 513045821,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock"]
   },
   {
     "id": "yt-HhU5qOM9aHA",
@@ -28386,7 +28431,9 @@
     "source": {
       "netease": 536154882,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": []
   },
   {
     "id": "yt-xdzGifKhW6U",
@@ -28866,7 +28913,9 @@
     "source": {
       "netease": 28977819,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-rpNLBGZUnFQ",
@@ -29026,7 +29075,9 @@
     "source": {
       "netease": 346756,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-J9kTBt_uSok",
@@ -29849,7 +29900,9 @@
     "source": {
       "netease": 574925504,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock"]
   },
   {
     "id": "yt-q6uT_kUkCzQ",
@@ -29927,7 +29980,9 @@
     "source": {
       "netease": 1382233521,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-r_pXsP9EaBI",
@@ -29988,7 +30043,9 @@
     "source": {
       "netease": 451279121,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-VaueZz-BvQs",
@@ -30068,7 +30125,9 @@
     "source": {
       "netease": 574925509,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-TeiIshjLDeA",
@@ -30108,7 +30167,9 @@
     "source": {
       "netease": 1342644546,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-4RgAajuqPug",
@@ -30346,7 +30407,9 @@
     "source": {
       "netease": 355989,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-3HeyTt_Bfcg",
@@ -30563,7 +30626,9 @@
     "source": {
       "netease": 2015896805,
       "playlists": ["Chill", "放松"]
-    }
+    },
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-yZmwvfam9oE",
@@ -31587,7 +31652,9 @@
     "source": {
       "netease": 1397254698,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-miUolQsfA0k",
@@ -31730,7 +31797,9 @@
     "source": {
       "netease": 41602771,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-PwurzZpuDMc",
@@ -31911,7 +31980,9 @@
     "source": {
       "netease": 1847212703,
       "playlists": ["摇滚"]
-    }
+    },
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock"]
   },
   {
     "id": "yt-f1aK6EG3Qhg",
