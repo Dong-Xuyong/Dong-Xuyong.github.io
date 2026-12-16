@@ -537,3 +537,9 @@ button:disabled {
   width: 112px;
   height: 63px;
 }
+
+#play-yt {
+  font-size: 0.76rem;
+  padding: 0 0.5rem;
+  white-space: nowrap;
+}
