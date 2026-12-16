@@ -5,19 +5,23 @@
 (function (root) {
   "use strict";
 
-  var GROUPS = ["use", "genre", "mood", "artist", "tempo", "energy"];
+  var GROUPS = ["use", "genre", "mood", "playlist", "artist", "tempo", "energy"];
+  var ARTIST_CHIP_LIMIT = 30;
   var USES = [
     { id: "driving", label: "🚗 Driving" },
     { id: "gym", label: "🏋️ Gym" },
     { id: "focus", label: "🎯 Focus" },
     { id: "rest", label: "😌 Rest" },
+    { id: "workout", label: "💪 Workout" },
+    { id: "karaoke", label: "🎤 Karaoke" },
+    { id: "party", label: "🎉 Party" },
   ];
   var TEMPOS = ["<100 BPM", "100\u2013120 BPM", ">120 BPM"];
   var ENERGIES = ["low", "medium", "high"];
   var FILTER_KEY = "music-filters";
 
   function blankFilters() {
-    return { use: [], genre: [], mood: [], artist: [], tempo: [], energy: [] };
+    return { use: [], genre: [], mood: [], playlist: [], artist: [], tempo: [], energy: [] };
   }
 
   function anySelected(filters) {
@@ -76,6 +80,7 @@
     for (i = 0; i < (entry.mood || []).length; i++) parts.push(entry.mood[i]);
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
+    for (i = 0; i < (entry.playlists || []).length; i++) parts.push(entry.playlists[i]);
     return parts.join("\n").toLowerCase();
   }
 
@@ -87,6 +92,7 @@
     if (!includesOne(f.use, entry.use || [])) return false;
     if (!includesOne(f.genre, entry.genre || [])) return false;
     if (!includesOne(f.mood, entry.mood || [])) return false;
+    if (!includesOne(f.playlist, entry.playlists || [])) return false;
     if (!includesOne(f.artist, entry.artist ? [entry.artist] : [])) return false;
     tempo = tempoBucket(entry.bpm);
     if (f.tempo && f.tempo.length && (!tempo || f.tempo.indexOf(tempo) === -1)) return false;
@@ -156,6 +162,8 @@
     var genre = [];
     var mood = [];
     var artist = [];
+    var playlist = [];
+    var artistCount = {};
     var tempoOn = {};
     var energyOn = {};
     var i;
@@ -173,6 +181,10 @@
         if (mood.indexOf(entry.mood[j]) === -1) mood.push(entry.mood[j]);
       }
       if (entry.artist && artist.indexOf(entry.artist) === -1) artist.push(entry.artist);
+      if (entry.artist) artistCount[entry.artist] = (artistCount[entry.artist] || 0) + 1;
+      for (j = 0; j < (entry.playlists || []).length; j++) {
+        if (playlist.indexOf(entry.playlists[j]) === -1) playlist.push(entry.playlists[j]);
+      }
       tempo = tempoBucket(entry.bpm);
       if (tempo) tempoOn[tempo] = true;
       if (entry.energy) energyOn[entry.energy] = true;
@@ -187,7 +199,8 @@
       },
       { id: "genre", label: "Genre", chips: genre.map(pair) },
       { id: "mood", label: "Mood", chips: mood.map(pair) },
-      { id: "artist", label: "Artist", chips: artist.map(pair) },
+      { id: "playlist", label: "Playlist", chips: playlist.map(pair) },
+      { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(pair) },
       {
         id: "tempo",
         label: "Tempo",
@@ -201,6 +214,20 @@
         }),
       },
     ];
+  }
+
+  // Keep the Artist group small: the most frequent artists, ties keep catalog order.
+  function topArtists(artist, counts) {
+    var ranked;
+    if (artist.length <= ARTIST_CHIP_LIMIT) return artist;
+    ranked = artist.map(function (name, index) {
+      return { name: name, index: index, count: counts[name] || 0 };
+    });
+    ranked.sort(function (a, b) {
+      if (b.count !== a.count) return b.count - a.count;
+      return a.index - b.index;
+    });
+    return ranked.slice(0, ARTIST_CHIP_LIMIT).map(function (item) { return item.name; });
   }
 
   function pair(value) {
