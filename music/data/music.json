@@ -282,7 +282,8 @@
     "playlists": ["Liked", "Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-5qZQEq_C3vc",
@@ -417,7 +418,8 @@
     "playlists": ["Liked", "Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-IeWOYSlsYY8",
@@ -452,7 +454,8 @@
     "language": "Japanese",
     "mainGenre": "World",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-G-oRhCHID_4",
@@ -514,7 +517,8 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-JKlYOUfviXM",
@@ -575,7 +579,7 @@
     "language": "English",
     "year": 2013,
     "decade": "2010s",
-    "moods": ["Rock"],
+    "moods": ["Happy", "Rock"],
     "mainGenre": "Rock",
     "genres": ["Alternative", "Indie/Alternative"]
   },
@@ -597,7 +601,8 @@
     "year": 2020,
     "decade": "2020s",
     "mainGenre": "Soundtrack",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-ZD6rXLXZOEI",
@@ -617,7 +622,8 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-MMfpp0-lnw4",
@@ -696,7 +702,8 @@
     "playlists": ["Liked", "Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-NPBCbTZWnq0",
@@ -748,7 +755,8 @@
     "mood": ["Moonlight"],
     "use": [],
     "energy": null,
-    "playlists": ["Liked", "Moonlight"]
+    "playlists": ["Liked", "Moonlight"],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-SygACZ4ungU",
@@ -5636,7 +5644,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-0ERTPLucL_A",
@@ -5698,7 +5707,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-NoQQg8wA9BY",
@@ -5739,7 +5749,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-xWuQyqM4T7U",
@@ -5780,7 +5791,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": ["Hard Rock"]
+    "genres": ["Hard Rock"],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-gSS2IgnnBo8",
@@ -5821,7 +5833,8 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-1k5QIbweEmU",
@@ -5841,7 +5854,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-5DcrRJI_H04",
@@ -5861,7 +5875,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Sad"]
   },
   {
     "id": "yt--z2nfin2hiI",
@@ -5881,7 +5896,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-JApegyYlvyY",
@@ -5964,7 +5980,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Indie Rock"]
+    "genres": ["Indie Rock"],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-Tg6HGcj7pGo",
@@ -6001,7 +6018,8 @@
     "lrclibId": 985429,
     "language": "English",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-98FoEuBGOIU",
@@ -6063,7 +6081,8 @@
     "year": 2023,
     "decade": "2020s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Sad"]
   },
   {
     "id": "yt-hK59OMfBN8E",
@@ -6324,7 +6343,7 @@
     "playlists": ["Hometown party"],
     "lrclibId": 1916296,
     "language": "Portuguese",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Pop",
     "genres": ["Rock"]
   },
@@ -6346,7 +6365,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-6fJayNqtkM4",
@@ -6366,7 +6386,8 @@
     "year": 2008,
     "decade": "2000s",
     "mainGenre": "Brazilian",
-    "genres": ["Sertanejo"]
+    "genres": ["Sertanejo"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-RYbl88mMMJw",
@@ -6386,7 +6407,8 @@
     "year": 1996,
     "decade": "1990s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-OH8hA61jDf0",
@@ -6405,7 +6427,7 @@
     "language": "Portuguese",
     "year": 2017,
     "decade": "2010s",
-    "moods": ["Liked"]
+    "moods": ["Liked", "Party"]
   },
   {
     "id": "yt-gAk2M9Nd7Us",
@@ -6425,7 +6447,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "World",
-    "genres": ["Worldbeat", "Brazilian"]
+    "genres": ["Worldbeat", "Brazilian"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-zZCvVPO9C4M",
@@ -6443,7 +6466,8 @@
     "lrclibId": 10084085,
     "language": "Portuguese",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "moods": ["Party"]
   },
   {
     "id": "yt-n278R2U2wvk",
@@ -6461,7 +6485,7 @@
     "lrclibId": 4628379,
     "year": 2018,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": []
   },
@@ -6480,7 +6504,8 @@
     "playlists": ["Hometown party"],
     "lrclibId": 10051283,
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "moods": ["Party"]
   },
   {
     "id": "yt-z4wXqDxdexo",
@@ -6500,7 +6525,8 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-Mlpo9WWkJTM",
@@ -6519,7 +6545,7 @@
     "language": "Portuguese",
     "year": 2017,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Brazilian",
     "genres": ["Baile Funk", "Pop"]
   },
@@ -6540,7 +6566,7 @@
     "language": "Portuguese",
     "year": 2018,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": []
   },
@@ -6561,7 +6587,7 @@
     "language": "Portuguese",
     "year": 2011,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Brazilian",
     "genres": ["Sertanejo"]
   },
@@ -6581,7 +6607,7 @@
     "lrclibId": 4065651,
     "year": 2011,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Brazilian",
     "genres": []
   },
@@ -6602,7 +6628,7 @@
     "language": "Portuguese",
     "year": 2018,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Brazilian",
     "genres": ["Baile Funk", "Pop"]
   },
@@ -6622,7 +6648,8 @@
     "lrclibId": 10314597,
     "language": "Portuguese",
     "mainGenre": "Brazilian",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-NTF8NyQJaL4",
@@ -6641,7 +6668,7 @@
     "language": "Portuguese",
     "year": 1989,
     "decade": "1980s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill", "Party"],
     "mainGenre": "Pop",
     "genres": ["Rock"]
   },
@@ -6661,7 +6688,8 @@
     "lrclibId": 6431085,
     "language": "Portuguese",
     "mainGenre": "Brazilian",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-AJ5ttxIOOY4",
@@ -6681,7 +6709,8 @@
     "year": 2022,
     "decade": "2020s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-owTWCbq_nSk",
@@ -6701,7 +6730,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-lBOnj7sFjRc",
@@ -6721,7 +6751,8 @@
     "year": 2010,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-R1KJs2JxfGE",
@@ -6804,7 +6835,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-gm-Y9idMMQ4",
@@ -6845,7 +6877,8 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-H3Kzh6RrnMc",
@@ -6865,7 +6898,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-IYFqc9gk4qI",
@@ -6947,7 +6981,7 @@
     "language": "English",
     "year": 2021,
     "decade": "2020s",
-    "moods": ["Liked", "Chill"],
+    "moods": ["Liked", "Happy", "Chill"],
     "mainGenre": "Pop",
     "genres": ["Alternative", "Indie/Alternative"]
   },
@@ -7135,7 +7169,8 @@
     "lrclibId": 985075,
     "language": "English",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-y6lfK3bH4z8",
@@ -7197,7 +7232,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-Oncu0bgdcXU",
@@ -7280,7 +7316,8 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-VKC_hzJ3jzg",
@@ -7321,7 +7358,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-r7zTKRonHXM",
@@ -7341,7 +7379,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-7hDam9i-Aps",
@@ -7382,7 +7421,8 @@
     "year": 2020,
     "decade": "2020s",
     "mainGenre": "R&B/Soul",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-wqWPta2dQiE",
@@ -7423,7 +7463,8 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-HaEYUJ2aRHs",
@@ -7443,7 +7484,8 @@
     "year": 2020,
     "decade": "2020s",
     "mainGenre": "K-pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-W3Ad0K11mcM",
@@ -7462,7 +7504,7 @@
     "language": "English",
     "year": 2019,
     "decade": "2010s",
-    "moods": ["Liked", "Chill"],
+    "moods": ["Liked", "Chill", "Energetic"],
     "mainGenre": "Pop",
     "genres": ["Dance", "Electronic/Dance", "Hip-Hop/Rap"]
   },
@@ -7526,7 +7568,8 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Alternative", "Indie/Alternative", "Rock"]
+    "genres": ["Alternative", "Indie/Alternative", "Rock"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-6_uYSLZizy0",
@@ -7567,7 +7610,8 @@
     "year": 1978,
     "decade": "1970s",
     "mainGenre": "R&B/Soul",
-    "genres": []
+    "genres": [],
+    "moods": ["Happy", "Chill"]
   },
   {
     "id": "yt-12hLNbXKCs4",
@@ -7587,7 +7631,8 @@
     "year": 2007,
     "decade": "2000s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-FrsOnNxIrg8",
@@ -7817,7 +7862,8 @@
     "year": 2022,
     "decade": "2020s",
     "mainGenre": "African",
-    "genres": ["Afrobeats"]
+    "genres": ["Afrobeats"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-BkSSOGNeWTM",
@@ -7879,7 +7925,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-T6jIAyWzESA",
@@ -7941,7 +7988,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-e-S1k9-soT4",
@@ -8231,7 +8279,7 @@
     "language": "Portuguese",
     "year": 2012,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8251,7 +8299,7 @@
     "lrclibId": 8471534,
     "year": 2014,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Fado",
     "genres": ["MPB"]
   },
@@ -8271,7 +8319,8 @@
     "lrclibId": 11621999,
     "language": "Portuguese",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-NE3zxYk1_s4",
@@ -8290,7 +8339,7 @@
     "language": "Portuguese",
     "year": 2012,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8312,7 +8361,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-cJIWq20oQGU",
@@ -8332,7 +8382,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-We4grw21hRA",
@@ -8351,7 +8402,7 @@
     "language": "Portuguese",
     "year": 2004,
     "decade": "2000s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Brazilian",
     "genres": []
   },
@@ -8373,7 +8424,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-dBsONISOSHw",
@@ -8392,7 +8444,7 @@
     "language": "Portuguese",
     "year": 2021,
     "decade": "2020s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8411,7 +8463,7 @@
     "playlists": ["Hometown chill"],
     "lrclibId": 1915399,
     "language": "Portuguese",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8431,7 +8483,7 @@
     "lrclibId": 12273856,
     "year": 2007,
     "decade": "2000s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8450,7 +8502,7 @@
     "playlists": ["Hometown chill"],
     "lrclibId": 9581756,
     "language": "Portuguese",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8471,7 +8523,7 @@
     "language": "Portuguese",
     "year": 2015,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "World",
     "genres": []
   },
@@ -8493,7 +8545,8 @@
     "year": 2010,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Singer/Songwriter"]
+    "genres": ["Singer/Songwriter"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-SRBGM95CQYs",
@@ -8512,7 +8565,7 @@
     "language": "Portuguese",
     "year": 2015,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": ["R&B/Soul"]
   },
@@ -8533,7 +8586,7 @@
     "language": "Portuguese",
     "year": 2013,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Chill"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -8554,7 +8607,8 @@
     "year": 1988,
     "decade": "1980s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-XioossltvbE",
@@ -8574,7 +8628,8 @@
     "year": 1992,
     "decade": "1990s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-KQeB3Qt-r78",
@@ -8594,7 +8649,8 @@
     "year": 2024,
     "decade": "2020s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Chill"]
   },
   {
     "id": "yt-BxDiQhNO780",
@@ -8699,7 +8755,8 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-Hkvopu9hVd8",
@@ -8759,7 +8816,8 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-cnRB2CgUpSw",
@@ -8842,7 +8900,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-dfk6i41GCNo",
@@ -8904,7 +8963,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Electro"]
+    "genres": ["Dance", "Electro"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-CpTr4USXjQw",
@@ -8945,7 +9005,8 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["House", "Dance"]
+    "genres": ["House", "Dance"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-CXU7Xlf8wTI",
@@ -9088,7 +9149,7 @@
     "language": "English",
     "year": 2020,
     "decade": "2020s",
-    "moods": ["Liked", "Energetic"],
+    "moods": ["Liked", "Happy", "Energetic"],
     "mainGenre": "Electronic/Dance",
     "genres": ["Dance"]
   },
@@ -9110,7 +9171,8 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-1nTLOmetsGQ",
@@ -9298,7 +9360,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Electro"]
+    "genres": ["Electro"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-XWCPbRsMb0Q",
@@ -9339,7 +9402,8 @@
     "year": 2023,
     "decade": "2020s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Electro"]
+    "genres": ["Dance", "Electro"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-88ft3GeEsto",
@@ -9440,7 +9504,7 @@
     "language": "English",
     "year": 2021,
     "decade": "2020s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Energetic"],
     "mainGenre": "Electronic/Dance",
     "genres": ["Electro", "Dance"]
   },
@@ -9476,7 +9540,8 @@
     "mood": ["Energetic"],
     "use": [],
     "energy": null,
-    "playlists": ["Lightning"]
+    "playlists": ["Lightning"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-inCm3ByI17o",
@@ -9496,7 +9561,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Electro", "Pop"]
+    "genres": ["Dance", "Electro", "Pop"],
+    "moods": ["Energetic"]
   },
   {
     "id": "yt-0zFzJg2srvQ",
@@ -9579,7 +9645,8 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-6p3E7OMw52g",
@@ -9599,7 +9666,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Soundtrack",
-    "genres": ["Pop", "Rock", "R&B/Soul"]
+    "genres": ["Pop", "Rock", "R&B/Soul"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-f_K_0SNaRk0",
@@ -9619,7 +9687,8 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-rubpIfLPzvU",
@@ -9639,7 +9708,8 @@
     "year": 2001,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": ["Alternative", "Indie/Alternative"]
+    "genres": ["Alternative", "Indie/Alternative"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-kfCTO9PPtVo",
@@ -9659,7 +9729,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance", "Electro", "Pop"]
+    "genres": ["Dance", "Electro", "Pop"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-tYvFa2ARD24",
@@ -9679,7 +9750,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-AUfALRGInd4",
@@ -9699,7 +9771,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Electro", "Dance", "Electronic/Dance", "Rock"]
+    "genres": ["Electro", "Dance", "Electronic/Dance", "Rock"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-yO_w_2n2Pm4",
@@ -9719,7 +9792,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-sWMk8dwljFU",
@@ -9739,7 +9813,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-bFOAZD6P4QE",
@@ -9759,7 +9834,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Dance", "Electronic/Dance"]
+    "genres": ["Dance", "Electronic/Dance"],
+    "moods": ["Happy"]
   },
   {
     "id": "yt-Tziswp8xQ_4",
@@ -9776,7 +9852,7 @@
     "playlists": ["cpop", "Happy"],
     "lrclibId": 3693742,
     "language": "Chinese",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Happy"],
     "mainGenre": "C-pop",
     "genres": ["Mandopop", "Pop"]
   },
@@ -12712,7 +12788,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-yUjlBfmkO6g",
@@ -12729,7 +12806,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-yY7iGa4t9-I",
@@ -12744,7 +12822,8 @@
     "use": [],
     "energy": null,
     "playlists": ["Moonlight"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-FDEYHxtimKk",
@@ -12762,7 +12841,8 @@
     "language": "Chinese",
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-jrTMMG0zJyI",
@@ -12779,7 +12859,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-FjHGZj2IjBk",
@@ -12797,7 +12878,8 @@
     "year": 2019,
     "decade": "2010s",
     "mainGenre": "Easy Listening",
-    "genres": ["New Age", "Pop"]
+    "genres": ["New Age", "Pop"],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-8sJk9AE82kc",
@@ -12814,7 +12896,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-lCOF9LN_Zxs",
@@ -12831,7 +12914,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-hlWiI4xVXKY",
@@ -12848,7 +12932,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-FMrtSHAAPhM",
@@ -12865,7 +12950,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-9uIk_91GQYI",
@@ -12882,7 +12968,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-tSGzepCKi6o",
@@ -12900,7 +12987,8 @@
     "language": "Chinese",
     "mainGenre": "World",
     "genres": ["Chinese Traditional", "Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-x7oDNxX9Xy4",
@@ -12914,7 +13002,8 @@
     "mood": ["Moonlight"],
     "use": [],
     "energy": null,
-    "playlists": ["Moonlight"]
+    "playlists": ["Moonlight"],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-TqyLnMa3DJw",
@@ -12931,7 +13020,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Classical",
     "genres": ["Piano"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-HfrvPOmXFOE",
@@ -12948,7 +13038,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-8fJy_j0h8oU",
@@ -12965,7 +13056,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-9QR64g26dEs",
@@ -12983,7 +13075,8 @@
     "language": "Chinese",
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-6ixhN9umyp4",
@@ -13000,7 +13093,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-XmBji07OtwA",
@@ -13018,7 +13112,8 @@
     "language": "Chinese",
     "mainGenre": "World",
     "genres": ["Chinese Traditional", "Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-neV3EPgvZ3g",
@@ -13036,7 +13131,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Jazz",
-    "genres": []
+    "genres": [],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-Hp_Eg8NMfT0",
@@ -13053,7 +13149,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Jazz",
     "genres": [],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-6a-FnIqM0rI",
@@ -13070,7 +13167,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "World",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-uUR4020kmrs",
@@ -13087,7 +13185,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-MYPVQccHhAQ",
@@ -13104,7 +13203,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Jazz",
     "genres": [],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-FFfdyV8gnWk",
@@ -13121,7 +13221,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-QlP3eE9Vlg8",
@@ -13138,7 +13239,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-kgnhgFlUIw0",
@@ -13156,7 +13258,8 @@
     "language": "Japanese",
     "mainGenre": "Easy Listening",
     "genres": ["Instrumental"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-EtD7_8kCMHA",
@@ -13174,7 +13277,8 @@
     "year": 2022,
     "decade": "2020s",
     "mainGenre": "Hip-Hop/Rap",
-    "genres": []
+    "genres": [],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-FZS0CVd6XD8",
@@ -13191,7 +13295,8 @@
     "playlists": ["Moonlight"],
     "mainGenre": "Hip-Hop/Rap",
     "genres": ["Lo-fi"],
-    "genreSource": "title"
+    "genreSource": "title",
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-zL1gMeoN8bI",
@@ -13205,7 +13310,8 @@
     "mood": ["Moonlight"],
     "use": [],
     "energy": null,
-    "playlists": ["Moonlight"]
+    "playlists": ["Moonlight"],
+    "moods": ["Moonlight"]
   },
   {
     "id": "yt-J0xe5DcnYSA",
@@ -13551,7 +13657,8 @@
     "year": 2009,
     "decade": "2000s",
     "mainGenre": "Soundtrack",
-    "genres": ["Alternative", "Indie/Alternative", "Rock"]
+    "genres": ["Alternative", "Indie/Alternative", "Rock"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-8ZBnwBVjwOk",
@@ -13882,7 +13989,8 @@
     "year": 1975,
     "decade": "1970s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Nostalgic"]
   },
   {
     "id": "yt-lV8fBH6S_xw",
@@ -14402,7 +14510,8 @@
     "year": 2000,
     "decade": "2000s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Nostalgic"]
   },
   {
     "id": "yt-ozllPih3hOk",
@@ -14603,7 +14712,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-XWAZWkJbU8I",
@@ -14623,7 +14733,8 @@
     "year": 2012,
     "decade": "2010s",
     "mainGenre": "Singer/Songwriter",
-    "genres": ["Pop"]
+    "genres": ["Pop"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-XeUYMrGmLPw",
@@ -14664,7 +14775,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Singer/Songwriter"]
+    "genres": ["Singer/Songwriter"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt--BqpUIwGvr8",
@@ -14726,7 +14838,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-AyCrypt1pdI",
@@ -14767,7 +14880,8 @@
     "year": 2002,
     "decade": "2000s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-LMCjBVSPudo",
@@ -14808,7 +14922,8 @@
     "year": 2011,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-I4IIPxzEIH8",
@@ -14849,7 +14964,8 @@
     "year": 2007,
     "decade": "2000s",
     "mainGenre": "Rock",
-    "genres": []
+    "genres": [],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-JQIEb0nXDS0",
@@ -14974,7 +15090,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Indie/Alternative",
-    "genres": ["Alternative"]
+    "genres": ["Alternative"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-fdz_cabS9BU",
@@ -14994,7 +15111,8 @@
     "year": 2014,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-PPgBzofbI7s",
@@ -15056,7 +15174,8 @@
     "year": 2013,
     "decade": "2010s",
     "mainGenre": "R&B/Soul",
-    "genres": ["Pop"]
+    "genres": ["Pop"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-xTvyyoF_LZY",
@@ -15076,7 +15195,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": ["Singer/Songwriter"]
+    "genres": ["Singer/Songwriter"],
+    "moods": ["Romance"]
   },
   {
     "id": "yt-XDjB9E3YtUE",
@@ -15341,7 +15461,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Nostalgic"]
   },
   {
     "id": "yt-aCFLgavufaY",
@@ -15424,7 +15545,8 @@
     "year": 1982,
     "decade": "1980s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Nostalgic"]
   },
   {
     "id": "yt-kOn-HdEg6AQ",
@@ -15444,7 +15566,8 @@
     "year": 1982,
     "decade": "1980s",
     "mainGenre": "Pop",
-    "genres": ["Rock"]
+    "genres": ["Rock"],
+    "moods": ["Nostalgic"]
   },
   {
     "id": "yt-qM19eRgOK1Q",
@@ -15585,7 +15708,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Pop Latino", "Pop"]
+    "genres": ["Pop Latino", "Pop"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-WE4wn-PEDYc",
@@ -15604,7 +15728,7 @@
     "language": "English",
     "year": 2020,
     "decade": "2020s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Pop",
     "genres": []
   },
@@ -15626,7 +15750,8 @@
     "year": 1998,
     "decade": "1990s",
     "mainGenre": "Latin",
-    "genres": ["Pop Latino", "Pop"]
+    "genres": ["Pop Latino", "Pop"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-FXovf5dsRTw",
@@ -15646,7 +15771,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Pop Latino", "Pop"]
+    "genres": ["Pop Latino", "Pop"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-7Eo7d5_5ktI",
@@ -15666,7 +15792,8 @@
     "year": 2018,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Pop Latino", "Pop"]
+    "genres": ["Pop Latino", "Pop"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-qkjE9RwCQWk",
@@ -15685,7 +15812,7 @@
     "language": "Spanish",
     "year": 2018,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
@@ -15706,7 +15833,7 @@
     "language": "English",
     "year": 2010,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino", "Pop"]
   },
@@ -15726,7 +15853,7 @@
     "lrclibId": 3704850,
     "year": 2017,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
@@ -15748,7 +15875,8 @@
     "year": 2005,
     "decade": "2000s",
     "mainGenre": "Latin",
-    "genres": ["Urbano Latino"]
+    "genres": ["Urbano Latino"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-G8cqM1xX30o",
@@ -15767,7 +15895,7 @@
     "language": "Spanish",
     "year": 2016,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino", "Pop", "Rock"]
   },
@@ -15789,7 +15917,8 @@
     "year": 2015,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-LECvZ1GUweY",
@@ -15808,7 +15937,7 @@
     "language": "Spanish",
     "year": 2015,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Tropical"]
   },
@@ -15829,7 +15958,7 @@
     "language": "Spanish",
     "year": 2017,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino"]
   },
@@ -15850,7 +15979,7 @@
     "language": "Spanish",
     "year": 2016,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino", "Hip-Hop/Rap", "Pop"]
   },
@@ -15872,7 +16001,8 @@
     "year": 2016,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Urbano Latino", "Pop"]
+    "genres": ["Urbano Latino", "Pop"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-9rp10tWxZnk",
@@ -15892,7 +16022,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"],
+    "moods": ["Party"]
   },
   {
     "id": "yt--RjOjtv9cKg",
@@ -15910,7 +16041,7 @@
     "lrclibId": 3366555,
     "year": 2016,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino", "Pop"]
   },
@@ -15930,7 +16061,7 @@
     "lrclibId": 1025855,
     "year": 2016,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Pop Latino", "Pop"]
   },
@@ -15952,7 +16083,8 @@
     "year": 2017,
     "decade": "2010s",
     "mainGenre": "Latin",
-    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-wuv-G2ecgvU",
@@ -15970,7 +16102,7 @@
     "lrclibId": 28540386,
     "year": 2015,
     "decade": "2010s",
-    "moods": ["Liked"],
+    "moods": ["Liked", "Party"],
     "mainGenre": "Latin",
     "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
@@ -15990,7 +16122,8 @@
     "lrclibId": 41026638,
     "language": "English",
     "mainGenre": "Electronic/Dance",
-    "genres": ["Dance"]
+    "genres": ["Dance"],
+    "moods": ["Party"]
   },
   {
     "id": "yt-gTwn_LoH7ig",
@@ -16010,7 +16143,8 @@
     "year": 1984,
     "decade": "1980s",
     "mainGenre": "Pop",
-    "genres": []
+    "genres": [],
+    "moods": ["Party"]
   },
   {
     "id": "yt-RvbjcIQNZJ8",
