@@ -17,6 +17,25 @@
   // Last player state reported by onStateChange (-1 UNSTARTED, 0 ENDED, 1 PLAYING, 2 PAUSED, 3 BUFFERING, 5 CUED).
   var playerState = null;
   var karaokeTimer = null;
+  // Chinese genre words -> the English genre words they stand for (Simplified and Traditional).
+  var GENRE_ALIASES = [
+    [["\u6d41\u884c"], ["pop"]],
+    [["\u534e\u8bed\u6d41\u884c", "\u83ef\u8a9e\u6d41\u884c", "\u56fd\u8bed\u6d41\u884c", "\u570b\u8a9e\u6d41\u884c", "\u534e\u8bed", "\u83ef\u8a9e"], ["c-pop", "mandopop"]],
+    [["\u7ca4\u8bed\u6d41\u884c", "\u7cb5\u8a9e\u6d41\u884c", "\u7ca4\u8bed", "\u7cb5\u8a9e"], ["cantopop", "c-pop"]],
+    [["\u6447\u6eda", "\u6416\u6efe", "\u6447\u6efe"], ["rock"]],
+    [["\u8bf4\u5531", "\u8aaa\u5531", "\u563b\u54c8"], ["hip-hop", "rap"]],
+    [["\u6c11\u8c23", "\u6c11\u8b21"], ["folk", "singer/songwriter"]],
+    [["\u7535\u5b50", "\u96fb\u5b50", "\u821e\u66f2"], ["electronic", "dance"]],
+    [["\u7235\u58eb"], ["jazz"]],
+    [["\u53e4\u5178"], ["classical"]],
+    [["\u7075\u9b42", "\u9748\u9b42", "\u8282\u594f\u5e03\u9c81\u65af", "\u7bc0\u594f\u85cd\u8abf"], ["r&b", "soul"]],
+    [["\u62c9\u4e01", "\u62c9\u4e01"], ["latin"]],
+    [["\u4e61\u6751", "\u9109\u6751"], ["country"]],
+    [["\u72ec\u7acb", "\u7368\u7acb"], ["indie", "alternative"]],
+    [["\u91d1\u5c5e", "\u91d1\u5c6c"], ["metal"]],
+    [["\u539f\u58f0", "\u914d\u4e50", "\u914d\u6a02"], ["soundtrack"]],
+    [["\u94a2\u7434", "\u92fc\u7434"], ["piano"]],
+  ];
   var USES = [
     { id: "driving", label: "🚗 Driving" },
     { id: "gym", label: "🏋️ Gym" },
@@ -163,11 +182,36 @@
     if (query) render();
   }
 
+  // All genre labels of a song: main genre first, then sub-genres, then the library's own genre tags.
+  function genreLabels(entry) {
+    var out = [];
+    function add(g) {
+      if (!g) return;
+      if (out.some(function (o) { return o.toLowerCase() === String(g).toLowerCase(); })) return;
+      out.push(g);
+    }
+    add(entry && entry.mainGenre);
+    ((entry && entry.genres) || []).forEach(add);
+    ((entry && entry.genre) || []).forEach(add);
+    return out;
+  }
+
+  // Search terms for a query: the query itself plus English genre words for a Chinese genre word.
+  function genreQueryTerms(q) {
+    var terms = [];
+    var text = toSimplified(String(q || "").trim().toLowerCase());
+    GENRE_ALIASES.forEach(function (pair) {
+      var hit = pair[0].some(function (w) { return toSimplified(w) === text; });
+      if (hit) pair[1].forEach(function (t) { if (terms.indexOf(t) === -1) terms.push(t); });
+    });
+    return terms;
+  }
+
   function haystack(entry) {
     var parts = [entry.title || "", entry.artist || ""];
     var i;
     if (typeof entry.bpm === "number") parts.push(String(entry.bpm));
-    for (i = 0; i < (entry.genre || []).length; i++) parts.push(entry.genre[i]);
+    genreLabels(entry).forEach(function (g) { parts.push(g); });
     for (i = 0; i < (entry.mood || []).length; i++) parts.push(entry.mood[i]);
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
@@ -188,7 +232,7 @@
     var tempo;
     if (!entry) return false;
     if (!includesOne(f.use, entry.use || [])) return false;
-    if (!includesOne(f.genre, entry.genre || [])) return false;
+    if (!includesOne(f.genre, genreLabels(entry))) return false;
     if (!includesOne(f.mood, entry.mood || [])) return false;
     if (!includesOne(f.playlist, entry.playlists || [])) return false;
     if (!includesOne(f.artist, entry.artist ? [entry.artist] : [])) return false;
@@ -197,7 +241,11 @@
     if (!includesOne(f.energy, entry.energy ? [entry.energy] : [])) return false;
     if (!includesOne(f.language, entry.language ? [entry.language] : [])) return false;
     if (!includesOne(f.decade, entry.decade ? [entry.decade] : [])) return false;
-    if (q && haystack(entry).indexOf(q) === -1 && haystack(entry).indexOf(toSimplified(q)) === -1) return false;
+    if (q && haystack(entry).indexOf(q) === -1 && haystack(entry).indexOf(toSimplified(q)) === -1) {
+      var gt = genreQueryTerms(q);
+      var hay = haystack(entry);
+      if (!gt.some(function (t) { return hay.indexOf(t) !== -1; })) return false;
+    }
     return true;
   }
 
@@ -277,10 +325,10 @@
       entry = list[i];
       if (!entry) continue;
       for (j = 0; j < (entry.use || []).length; j++) useOn[entry.use[j]] = true;
-      for (j = 0; j < (entry.genre || []).length; j++) {
-        if (genre.indexOf(entry.genre[j]) === -1) genre.push(entry.genre[j]);
-        genreCount[entry.genre[j]] = (genreCount[entry.genre[j]] || 0) + 1;
-      }
+      (entry.mainGenre ? [entry.mainGenre] : (entry.genre || [])).forEach(function (g) {
+        if (genre.indexOf(g) === -1) genre.push(g);
+        genreCount[g] = (genreCount[g] || 0) + 1;
+      });
       for (j = 0; j < (entry.mood || []).length; j++) {
         if (mood.indexOf(entry.mood[j]) === -1) mood.push(entry.mood[j]);
       }
@@ -305,12 +353,12 @@
           return { value: item.id, label: item.label };
         }),
       },
-      { id: "genre", label: "Genre", chips: genre.map(pair), top: topGenres(genre, genreCount).map(pair) },
       { id: "mood", label: "Mood", chips: mood.map(pair) },
       { id: "playlist", label: "Playlist", chips: playlist.map(pair) },
       { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(pair) },
       { id: "language", label: "Language", chips: language.map(pair) },
       { id: "decade", label: "Decade", chips: decade.map(pair) },
+      { id: "genre", label: "Genre", chips: genre.map(pair), top: topGenres(genre, genreCount).map(pair) },
       {
         id: "tempo",
         label: "Tempo",
@@ -368,7 +416,7 @@
     for (i = 0; i < (entry.use || []).length; i++) {
       if (map[entry.use[i]]) out.push(map[entry.use[i]]);
     }
-    for (i = 0; i < (entry.genre || []).length; i++) out.push(entry.genre[i]);
+    genreLabels(entry).forEach(function (g) { out.push(g); });
     for (i = 0; i < (entry.mood || []).length; i++) out.push(entry.mood[i]);
     if (entry.energy) out.push(labelEnergy(entry.energy));
     if (typeof entry.bpm === "number") out.push(entry.bpm + " BPM");
@@ -1101,6 +1149,8 @@
     parseSyncedLyrics: parseSyncedLyrics,
     activeLyricIndex: activeLyricIndex,
     karaokeIconFor: function (st) { return st === 1 || st === 3 ? "pause" : "play"; },
+    genreLabels: genreLabels,
+    genreQueryTerms: genreQueryTerms,
     hasCjk: hasCjk,
     toSimplified: toSimplified,
     setSimplifier: function (fn) { simp.convert = fn || null; },

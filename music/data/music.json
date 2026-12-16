@@ -14,7 +14,9 @@
     "lrclibId": 70627,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Synth-pop", "Indie/Alternative", "Electronic/Dance"]
   },
   {
     "id": "strobe",
@@ -29,7 +31,9 @@
     "use": ["driving", "gym"],
     "energy": "medium",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Progressive House"]
   },
   {
     "id": "intro",
@@ -44,7 +48,9 @@
     "use": ["driving", "focus"],
     "energy": "medium",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Indie Pop", "Trip Hop", "Electronic/Dance"]
   },
   {
     "id": "opus",
@@ -59,7 +65,9 @@
     "use": ["driving", "gym"],
     "energy": "high",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Progressive House"]
   },
   {
     "id": "awake",
@@ -74,7 +82,9 @@
     "use": ["driving", "focus", "rest"],
     "energy": "low",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Alternative", "Electro", "Ambient", "Post-Rock"]
   },
   {
     "id": "yt-lY-oz1rhho8",
@@ -90,7 +100,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Afro House", "Electro"]
   },
   {
     "id": "yt-ViG1uMuHa8Y",
@@ -108,7 +120,9 @@
     "lrclibId": 37409502,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-JfnQ8qtcDyQ",
@@ -124,7 +138,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 23783590,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-izfq5tyAaQY",
@@ -142,7 +158,9 @@
     "lrclibId": 1037383,
     "language": "English",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": []
   },
   {
     "id": "yt-htBlRECNsMA",
@@ -160,7 +178,9 @@
     "lrclibId": 1025009,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-52vehHn8KfQ",
@@ -178,7 +198,9 @@
     "lrclibId": 944076,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-fwK7ggA3-bU",
@@ -196,7 +218,9 @@
     "lrclibId": 3991679,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-iR1sAex__VA",
@@ -214,7 +238,9 @@
     "lrclibId": 517753,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-sO-S32xnXA0",
@@ -232,7 +258,9 @@
     "lrclibId": 13808,
     "language": "English",
     "year": 2004,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-hj83cwfOF3Y",
@@ -264,7 +292,9 @@
     "lrclibId": 14348,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-vIOO_7DLr3M",
@@ -282,7 +312,9 @@
     "lrclibId": 463996,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-hjkx0hC6dbI",
@@ -300,7 +332,9 @@
     "lrclibId": 10981579,
     "language": "Chinese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-QUNcX9Z3Mqo",
@@ -316,7 +350,9 @@
     "energy": null,
     "playlists": ["Liked", "cpop"],
     "lrclibId": 22764995,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-1emA1EFsPMM",
@@ -332,7 +368,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 4489055,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-itjyryJ-8IU",
@@ -348,7 +386,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 6523438,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-mzq1CJJjQ2g",
@@ -409,7 +449,9 @@
     "lrclibId": 1887542,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-x2umzqh8r4g",
@@ -427,7 +469,9 @@
     "lrclibId": 464444,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-iuINiqxtjhI",
@@ -445,7 +489,9 @@
     "lrclibId": 945907,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-JKlYOUfviXM",
@@ -463,7 +509,9 @@
     "lrclibId": 1398,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-fJ9rUzIMcZQ",
@@ -481,7 +529,9 @@
     "lrclibId": 3716419,
     "language": "English",
     "year": 1975,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-BeOa6kRA6aw",
@@ -499,7 +549,9 @@
     "lrclibId": 969317,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-0oAAlssVwEw",
@@ -517,7 +569,9 @@
     "lrclibId": 944692,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-ZD6rXLXZOEI",
@@ -535,7 +589,9 @@
     "lrclibId": 273886,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-MMfpp0-lnw4",
@@ -553,7 +609,9 @@
     "lrclibId": 890643,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-3Nn4JqTNB9g",
@@ -571,7 +629,9 @@
     "lrclibId": 1025009,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-W4C-NEWrnSQ",
@@ -589,7 +649,9 @@
     "lrclibId": 220,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-qCa64XOO5Ng",
@@ -619,7 +681,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Classical",
+    "genres": ["Classical Crossover"]
   },
   {
     "id": "yt-UtF6Jej8yb4",
@@ -637,7 +701,9 @@
     "lrclibId": 18882124,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-nt4g6yMPoLE",
@@ -683,7 +749,9 @@
     "lrclibId": 5790541,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-UZchrh7F1ps",
@@ -745,7 +813,9 @@
     "lrclibId": 1398,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-u9Dg-g7t2l4",
@@ -763,7 +833,9 @@
     "lrclibId": 6786618,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-E1ZVSFfCk9g",
@@ -781,7 +853,9 @@
     "lrclibId": 9246529,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Tm8LGxTLtQk",
@@ -799,7 +873,9 @@
     "lrclibId": 5034902,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-lxRwEPvL-mQ",
@@ -817,7 +893,9 @@
     "lrclibId": 7331836,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-EjOJ_VUduSM",
@@ -849,7 +927,9 @@
     "lrclibId": 40658187,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-TU91X-nQXXY",
@@ -864,7 +944,9 @@
     "use": [],
     "energy": null,
     "playlists": ["Liked", "Rap pt"],
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-LpIpzuka3QE",
@@ -882,7 +964,9 @@
     "lrclibId": 12779681,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-MfTbHITdhEI",
@@ -900,7 +984,9 @@
     "lrclibId": 7726116,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-lexLAjh8fPA",
@@ -918,7 +1004,9 @@
     "lrclibId": 19419031,
     "language": "English",
     "year": 2004,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-KV2ssT8lzj8",
@@ -936,7 +1024,9 @@
     "lrclibId": 6065626,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-qlF0g1ZyTbE",
@@ -980,7 +1070,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 987032,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-8MPbR6Cbwi4",
@@ -998,7 +1090,9 @@
     "lrclibId": 36853545,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-j5-yKhDd64s",
@@ -1016,7 +1110,9 @@
     "lrclibId": 4490708,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-cSeBpKHHwJQ",
@@ -1034,7 +1130,9 @@
     "lrclibId": 996383,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Akrq-TO9EvU",
@@ -1052,7 +1150,9 @@
     "lrclibId": 9722898,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-IFbAI1m1J8Q",
@@ -1100,7 +1200,9 @@
     "lrclibId": 25189162,
     "language": "Portuguese",
     "year": 1985,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Brazilian",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-r63VBOagGAo",
@@ -1132,7 +1234,9 @@
     "lrclibId": 31468425,
     "language": "English",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-aJOTlE1K90k",
@@ -1150,7 +1254,9 @@
     "lrclibId": 9584656,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-r2LVJU6Qnkc",
@@ -1167,7 +1273,9 @@
     "playlists": ["Liked"],
     "lrclibId": 41919941,
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-6DRkf3kZMXw",
@@ -1185,7 +1293,9 @@
     "lrclibId": 8183988,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino"]
   },
   {
     "id": "yt-PsO6ZnUZI0g",
@@ -1203,7 +1313,9 @@
     "lrclibId": 6188840,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-2zNSgSzhBfM",
@@ -1221,7 +1333,9 @@
     "lrclibId": 13604954,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-QK8mJJJvaes",
@@ -1239,7 +1353,9 @@
     "lrclibId": 41007747,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-7OrLroFa0AI",
@@ -1257,7 +1373,9 @@
     "lrclibId": 37226615,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-gAg3uMlNyHA",
@@ -1289,7 +1407,9 @@
     "lrclibId": 11767152,
     "language": "English",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Country",
+    "genres": []
   },
   {
     "id": "yt-SqmF0-cWJ3I",
@@ -1321,7 +1441,9 @@
     "lrclibId": 9100894,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-CJzaYLc4pPY",
@@ -1339,7 +1461,9 @@
     "lrclibId": 1032995,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-UX6vao_sfso",
@@ -1355,7 +1479,9 @@
     "energy": null,
     "playlists": ["Liked", "Rap pt"],
     "lrclibId": 24642619,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-VwcubyFxYmU",
@@ -1371,7 +1497,9 @@
     "energy": null,
     "playlists": ["Liked", "Rap pt"],
     "lrclibId": 2942106,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-nB7FGhP9-L4",
@@ -1389,7 +1517,9 @@
     "lrclibId": 2941973,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-HIgP-Xk7DxQ",
@@ -1407,7 +1537,9 @@
     "lrclibId": 35196876,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-miEKYeQoUqM",
@@ -1425,7 +1557,9 @@
     "lrclibId": 2941958,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-nH6VMlTztMM",
@@ -1443,7 +1577,9 @@
     "lrclibId": 9863133,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-fz4MzJTeL0c",
@@ -1461,7 +1597,9 @@
     "lrclibId": 29342944,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Classical",
+    "genres": ["Classical Crossover"]
   },
   {
     "id": "yt-QgaTQ5-XfMM",
@@ -1477,7 +1615,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Classical",
+    "genres": ["Classical Crossover"]
   },
   {
     "id": "yt-RBumgq5yVrA",
@@ -1495,7 +1635,9 @@
     "lrclibId": 952655,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-DHhHUZsXTBk",
@@ -1513,7 +1655,9 @@
     "lrclibId": 8040444,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-OQU8MhUvQgE",
@@ -1531,7 +1675,9 @@
     "lrclibId": 9832697,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-VXL-iRr3bT0",
@@ -1545,7 +1691,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Liked"]
+    "playlists": ["Liked"],
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-gfGiCjzz8TE",
@@ -1561,7 +1709,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "year": 2026,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-SLsTskih7_I",
@@ -1579,7 +1729,9 @@
     "lrclibId": 19283243,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ACPd7HSZkc0",
@@ -1597,7 +1749,9 @@
     "lrclibId": 4421586,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-r-7UVySqAc8",
@@ -1613,7 +1767,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 5426730,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Wof6pvlfvKY",
@@ -1629,7 +1785,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 22995562,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-bSsE_G39F0Y",
@@ -1643,7 +1801,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Liked"]
+    "playlists": ["Liked"],
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-plqFvp6nm9o",
@@ -1657,7 +1817,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Liked"]
+    "playlists": ["Liked"],
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-0501BTnbrxg",
@@ -1675,7 +1837,9 @@
     "lrclibId": 40783958,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-N7VCLNBNJQs",
@@ -1693,7 +1857,9 @@
     "lrclibId": 2337258,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-foj3lB7vtDo",
@@ -1711,7 +1877,9 @@
     "lrclibId": 9832384,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-wOzQMCyPc8o",
@@ -1729,7 +1897,9 @@
     "lrclibId": 9619048,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-KgMzxQW2raE",
@@ -1747,7 +1917,9 @@
     "lrclibId": 8144479,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Po5zT1krKOc",
@@ -1765,7 +1937,9 @@
     "lrclibId": 7937814,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-jMgE61PjKKw",
@@ -1783,7 +1957,9 @@
     "lrclibId": 1032679,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Ms1uqdX6wXY",
@@ -1815,7 +1991,9 @@
     "lrclibId": 6653015,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-by3yRdlQvzs",
@@ -1833,7 +2011,9 @@
     "lrclibId": 25902539,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-CTFtOOh47oo",
@@ -1851,7 +2031,9 @@
     "lrclibId": 41901606,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-SC4xMk98Pdc",
@@ -1869,7 +2051,9 @@
     "lrclibId": 36403590,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-lwk5OUII9Vc",
@@ -1887,7 +2071,9 @@
     "lrclibId": 22939509,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Pop", "R&B/Soul"]
   },
   {
     "id": "yt-aGwhLsH9cKo",
@@ -1905,7 +2091,9 @@
     "lrclibId": 2941995,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-vAs7H_OoCeM",
@@ -1923,7 +2111,9 @@
     "lrclibId": 9592133,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-Dyg32hMf7Fk",
@@ -1941,7 +2131,9 @@
     "lrclibId": 1912485,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-IPfJnp1guPc",
@@ -1959,7 +2151,9 @@
     "lrclibId": 4490956,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-Kb24RrHIbFk",
@@ -1977,7 +2171,9 @@
     "lrclibId": 13375672,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-tQjsAJhsSw8",
@@ -1995,7 +2191,9 @@
     "lrclibId": 11477226,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-4GFAZBKZVJY",
@@ -2013,7 +2211,9 @@
     "lrclibId": 27934626,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-5Wiio4KoGe8",
@@ -2044,7 +2244,9 @@
     "playlists": ["Liked"],
     "lrclibId": 4628361,
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-OpdlQTOMzeM",
@@ -2062,7 +2264,9 @@
     "lrclibId": 2942003,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-LYU-8IFcDPw",
@@ -2080,7 +2284,9 @@
     "lrclibId": 3813455,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-vSW2M-BB1NE",
@@ -2098,7 +2304,9 @@
     "lrclibId": 6687377,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-w8KQmps-Sog",
@@ -2116,7 +2324,9 @@
     "lrclibId": 4803067,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-9uEJi0x-49E",
@@ -2134,7 +2344,9 @@
     "lrclibId": 23934925,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ic1l36GrNOU",
@@ -2152,7 +2364,9 @@
     "lrclibId": 6866013,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-nBmNcLBaPUE",
@@ -2170,7 +2384,9 @@
     "lrclibId": 8061943,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-nfs8NYg7yQM",
@@ -2188,7 +2404,9 @@
     "lrclibId": 3776247,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-t_jHrUE5IOk",
@@ -2206,7 +2424,9 @@
     "lrclibId": 9334234,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-FM7MFYoylVs",
@@ -2224,7 +2444,9 @@
     "lrclibId": 516158,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-kJQP7kiw5Fk",
@@ -2242,7 +2464,9 @@
     "lrclibId": 7517908,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-wY473jAptyw",
@@ -2260,7 +2484,9 @@
     "lrclibId": 15909622,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt-OZLUa8JUR18",
@@ -2278,7 +2504,9 @@
     "lrclibId": 12393409,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-XbGs_qK2PQA",
@@ -2296,7 +2524,9 @@
     "lrclibId": 19153176,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt--59jGD4WrmE",
@@ -2330,7 +2560,9 @@
     "lrclibId": 944076,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-0yW7w8F2TVA",
@@ -2348,7 +2580,9 @@
     "lrclibId": 941620,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-7F37r50VUTQ",
@@ -2366,7 +2600,9 @@
     "lrclibId": 4231721,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-JGwWNGJdvx8",
@@ -2384,7 +2620,9 @@
     "lrclibId": 3776776,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt-papuvlVeZg8",
@@ -2402,7 +2640,9 @@
     "lrclibId": 6462511,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-_dK2tDK9grQ",
@@ -2420,7 +2660,9 @@
     "lrclibId": 1250,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt-slbGwyE_9oY",
@@ -2438,7 +2680,9 @@
     "lrclibId": 16785615,
     "language": "Japanese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-hNBlfyYHu80",
@@ -2456,7 +2700,9 @@
     "lrclibId": 27773336,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-bKDdT_nyP54",
@@ -2474,7 +2720,9 @@
     "lrclibId": 18992038,
     "language": "English",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-PWgvGjAhvIw",
@@ -2492,7 +2740,9 @@
     "lrclibId": 6854728,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-uSD4vsh1zDA",
@@ -2510,7 +2760,9 @@
     "lrclibId": 9034829,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-fWNaR-rxAic",
@@ -2528,7 +2780,9 @@
     "lrclibId": 3710111,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-H7HmzwI67ec",
@@ -2546,7 +2800,9 @@
     "lrclibId": 244937,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-1G4isv_Fylg",
@@ -2564,7 +2820,9 @@
     "lrclibId": 3662462,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-qQkBeOisNM0",
@@ -2582,7 +2840,9 @@
     "lrclibId": 7359377,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-Sv6dMFF_yts",
@@ -2600,7 +2860,9 @@
     "lrclibId": 37790235,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-vx2u5uUu3DE",
@@ -2618,7 +2880,9 @@
     "lrclibId": 4502708,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-Zi_XLOBDo_Y",
@@ -2636,7 +2900,9 @@
     "lrclibId": 130407,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-9Sc-ir2UwGU",
@@ -2654,7 +2920,9 @@
     "lrclibId": 18178768,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-5XR7naZ_zZA",
@@ -2672,7 +2940,9 @@
     "lrclibId": 10889220,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-xUVz4nRmxn4",
@@ -2690,7 +2960,9 @@
     "lrclibId": 6962135,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-xHUIbFNO0II",
@@ -2708,7 +2980,9 @@
     "lrclibId": 10236794,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-5yXQJBU8A28",
@@ -2726,7 +3000,9 @@
     "lrclibId": 11177998,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-kPBzTxZQG5Q",
@@ -2744,7 +3020,9 @@
     "lrclibId": 3654774,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-fV4DiAyExN0",
@@ -2762,7 +3040,9 @@
     "lrclibId": 12179945,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-r00ikilDxW4",
@@ -2780,7 +3060,9 @@
     "lrclibId": 3711811,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-Soa3gO7tL-c",
@@ -2796,7 +3078,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 38643597,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-CSvFpBOe8eY",
@@ -2814,7 +3098,9 @@
     "lrclibId": 464567,
     "language": "English",
     "year": 2001,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Pop"]
   },
   {
     "id": "yt-gnhXHvRoUd0",
@@ -2832,7 +3118,9 @@
     "lrclibId": 10997310,
     "language": "English",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-ScNNfyq3d_w",
@@ -2850,7 +3138,9 @@
     "lrclibId": 7231649,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-8sgycukafqQ",
@@ -2868,7 +3158,9 @@
     "lrclibId": 42085112,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-eVTXPUF4Oz4",
@@ -2886,7 +3178,9 @@
     "lrclibId": 3960533,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-kXYiU_JCYtU",
@@ -2904,7 +3198,9 @@
     "lrclibId": 14348,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-BiQIc7fG9pA",
@@ -2922,7 +3218,9 @@
     "lrclibId": 19197735,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-_e47yEWyu0E",
@@ -2940,7 +3238,9 @@
     "lrclibId": 20964668,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-LjhCEhWiKXk",
@@ -2958,7 +3258,9 @@
     "lrclibId": 9488191,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-SR6iYWJxHqs",
@@ -2976,7 +3278,9 @@
     "lrclibId": 3201520,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-fLexgOxsZu0",
@@ -2994,7 +3298,9 @@
     "lrclibId": 5071501,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-vjW8wmF5VWc",
@@ -3012,7 +3318,9 @@
     "lrclibId": 5524939,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-BxuY9FET9Y4",
@@ -3030,7 +3338,9 @@
     "lrclibId": 3776719,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-60ItHLz5WEA",
@@ -3048,7 +3358,9 @@
     "lrclibId": 7517176,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-a59gmGkq_pw",
@@ -3066,7 +3378,9 @@
     "lrclibId": 36080682,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-PT2_F-1esPk",
@@ -3084,7 +3398,9 @@
     "lrclibId": 42548184,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-3AtDnEC4zak",
@@ -3102,7 +3418,9 @@
     "lrclibId": 41639276,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-wxMZkhWum64",
@@ -3134,7 +3452,9 @@
     "lrclibId": 6189042,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-UprcpdwuwCg",
@@ -3152,7 +3472,9 @@
     "lrclibId": 4744362,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-lY2yjAdbvdQ",
@@ -3170,7 +3492,9 @@
     "lrclibId": 6647497,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-LHCob76kigA",
@@ -3188,7 +3512,9 @@
     "lrclibId": 18752614,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-ngORmvyvAaI",
@@ -3206,7 +3532,9 @@
     "lrclibId": 8276951,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-foE1mO2yM04",
@@ -3224,7 +3552,9 @@
     "lrclibId": 4678113,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": []
   },
   {
     "id": "yt-ru0K8uYEZWw",
@@ -3242,7 +3572,9 @@
     "lrclibId": 7476394,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Pop", "Rock", "R&B/Soul"]
   },
   {
     "id": "yt-5GL9JoH4Sws",
@@ -3260,7 +3592,9 @@
     "lrclibId": 10749189,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-p5RobDomh5U",
@@ -3278,7 +3612,9 @@
     "lrclibId": 30584618,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Pop", "Rock", "R&B/Soul"]
   },
   {
     "id": "yt-uelHwf8o7_U",
@@ -3296,7 +3632,9 @@
     "lrclibId": 11001723,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-kkx-7fsiWgg",
@@ -3314,7 +3652,9 @@
     "lrclibId": 9978871,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-tD4HCZe-tew",
@@ -3332,7 +3672,9 @@
     "lrclibId": 983,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-HL1UzIK-flA",
@@ -3350,7 +3692,9 @@
     "lrclibId": 9823855,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-hLQl3WQQoQ0",
@@ -3368,7 +3712,9 @@
     "lrclibId": 15850,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-jGflUbPQfW8",
@@ -3386,7 +3732,9 @@
     "lrclibId": 19021759,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-rClUOdS5Zyw",
@@ -3404,7 +3752,9 @@
     "lrclibId": 4490909,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-2-MBfn8XjIU",
@@ -3422,7 +3772,9 @@
     "lrclibId": 13585993,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-NywWB67Z7zQ",
@@ -3440,7 +3792,9 @@
     "lrclibId": 15175125,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-C_3d6GntKbk",
@@ -3458,7 +3812,9 @@
     "lrclibId": 15652860,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Rock", "R&B/Soul"]
   },
   {
     "id": "yt-YykjpeuMNEk",
@@ -3474,7 +3830,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 5450185,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-lp-EO5I60KA",
@@ -3492,7 +3850,9 @@
     "lrclibId": 13682826,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-FMlcn-_jpWY",
@@ -3510,7 +3870,9 @@
     "lrclibId": 9860953,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-RgKAFK5djSk",
@@ -3528,7 +3890,9 @@
     "lrclibId": 28772117,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-yjmp8CoZBIo",
@@ -3546,7 +3910,9 @@
     "lrclibId": 10660691,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Mk7-GRWq7wA",
@@ -3578,7 +3944,9 @@
     "lrclibId": 3710378,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Kpd_AEORKNc",
@@ -3595,7 +3963,9 @@
     "playlists": ["Liked"],
     "lrclibId": 25655913,
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "African",
+    "genres": ["Afro-Pop", "Pop"]
   },
   {
     "id": "yt-fRh_vgS2dFE",
@@ -3613,7 +3983,9 @@
     "lrclibId": 3776801,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-qNrgMZfJsEs",
@@ -3631,7 +4003,9 @@
     "lrclibId": 34016392,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-aGlg3S1noU8",
@@ -3649,7 +4023,9 @@
     "lrclibId": 9831142,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-VbfpW0pbvaU",
@@ -3667,7 +4043,9 @@
     "lrclibId": 4490823,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-uxpDa-c-4Mc",
@@ -3685,7 +4063,9 @@
     "lrclibId": 4104365,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-YQY9BZBrZds",
@@ -3703,7 +4083,9 @@
     "lrclibId": 4932903,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Reggae", "Rock"]
   },
   {
     "id": "yt-uU_FFtbCcLc",
@@ -3721,7 +4103,9 @@
     "lrclibId": 3710186,
     "language": "Spanish",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino"]
   },
   {
     "id": "yt-KEI4qSrkPAs",
@@ -3739,7 +4123,9 @@
     "lrclibId": 8594673,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-v98cFsRXi8I",
@@ -3757,7 +4143,9 @@
     "lrclibId": 3960803,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Reggae", "Rock"]
   },
   {
     "id": "yt-6GUm5g8SG4o",
@@ -3775,7 +4163,9 @@
     "lrclibId": 22232812,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Reggae", "Rock"]
   },
   {
     "id": "yt-OxxggwHFj7M",
@@ -3792,7 +4182,9 @@
     "playlists": ["Liked"],
     "lrclibId": 9928748,
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino"]
   },
   {
     "id": "yt-DK_0jXPuIr0",
@@ -3810,7 +4202,9 @@
     "lrclibId": 6527210,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-YQHsXMglC9A",
@@ -3828,7 +4222,9 @@
     "lrclibId": 6655400,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-ilw-qmqZ5zY",
@@ -3846,7 +4242,9 @@
     "lrclibId": 11982381,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-EgqUJOudrcM",
@@ -3864,7 +4262,9 @@
     "lrclibId": 9401270,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop", "Rock"]
   },
   {
     "id": "yt-hXI8RQYC36Q",
@@ -3882,7 +4282,9 @@
     "lrclibId": 4058160,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-tLcfAnN2QgY",
@@ -3899,7 +4301,9 @@
     "playlists": ["Liked"],
     "lrclibId": 35198649,
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-7PCkvCPvDXk",
@@ -3915,7 +4319,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 5690054,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-wzMrK-aGCug",
@@ -3933,7 +4339,9 @@
     "lrclibId": 31979186,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-i_kF4zLNKio",
@@ -3951,7 +4359,9 @@
     "lrclibId": 5524528,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-_Z5-P9v3F8w",
@@ -3969,7 +4379,9 @@
     "lrclibId": 36079938,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-TapXs54Ah3E",
@@ -3987,7 +4399,9 @@
     "lrclibId": 6560870,
     "language": "Spanish",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-zZjSX01P5dE",
@@ -4004,7 +4418,9 @@
     "playlists": ["Liked"],
     "lrclibId": 4436928,
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-ikL-18q7uQ4",
@@ -4022,7 +4438,9 @@
     "lrclibId": 9028109,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-yzTuBuRdAyA",
@@ -4040,7 +4458,9 @@
     "lrclibId": 5523896,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-YBHQbu5rbdQ",
@@ -4058,7 +4478,9 @@
     "lrclibId": 3710700,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Rock", "R&B/Soul"]
   },
   {
     "id": "yt-djE-BLrdDDc",
@@ -4076,7 +4498,9 @@
     "lrclibId": 31490763,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-whH2oDg28-k",
@@ -4094,7 +4518,9 @@
     "lrclibId": 16070619,
     "language": "Portuguese",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "African",
+    "genres": []
   },
   {
     "id": "yt-WTJgXSasqtg",
@@ -4112,7 +4538,9 @@
     "lrclibId": 36862635,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "African",
+    "genres": []
   },
   {
     "id": "yt-Jwgf3wmiA04",
@@ -4130,7 +4558,9 @@
     "lrclibId": 6933343,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-nntGTK2Fhb0",
@@ -4148,7 +4578,9 @@
     "lrclibId": 34260187,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-cZaJYDPY-YQ",
@@ -4166,7 +4598,9 @@
     "lrclibId": 39656012,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ekzHIouo8Q4",
@@ -4184,7 +4618,9 @@
     "lrclibId": 5503157,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt--2U0Ivkn2Ds",
@@ -4202,7 +4638,9 @@
     "lrclibId": 30909769,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie Pop", "Indie/Alternative", "Rock"]
   },
   {
     "id": "yt-fiore9Z5iUg",
@@ -4220,7 +4658,9 @@
     "lrclibId": 11974281,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-nfWlot6h_JM",
@@ -4238,7 +4678,9 @@
     "lrclibId": 3828848,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-e-ORhEE9VVg",
@@ -4256,7 +4698,9 @@
     "lrclibId": 3656841,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-QcIy9NiNbmo",
@@ -4274,7 +4718,9 @@
     "lrclibId": 3656823,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-0HDdjwpPM3Y",
@@ -4292,7 +4738,9 @@
     "lrclibId": 18924117,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-VjHMDlAPMUw",
@@ -4310,7 +4758,9 @@
     "lrclibId": 7126509,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-uO59tfQ2TbA",
@@ -4328,7 +4778,9 @@
     "lrclibId": 9147855,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-IcrbM1l_BoI",
@@ -4346,7 +4798,9 @@
     "lrclibId": 3777592,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["House", "Dance"]
   },
   {
     "id": "yt-Kffx3AMCRE8",
@@ -4364,7 +4818,9 @@
     "lrclibId": 38689740,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "African",
+    "genres": []
   },
   {
     "id": "yt-PIh2xe4jnpk",
@@ -4382,7 +4838,9 @@
     "lrclibId": 515455,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-bjgFH01k0gU",
@@ -4400,7 +4858,9 @@
     "lrclibId": 18845557,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-CevxZvSJLk8",
@@ -4418,7 +4878,9 @@
     "lrclibId": 5614957,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-YqeW9_5kURI",
@@ -4435,7 +4897,9 @@
     "playlists": ["Liked"],
     "lrclibId": 36357834,
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro"]
   },
   {
     "id": "yt-450p7goxZqg",
@@ -4453,7 +4917,9 @@
     "lrclibId": 5070427,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-NUsoVlDFqZg",
@@ -4470,7 +4936,9 @@
     "playlists": ["Liked"],
     "lrclibId": 18897496,
     "year": 1998,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-nz50NcwUWPI",
@@ -4488,7 +4956,9 @@
     "lrclibId": 12549026,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-qB-_lo8YiUQ",
@@ -4506,7 +4976,9 @@
     "lrclibId": 19025135,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-DcfSEeovjcE",
@@ -4524,7 +4996,9 @@
     "lrclibId": 24721019,
     "language": "Portuguese",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-bvAlQlnxpMs",
@@ -4558,7 +5032,9 @@
     "lrclibId": 3710160,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-kt0g4dWxEBo",
@@ -4576,7 +5052,9 @@
     "lrclibId": 6680427,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-aPxVSCfoYnU",
@@ -4594,7 +5072,9 @@
     "lrclibId": 9680120,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Hip-Hop/Rap"]
   },
   {
     "id": "yt-0KSOMA3QBU0",
@@ -4612,7 +5092,9 @@
     "lrclibId": 9810029,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-9bZkp7q19f0",
@@ -4630,7 +5112,9 @@
     "lrclibId": 3724820,
     "language": "Korean",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-S7zmtaJeNzQ",
@@ -4646,7 +5130,9 @@
     "energy": null,
     "playlists": ["Liked"],
     "lrclibId": 32078166,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-ktvTqknDobU",
@@ -4664,7 +5150,9 @@
     "lrclibId": 4052785,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-hHUbLv4ThOo",
@@ -4682,7 +5170,9 @@
     "lrclibId": 24744892,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-qDc_5zpBj7s",
@@ -4700,7 +5190,9 @@
     "lrclibId": 7359294,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-KQ6zr6kCPj8",
@@ -4718,7 +5210,9 @@
     "lrclibId": 18721157,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-AHVS5DW434g",
@@ -4736,7 +5230,9 @@
     "lrclibId": 10972922,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Brazilian"]
   },
   {
     "id": "yt-pB-5XG-DbAA",
@@ -4754,7 +5250,9 @@
     "lrclibId": 8277138,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-hiP14ED28CA",
@@ -4772,7 +5270,9 @@
     "lrclibId": 42141739,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-uuZE_IRwLNI",
@@ -4790,7 +5290,9 @@
     "lrclibId": 8567892,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-oRdxUFDoQe0",
@@ -4808,7 +5310,9 @@
     "lrclibId": 5386098,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-OPf0YbXqDm0",
@@ -4826,7 +5330,9 @@
     "lrclibId": 3746036,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-mWRsgZuwf_8",
@@ -4844,7 +5350,9 @@
     "lrclibId": 8276884,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-2vjPBrBU-TM",
@@ -4862,7 +5370,9 @@
     "lrclibId": 692628,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-QJO3ROT-A4E",
@@ -4880,7 +5390,9 @@
     "lrclibId": 4936453,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-AJtDXIazrMo",
@@ -4898,7 +5410,9 @@
     "lrclibId": 25745715,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-qpgTC9MDx1o",
@@ -4930,7 +5444,9 @@
     "lrclibId": 5387776,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-86fURTDpYe0",
@@ -4948,7 +5464,9 @@
     "lrclibId": 15341813,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-My2FRPA3Gf8",
@@ -4966,7 +5484,9 @@
     "lrclibId": 262,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-ozXZnwYTMbs",
@@ -4984,7 +5504,9 @@
     "lrclibId": 71981,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Metal"]
   },
   {
     "id": "yt-xujiZrC7hE0",
@@ -5002,7 +5524,9 @@
     "lrclibId": 18264462,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Easy Listening",
+    "genres": []
   },
   {
     "id": "yt-HfGwo7Kl8nw",
@@ -5020,7 +5544,9 @@
     "lrclibId": 7425700,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-0ERTPLucL_A",
@@ -5038,7 +5564,9 @@
     "lrclibId": 1994721,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock", "Alternative"]
   },
   {
     "id": "yt-AsBSczkDA7s",
@@ -5056,7 +5584,9 @@
     "lrclibId": 1037439,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-oLeROuCMwj8",
@@ -5074,7 +5604,9 @@
     "lrclibId": 733,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-NoQQg8wA9BY",
@@ -5092,7 +5624,9 @@
     "lrclibId": 986891,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-xl8thVrlvjI",
@@ -5110,7 +5644,9 @@
     "lrclibId": 28772117,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-xWuQyqM4T7U",
@@ -5128,7 +5664,9 @@
     "lrclibId": 7103673,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-_gRsZqSNvKU",
@@ -5146,7 +5684,9 @@
     "lrclibId": 591862,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-gSS2IgnnBo8",
@@ -5164,7 +5704,9 @@
     "lrclibId": 6393,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Country",
+    "genres": []
   },
   {
     "id": "yt-WSeFYRgVow8",
@@ -5182,7 +5724,9 @@
     "lrclibId": 23934925,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-1k5QIbweEmU",
@@ -5200,7 +5744,9 @@
     "lrclibId": 996491,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-5DcrRJI_H04",
@@ -5218,7 +5764,9 @@
     "lrclibId": 274461,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt--z2nfin2hiI",
@@ -5236,7 +5784,9 @@
     "lrclibId": 996489,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-JApegyYlvyY",
@@ -5254,7 +5804,9 @@
     "lrclibId": 1746529,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Pop", "R&B/Soul"]
   },
   {
     "id": "yt-s-UIvNIQgcE",
@@ -5272,7 +5824,9 @@
     "lrclibId": 11686385,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt--2xK2HySFIE",
@@ -5290,7 +5844,9 @@
     "lrclibId": 1034488,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-90DKXLbzLto",
@@ -5308,7 +5864,9 @@
     "lrclibId": 1001685,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Indie Rock"]
   },
   {
     "id": "yt-Tg6HGcj7pGo",
@@ -5324,7 +5882,9 @@
     "energy": null,
     "playlists": ["Sadness"],
     "lrclibId": 804205,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-bUqs_yWvLIo",
@@ -5340,7 +5900,9 @@
     "energy": null,
     "playlists": ["Sadness"],
     "lrclibId": 985429,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-98FoEuBGOIU",
@@ -5358,7 +5920,9 @@
     "lrclibId": 3829631,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Country",
+    "genres": []
   },
   {
     "id": "yt-FcXRwUsA6xs",
@@ -5376,7 +5940,9 @@
     "lrclibId": 2763734,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-Y1gswBe-DjM",
@@ -5394,7 +5960,9 @@
     "lrclibId": 2274900,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-hK59OMfBN8E",
@@ -5412,7 +5980,9 @@
     "lrclibId": 5774969,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Electro", "Indie/Alternative", "Electronic/Dance"]
   },
   {
     "id": "yt-iBxT4nMrHmw",
@@ -5430,7 +6000,9 @@
     "lrclibId": 686712,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-KCudpbeuR6Q",
@@ -5446,7 +6018,9 @@
     "energy": null,
     "playlists": ["Hometown party"],
     "lrclibId": 1904692,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-0JgQfI6JXv0",
@@ -5464,7 +6038,9 @@
     "lrclibId": 11774274,
     "language": "Portuguese",
     "year": 1985,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Brazilian",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-Vh3RRYc816g",
@@ -5482,7 +6058,9 @@
     "lrclibId": 6877136,
     "language": "Portuguese",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-ie4sw4o1I_8",
@@ -5499,7 +6077,9 @@
     "playlists": ["Hometown party"],
     "lrclibId": 2942101,
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Teen Pop"]
   },
   {
     "id": "yt-hvAjAlXt6jM",
@@ -5517,7 +6097,9 @@
     "lrclibId": 3289165,
     "language": "Portuguese",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Teen Pop"]
   },
   {
     "id": "yt-HVkjsPGhYKQ",
@@ -5535,7 +6117,9 @@
     "lrclibId": 9550719,
     "language": "Portuguese",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Teen Pop"]
   },
   {
     "id": "yt-Wt144OKuJiY",
@@ -5553,7 +6137,9 @@
     "lrclibId": 1910412,
     "language": "Portuguese",
     "year": 1999,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-Uv98RiEbGYM",
@@ -5569,7 +6155,9 @@
     "energy": null,
     "playlists": ["Hometown party"],
     "lrclibId": 9550720,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-cJRLnsm0qHI",
@@ -5584,7 +6172,9 @@
     "use": ["party"],
     "energy": null,
     "playlists": ["Hometown party"],
-    "lrclibId": 3289368
+    "lrclibId": 3289368,
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-4K_fx6dvlTM",
@@ -5602,7 +6192,9 @@
     "lrclibId": 32679006,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Brazilian",
+    "genres": ["Sertanejo"]
   },
   {
     "id": "yt-l_8PdkykbPo",
@@ -5618,7 +6210,9 @@
     "energy": null,
     "playlists": ["Hometown party"],
     "lrclibId": 1916296,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-1XzdX0efiDA",
@@ -5636,7 +6230,9 @@
     "lrclibId": 2941769,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-6fJayNqtkM4",
@@ -5654,7 +6250,9 @@
     "lrclibId": 9972701,
     "language": "Portuguese",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Brazilian",
+    "genres": ["Sertanejo"]
   },
   {
     "id": "yt-RYbl88mMMJw",
@@ -5672,7 +6270,9 @@
     "lrclibId": 10695540,
     "language": "Portuguese",
     "year": 1996,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-OH8hA61jDf0",
@@ -5708,7 +6308,9 @@
     "lrclibId": 1780854,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "World",
+    "genres": ["Worldbeat", "Brazilian"]
   },
   {
     "id": "yt-zZCvVPO9C4M",
@@ -5743,7 +6345,9 @@
     "playlists": ["Hometown party"],
     "lrclibId": 4628379,
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-CQD-BfBGyyM",
@@ -5778,7 +6382,9 @@
     "lrclibId": 9894589,
     "language": "Portuguese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Mlpo9WWkJTM",
@@ -5796,7 +6402,9 @@
     "lrclibId": 8255815,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Brazilian",
+    "genres": ["Baile Funk", "Pop"]
   },
   {
     "id": "yt-fwIWiZh_1vk",
@@ -5814,7 +6422,9 @@
     "lrclibId": 4799882,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-JY25N0J5cIM",
@@ -5832,7 +6442,9 @@
     "lrclibId": 2115252,
     "language": "Portuguese",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Brazilian",
+    "genres": ["Sertanejo"]
   },
   {
     "id": "yt-nnsvxAjzcUE",
@@ -5849,7 +6461,9 @@
     "playlists": ["Hometown party"],
     "lrclibId": 4065651,
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Brazilian",
+    "genres": []
   },
   {
     "id": "yt-lY-DINmUpcI",
@@ -5867,7 +6481,9 @@
     "lrclibId": 9963054,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Brazilian",
+    "genres": ["Baile Funk", "Pop"]
   },
   {
     "id": "yt-42cTC5crYiA",
@@ -5883,7 +6499,9 @@
     "energy": null,
     "playlists": ["Hometown party"],
     "lrclibId": 10314597,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Brazilian",
+    "genres": []
   },
   {
     "id": "yt-NTF8NyQJaL4",
@@ -5901,7 +6519,9 @@
     "lrclibId": 20698842,
     "language": "Portuguese",
     "year": 1989,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-W10ssxG3q9E",
@@ -5917,7 +6537,9 @@
     "energy": null,
     "playlists": ["Hometown party"],
     "lrclibId": 6431085,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Brazilian",
+    "genres": []
   },
   {
     "id": "yt-AJ5ttxIOOY4",
@@ -5935,7 +6557,9 @@
     "lrclibId": 38673606,
     "language": "Portuguese",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-owTWCbq_nSk",
@@ -5953,7 +6577,9 @@
     "lrclibId": 516158,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-lBOnj7sFjRc",
@@ -5971,7 +6597,9 @@
     "lrclibId": 1025253,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-R1KJs2JxfGE",
@@ -5989,7 +6617,9 @@
     "lrclibId": 576849,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-VBEif1lMdZM",
@@ -6007,7 +6637,9 @@
     "lrclibId": 10997423,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-v96wkt38EU8",
@@ -6025,7 +6657,9 @@
     "lrclibId": 3776903,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-XDbW5bXrm7I",
@@ -6043,7 +6677,9 @@
     "lrclibId": 2575013,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-gm-Y9idMMQ4",
@@ -6061,7 +6697,9 @@
     "lrclibId": 16056,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-Q0TEUMPIhk8",
@@ -6079,7 +6717,9 @@
     "lrclibId": 699548,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-H3Kzh6RrnMc",
@@ -6097,7 +6737,9 @@
     "lrclibId": 781,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-IYFqc9gk4qI",
@@ -6115,7 +6757,9 @@
     "lrclibId": 1008380,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-K1FlAphL2p8",
@@ -6133,7 +6777,9 @@
     "lrclibId": 1357,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-5NPBIwQyPWE",
@@ -6151,7 +6797,9 @@
     "lrclibId": 6186978,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-TaZkqPK0sbw",
@@ -6169,7 +6817,9 @@
     "lrclibId": 1009585,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-zuaBRqUBhyw",
@@ -6187,7 +6837,9 @@
     "lrclibId": 951,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-3a-q7vPa-UU",
@@ -6205,7 +6857,9 @@
     "lrclibId": 16164,
     "language": "English",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-_2qJy5r-WAY",
@@ -6223,7 +6877,9 @@
     "lrclibId": 961117,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Ifgsg_sh3gs",
@@ -6241,7 +6897,9 @@
     "lrclibId": 587077,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-9qnqYL0eNNI",
@@ -6259,7 +6917,9 @@
     "lrclibId": 16232,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-A93OQy81TYs",
@@ -6277,7 +6937,9 @@
     "lrclibId": 13888,
     "language": "English",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-tObusjMCRjk",
@@ -6295,7 +6957,9 @@
     "lrclibId": 4598873,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-1UjLFMg18cY",
@@ -6313,7 +6977,9 @@
     "lrclibId": 133241,
     "language": "English",
     "year": 1978,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-ic9KOmxNrDc",
@@ -6329,7 +6995,9 @@
     "energy": null,
     "playlists": ["Chill"],
     "lrclibId": 985075,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-y6lfK3bH4z8",
@@ -6347,7 +7015,9 @@
     "lrclibId": 4388141,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-domjqjQ_WRI",
@@ -6365,7 +7035,9 @@
     "lrclibId": 78899,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Metal"]
   },
   {
     "id": "yt-oHVVoe2Vj8s",
@@ -6383,7 +7055,9 @@
     "lrclibId": 1017792,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Oncu0bgdcXU",
@@ -6401,7 +7075,9 @@
     "lrclibId": 13635,
     "language": "English",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-XfEMj-z3TtA",
@@ -6419,7 +7095,9 @@
     "lrclibId": 997230,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie Pop", "Indie/Alternative"]
   },
   {
     "id": "yt-YLzS4nbMLKw",
@@ -6437,7 +7115,9 @@
     "lrclibId": 516921,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-lNilb-EaTOU",
@@ -6455,7 +7135,9 @@
     "lrclibId": 303148,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-VKC_hzJ3jzg",
@@ -6473,7 +7155,9 @@
     "lrclibId": 515914,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-mJLDjIWuPXU",
@@ -6491,7 +7175,9 @@
     "lrclibId": 36632566,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-r7zTKRonHXM",
@@ -6509,7 +7195,9 @@
     "lrclibId": 42548184,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Alternative", "Indie Pop", "Indie Rock"]
   },
   {
     "id": "yt-7hDam9i-Aps",
@@ -6527,7 +7215,9 @@
     "lrclibId": 890587,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-RmYCOm4ehKs",
@@ -6545,7 +7235,9 @@
     "lrclibId": 1233,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-wqWPta2dQiE",
@@ -6563,7 +7255,9 @@
     "lrclibId": 1003364,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-6nJuUdc2qNg",
@@ -6581,7 +7275,9 @@
     "lrclibId": 700307,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-HaEYUJ2aRHs",
@@ -6599,7 +7295,9 @@
     "lrclibId": 3213087,
     "language": "Korean",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "K-pop",
+    "genres": []
   },
   {
     "id": "yt-W3Ad0K11mcM",
@@ -6617,7 +7315,9 @@
     "lrclibId": 1732219,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-En_6WWOWh8E",
@@ -6635,7 +7335,9 @@
     "lrclibId": 5534767,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-JnYr3wlVF08",
@@ -6653,7 +7355,9 @@
     "lrclibId": 3615152,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-3WzamI8QD2s",
@@ -6671,7 +7375,9 @@
     "lrclibId": 515455,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative", "Rock"]
   },
   {
     "id": "yt-6_uYSLZizy0",
@@ -6689,7 +7395,9 @@
     "lrclibId": 14632,
     "language": "English",
     "year": 1990,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-B2mmDEv0OEk",
@@ -6707,7 +7415,9 @@
     "lrclibId": 2594016,
     "language": "English",
     "year": 1978,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-12hLNbXKCs4",
@@ -6725,7 +7435,9 @@
     "lrclibId": 581737,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-FrsOnNxIrg8",
@@ -6743,7 +7455,9 @@
     "lrclibId": 22823,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-YZLJ_GWJ5Ag",
@@ -6761,7 +7475,9 @@
     "lrclibId": 4912801,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-eqMj9DTQcAQ",
@@ -6779,7 +7495,9 @@
     "lrclibId": 23379,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-COz9lDCFHjw",
@@ -6797,7 +7515,9 @@
     "lrclibId": 23136,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-az6m9IE8h4o",
@@ -6815,7 +7535,9 @@
     "lrclibId": 22909,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-TxcmdhjmnEE",
@@ -6833,7 +7555,9 @@
     "lrclibId": 9067,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Country",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-JucvYrdSIcM",
@@ -6851,7 +7575,9 @@
     "lrclibId": 1409,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-5rnawnfK2sQ",
@@ -6869,7 +7595,9 @@
     "lrclibId": 3741431,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-9fNrJMkTWEE",
@@ -6887,7 +7615,9 @@
     "lrclibId": 133597,
     "language": "English",
     "year": 1977,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-tEpuiZm94OQ",
@@ -6905,7 +7635,9 @@
     "lrclibId": 1747503,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Pop", "Rock"]
   },
   {
     "id": "yt-OkEFHhDBK74",
@@ -6923,7 +7655,9 @@
     "lrclibId": 1151686,
     "language": "English",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "African",
+    "genres": ["Afrobeats"]
   },
   {
     "id": "yt-BkSSOGNeWTM",
@@ -6941,7 +7675,9 @@
     "lrclibId": 1037368,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-enPg09IpUjU",
@@ -6959,7 +7695,9 @@
     "lrclibId": 1878761,
     "language": "English",
     "year": 1995,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-hHtv2XMZlKs",
@@ -6977,7 +7715,9 @@
     "lrclibId": 543567,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-T6jIAyWzESA",
@@ -6995,7 +7735,9 @@
     "lrclibId": 7793431,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "Dance"]
   },
   {
     "id": "yt-KBDRUN6ovvk",
@@ -7013,7 +7755,9 @@
     "lrclibId": 3740692,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-Tk7WFyHUr1E",
@@ -7031,7 +7775,9 @@
     "lrclibId": 517917,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-e-S1k9-soT4",
@@ -7049,7 +7795,9 @@
     "lrclibId": 1004451,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-1lqXXEwce0c",
@@ -7065,7 +7813,9 @@
     "energy": null,
     "playlists": ["Chill"],
     "lrclibId": 518228,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-oHb8VUjaj-U",
@@ -7083,7 +7833,9 @@
     "lrclibId": 1405571,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "K-pop",
+    "genres": []
   },
   {
     "id": "yt-nujn6wbr-e8",
@@ -7101,7 +7853,9 @@
     "lrclibId": 336,
     "language": "English",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Hx4nWW9z0ig",
@@ -7119,7 +7873,9 @@
     "lrclibId": 948570,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-l0txe6yk8Kc",
@@ -7137,7 +7893,9 @@
     "lrclibId": 1017963,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-d-5wmuVoOiw",
@@ -7155,7 +7913,9 @@
     "lrclibId": 4452725,
     "language": "English",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Kcj5-jWxgKs",
@@ -7173,7 +7933,9 @@
     "lrclibId": 1008426,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Fplgu4VVb94",
@@ -7191,7 +7953,9 @@
     "lrclibId": 9110509,
     "language": "English",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": ["Alternative", "Indie Pop", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-jYSLu01Lc5A",
@@ -7209,7 +7973,9 @@
     "lrclibId": 1003982,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-eLhSxOAaWmg",
@@ -7227,7 +7993,9 @@
     "lrclibId": 5559814,
     "language": "English",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-e-9zmBhCfmk",
@@ -7245,7 +8013,9 @@
     "lrclibId": 2576822,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-HhZTYsojXdA",
@@ -7263,7 +8033,9 @@
     "lrclibId": 1971310,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-m1D2k7-XSfo",
@@ -7281,7 +8053,9 @@
     "lrclibId": 8176370,
     "language": "Portuguese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-hCjOunCojA0",
@@ -7298,7 +8072,9 @@
     "playlists": ["Hometown chill"],
     "lrclibId": 8471534,
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Fado",
+    "genres": ["MPB"]
   },
   {
     "id": "yt-e_jQem5F1bI",
@@ -7314,7 +8090,9 @@
     "energy": null,
     "playlists": ["Hometown chill"],
     "lrclibId": 11621999,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-NE3zxYk1_s4",
@@ -7332,7 +8110,9 @@
     "lrclibId": 11699632,
     "language": "Portuguese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-yA9-Wq99K0Q",
@@ -7350,7 +8130,9 @@
     "lrclibId": 9048819,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-cJIWq20oQGU",
@@ -7368,7 +8150,9 @@
     "lrclibId": 10695569,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-We4grw21hRA",
@@ -7386,7 +8170,9 @@
     "lrclibId": 7812678,
     "language": "Portuguese",
     "year": 2004,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Brazilian",
+    "genres": []
   },
   {
     "id": "yt-e7ysXLfdE-I",
@@ -7404,7 +8190,9 @@
     "lrclibId": 10625599,
     "language": "Portuguese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-dBsONISOSHw",
@@ -7422,7 +8210,9 @@
     "lrclibId": 10926740,
     "language": "Portuguese",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-tv8y-KUSkxo",
@@ -7438,7 +8228,9 @@
     "energy": null,
     "playlists": ["Hometown chill"],
     "lrclibId": 1915399,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt--8PCmibR6JM",
@@ -7455,7 +8247,9 @@
     "playlists": ["Hometown chill"],
     "lrclibId": 12273856,
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-bpmIK4cDLJc",
@@ -7471,7 +8265,9 @@
     "energy": null,
     "playlists": ["Hometown chill"],
     "lrclibId": 9581756,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-5zpxFN2QCtY",
@@ -7489,7 +8285,9 @@
     "lrclibId": 1910384,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "World",
+    "genres": []
   },
   {
     "id": "yt-za2-W6Akbhk",
@@ -7507,7 +8305,9 @@
     "lrclibId": 10678618,
     "language": "Portuguese",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt-SRBGM95CQYs",
@@ -7525,7 +8325,9 @@
     "lrclibId": 4628637,
     "language": "Portuguese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["R&B/Soul"]
   },
   {
     "id": "yt-gTO5r1K58JI",
@@ -7543,7 +8345,9 @@
     "lrclibId": 21524377,
     "language": "Portuguese",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-cT2wXR3ilUc",
@@ -7560,7 +8364,9 @@
     "playlists": ["Hometown chill"],
     "lrclibId": 7729827,
     "year": 1988,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-XioossltvbE",
@@ -7578,7 +8384,9 @@
     "lrclibId": 5354742,
     "language": "Portuguese",
     "year": 1992,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-KQeB3Qt-r78",
@@ -7596,7 +8404,9 @@
     "lrclibId": 35257078,
     "language": "Portuguese",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-BxDiQhNO780",
@@ -7610,7 +8420,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Rock instromental"]
+    "playlists": ["Rock instromental"],
+    "mainGenre": "Rock",
+    "genres": ["Instrumental"]
   },
   {
     "id": "yt-hO43HEqaByI",
@@ -7624,7 +8436,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Rock instromental"]
+    "playlists": ["Rock instromental"],
+    "mainGenre": "Rock",
+    "genres": ["Instrumental"]
   },
   {
     "id": "yt-BlQ2mP2EE4A",
@@ -7638,7 +8452,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Rock instromental"]
+    "playlists": ["Rock instromental"],
+    "mainGenre": "Rock",
+    "genres": ["Instrumental"]
   },
   {
     "id": "yt-N4kFTOJcFLU",
@@ -7652,7 +8468,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Rock instromental"]
+    "playlists": ["Rock instromental"],
+    "mainGenre": "Rock",
+    "genres": ["Instrumental"]
   },
   {
     "id": "yt-9ssQKlLxBdQ",
@@ -7670,7 +8488,9 @@
     "lrclibId": 588590,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-0Mo_jbZtE-Q",
@@ -7688,7 +8508,9 @@
     "lrclibId": 517,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-Hkvopu9hVd8",
@@ -7704,7 +8526,9 @@
     "energy": null,
     "playlists": ["Lightning"],
     "lrclibId": 1053061,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "Dance"]
   },
   {
     "id": "yt-V3MpTMr0Q5I",
@@ -7722,7 +8546,9 @@
     "lrclibId": 581474,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-R_BO8C05XLA",
@@ -7740,7 +8566,9 @@
     "lrclibId": 585870,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-cnRB2CgUpSw",
@@ -7758,7 +8586,9 @@
     "lrclibId": 589279,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-tmbEePmIFkI",
@@ -7776,7 +8606,9 @@
     "lrclibId": 1019066,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-KWuyx6yZ21U",
@@ -7794,7 +8626,9 @@
     "lrclibId": 196179,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-48ydDUQ16RE",
@@ -7812,7 +8646,9 @@
     "lrclibId": 41901606,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-dfk6i41GCNo",
@@ -7830,7 +8666,9 @@
     "lrclibId": 561383,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-lMQH_xmx1zE",
@@ -7848,7 +8686,9 @@
     "lrclibId": 28335458,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-pIWaVJPl0-c",
@@ -7866,7 +8706,9 @@
     "lrclibId": 7517176,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-CpTr4USXjQw",
@@ -7884,7 +8726,9 @@
     "lrclibId": 3745541,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-2NiyrtYegso",
@@ -7902,7 +8746,9 @@
     "lrclibId": 517757,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["House", "Dance"]
   },
   {
     "id": "yt-CXU7Xlf8wTI",
@@ -7920,7 +8766,9 @@
     "lrclibId": 57,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-As_4JTmHuW4",
@@ -7936,7 +8784,9 @@
     "energy": null,
     "playlists": ["Lightning"],
     "lrclibId": 1895973,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-lNM9HlEK4q4",
@@ -7954,7 +8804,9 @@
     "lrclibId": 222,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-KWLGyeg74es",
@@ -7972,7 +8824,9 @@
     "lrclibId": 1188195,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro"]
   },
   {
     "id": "yt-aZwklvDdaVw",
@@ -7990,7 +8844,9 @@
     "lrclibId": 19,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-GvdKeZO8IzM",
@@ -8008,7 +8864,9 @@
     "lrclibId": 1207802,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-ltl6A-A01Pg",
@@ -8026,7 +8884,9 @@
     "lrclibId": 1003930,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-96L5sV7rqX0",
@@ -8044,7 +8904,9 @@
     "lrclibId": 13604954,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-1nTLOmetsGQ",
@@ -8062,7 +8924,9 @@
     "lrclibId": 1151689,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ISyqAxy4wlk",
@@ -8080,7 +8944,9 @@
     "lrclibId": 2545511,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Pop"]
   },
   {
     "id": "yt-yjNJLr0nX6U",
@@ -8098,7 +8964,9 @@
     "lrclibId": 7972046,
     "language": "English",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-DxWk6_l2NVg",
@@ -8116,7 +8984,9 @@
     "lrclibId": 5531591,
     "language": "English",
     "year": 1998,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": ["Electro", "Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-YYhZGGMTlVU",
@@ -8134,7 +9004,9 @@
     "lrclibId": 10960625,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-mPmoojB54xI",
@@ -8152,7 +9024,9 @@
     "lrclibId": 9354577,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-NLSq2PV2WNg",
@@ -8170,7 +9044,9 @@
     "lrclibId": 4973231,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-VWQ-e0qXX0M",
@@ -8188,7 +9064,9 @@
     "lrclibId": 1032246,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-_mmHxzGjUZQ",
@@ -8206,7 +9084,9 @@
     "lrclibId": 1953846,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro"]
   },
   {
     "id": "yt-XWCPbRsMb0Q",
@@ -8224,7 +9104,9 @@
     "lrclibId": 372091,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-MTSi7q0LU1Y",
@@ -8242,7 +9124,9 @@
     "lrclibId": 7549780,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-88ft3GeEsto",
@@ -8258,7 +9142,9 @@
     "energy": null,
     "playlists": ["Lightning"],
     "lrclibId": 1891368,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-lRVhtZmwpPc",
@@ -8276,7 +9162,9 @@
     "lrclibId": 2941629,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-9alAlD059hc",
@@ -8294,7 +9182,9 @@
     "lrclibId": 5510628,
     "language": "English",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-pIb7QoXdP_k",
@@ -8312,7 +9202,9 @@
     "lrclibId": 1010491,
     "language": "English",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-RxMCB4zh1Y4",
@@ -8330,7 +9222,9 @@
     "lrclibId": 4774308,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "Dance"]
   },
   {
     "id": "yt-LyHn4Gyl9pQ",
@@ -8347,7 +9241,9 @@
     "playlists": ["Lightning"],
     "lrclibId": 1020402,
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-D8mUwUUk9VE",
@@ -8379,7 +9275,9 @@
     "lrclibId": 1894910,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-0zFzJg2srvQ",
@@ -8397,7 +9295,9 @@
     "lrclibId": 2583506,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-J7p4bzqLvCw",
@@ -8415,7 +9315,9 @@
     "lrclibId": 390,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": []
   },
   {
     "id": "yt-ytIGeNyR9Ng",
@@ -8433,7 +9335,9 @@
     "lrclibId": 9194041,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-dJqxQzxLbHM",
@@ -8451,7 +9355,9 @@
     "lrclibId": 2967508,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-6p3E7OMw52g",
@@ -8469,7 +9375,9 @@
     "lrclibId": 1004064,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Pop", "Rock", "R&B/Soul"]
   },
   {
     "id": "yt-f_K_0SNaRk0",
@@ -8487,7 +9395,9 @@
     "lrclibId": 37790235,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-rubpIfLPzvU",
@@ -8505,7 +9415,9 @@
     "lrclibId": 380986,
     "language": "English",
     "year": 2001,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-kfCTO9PPtVo",
@@ -8523,7 +9435,9 @@
     "lrclibId": 1006479,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro", "Pop"]
   },
   {
     "id": "yt-tYvFa2ARD24",
@@ -8541,7 +9455,9 @@
     "lrclibId": 3746036,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-AUfALRGInd4",
@@ -8559,7 +9475,9 @@
     "lrclibId": 3702189,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Electro", "Dance", "Electronic/Dance", "Rock"]
   },
   {
     "id": "yt-yO_w_2n2Pm4",
@@ -8577,7 +9495,9 @@
     "lrclibId": 1025317,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-sWMk8dwljFU",
@@ -8595,7 +9515,9 @@
     "lrclibId": 183,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-bFOAZD6P4QE",
@@ -8613,7 +9535,9 @@
     "lrclibId": 12719572,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Dance", "Electronic/Dance"]
   },
   {
     "id": "yt-Tziswp8xQ_4",
@@ -8629,7 +9553,9 @@
     "energy": null,
     "playlists": ["cpop", "Happy"],
     "lrclibId": 3693742,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-nQsrBHdPHq0",
@@ -8645,7 +9571,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7923447,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-6HJRjhJSTsg",
@@ -8660,7 +9588,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-2CQMISflAPw",
@@ -8678,7 +9608,9 @@
     "lrclibId": 38854889,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-faFUsyFuufs",
@@ -8694,7 +9626,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5863088,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-XT8JUAPQ7P0",
@@ -8710,7 +9644,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 3693817,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-O29mg2nbi7M",
@@ -8726,7 +9662,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 12561887,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Rock"]
   },
   {
     "id": "yt-kqJew45FsTM",
@@ -8742,7 +9680,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 10409642,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-pDFgm2YNIic",
@@ -8758,7 +9698,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5708217,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-uUDniOsKTiI",
@@ -8776,7 +9718,9 @@
     "lrclibId": 17583,
     "language": "Chinese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-OSCuOsaOE48",
@@ -8792,7 +9736,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6523635,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-RIq7Tz9nYD8",
@@ -8808,7 +9754,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 9965877,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-PzVgfLLZ954",
@@ -8824,7 +9772,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6723287,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-LgM0Mx9vr6g",
@@ -8840,7 +9790,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5708387,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-f8IqVtY_4jo",
@@ -8856,7 +9808,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7088583,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Singer/Songwriter"]
   },
   {
     "id": "yt-qJ_dWz2E5SM",
@@ -8871,7 +9825,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-Av-OTd8KY44",
@@ -8887,7 +9843,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7971061,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-6kxd4DvQHmY",
@@ -8903,7 +9861,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7797211,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-sVzQeUKZzjc",
@@ -8921,7 +9881,9 @@
     "lrclibId": 11565585,
     "language": "Chinese",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-qkOtQU1wb_Q",
@@ -8937,7 +9899,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8483050,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-SJKoWAd5ySo",
@@ -8953,7 +9917,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 21669952,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-EopCPbEj1FA",
@@ -8969,7 +9935,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6807548,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-7_uM2ys180w",
@@ -8985,7 +9953,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 17233,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-HV5pBuPITH0",
@@ -9003,7 +9973,9 @@
     "lrclibId": 30169629,
     "language": "Chinese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-5W84GWmnl4s",
@@ -9019,7 +9991,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6460817,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-YaVN4MUhYo8",
@@ -9035,7 +10009,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 34085294,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-E-MBcgOPHJg",
@@ -9051,7 +10027,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6758454,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-5djxKY_qj2U",
@@ -9069,7 +10047,9 @@
     "lrclibId": 6931737,
     "language": "Chinese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-c8UELIbqsDQ",
@@ -9087,7 +10067,9 @@
     "lrclibId": 17747698,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-QMrL7WJ06cM",
@@ -9103,7 +10085,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 13740257,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-762rm2HAOGY",
@@ -9121,7 +10105,9 @@
     "lrclibId": 6673540,
     "language": "Chinese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-Spp_Ql7j5Vk",
@@ -9139,7 +10125,9 @@
     "lrclibId": 9447338,
     "language": "Chinese",
     "year": 2001,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-crAxGj6ABk0",
@@ -9154,7 +10142,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-9AeTi8AtjYA",
@@ -9172,7 +10162,9 @@
     "lrclibId": 8984584,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-8GmYYyzT_Rs",
@@ -9187,7 +10179,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-U8E3j6y__BA",
@@ -9203,7 +10197,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5214150,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-UB8btikqH1s",
@@ -9221,7 +10217,9 @@
     "lrclibId": 23851616,
     "language": "Chinese",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-i2MdEuQGxNs",
@@ -9237,7 +10235,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6904603,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-vqWy029ErdQ",
@@ -9253,7 +10253,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 17595790,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-ZRMMl3590Oc",
@@ -9271,7 +10273,9 @@
     "lrclibId": 7088699,
     "language": "Chinese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Cantopop", "Pop"]
   },
   {
     "id": "yt-EDLanl2PC_I",
@@ -9287,7 +10291,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6904902,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-n_KHQk1w7Gs",
@@ -9302,7 +10308,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-7OdargV9K88",
@@ -9317,7 +10325,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-hTCtmY7MAbw",
@@ -9333,7 +10343,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 26854476,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-1rOlWl19wUM",
@@ -9351,7 +10363,9 @@
     "lrclibId": 11143941,
     "language": "Chinese",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-dxx75JMHtLk",
@@ -9367,7 +10381,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7897179,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-6q5Syk54i9U",
@@ -9383,7 +10399,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 17287,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-TKXYh_GLnGo",
@@ -9399,7 +10417,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5707624,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-_mr8RmLS1Vg",
@@ -9415,7 +10435,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 42244869,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-GkchX5GLLyM",
@@ -9431,7 +10453,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23278252,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-HQhOhO3JSG0",
@@ -9447,7 +10471,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 34232546,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-USO9dqYJCH0",
@@ -9465,7 +10491,9 @@
     "lrclibId": 7923070,
     "language": "Chinese",
     "year": 2004,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Rock"]
   },
   {
     "id": "yt-XBEL5r6puCs",
@@ -9481,7 +10509,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 9569954,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-56z2jipIwSQ",
@@ -9497,7 +10527,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8235863,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-9IP2S9aSWfI",
@@ -9513,7 +10545,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 17044,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-JF4ltX1xntY",
@@ -9529,7 +10563,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 3693871,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-LIu14BSpHhM",
@@ -9544,7 +10580,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-Xxojan4QNss",
@@ -9560,7 +10598,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 22835412,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-mCFkG-LtR9c",
@@ -9576,7 +10616,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 24132072,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-1pYV95RFh0c",
@@ -9594,7 +10636,9 @@
     "lrclibId": 7967914,
     "language": "Chinese",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-E9IRBGr-xdM",
@@ -9610,7 +10654,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 3938660,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-4wePAQ16tkI",
@@ -9626,7 +10672,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 19013872,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-xzu2whMPzD0",
@@ -9642,7 +10690,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 3938538,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-O8bTDWz8T8c",
@@ -9658,7 +10708,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6813202,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-aHLqNlqHovA",
@@ -9674,7 +10726,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6931630,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-kBnePbLl9lw",
@@ -9692,7 +10746,9 @@
     "lrclibId": 26605064,
     "language": "Chinese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-afXwxtQLvZM",
@@ -9708,7 +10764,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 24452539,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-GC-_tWEUIH8",
@@ -9724,7 +10782,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 18091378,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-Rcq8MflwFP0",
@@ -9742,7 +10802,9 @@
     "lrclibId": 5723512,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-wdC-gSkgeJQ",
@@ -9758,7 +10820,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7978082,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-onA4NTUIAek",
@@ -9774,7 +10838,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 9486698,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-InhlWepXCmc",
@@ -9790,7 +10856,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7976384,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-9K65VmdOBas",
@@ -9806,7 +10874,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7340178,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-1oZrvwVR-fU",
@@ -9822,7 +10892,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23281283,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Singer/Songwriter"]
   },
   {
     "id": "yt-s_wN9b1oVrQ",
@@ -9840,7 +10912,9 @@
     "lrclibId": 7916907,
     "language": "Chinese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Soundtrack"]
   },
   {
     "id": "yt-G18HvhWup8E",
@@ -9856,7 +10930,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 16809219,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-BJYKrL5pMfU",
@@ -9874,7 +10950,9 @@
     "lrclibId": 7584762,
     "language": "Chinese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Chinese Hip-Hop", "C-pop"]
   },
   {
     "id": "yt-bU3I79GdLKA",
@@ -9890,7 +10968,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7916385,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-Ii46Q7i4uuk",
@@ -9906,7 +10986,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 18887180,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-rI6ugIi_UFY",
@@ -9924,7 +11006,9 @@
     "lrclibId": 8460159,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-qf17QE4nMCI",
@@ -9940,7 +11024,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23762824,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-drkoZsh2CQE",
@@ -9956,7 +11042,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7921009,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-ozLKRjCuJ-c",
@@ -9972,7 +11060,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 4279888,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-MRypl3B1Cj4",
@@ -9988,7 +11078,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 24449854,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-SWOZeJYOf0U",
@@ -10004,7 +11096,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7899317,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-1hY-dcBLIWk",
@@ -10020,7 +11114,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7968593,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-nuDRdDZHuH8",
@@ -10036,7 +11132,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5708332,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-s-uogu8umGE",
@@ -10052,7 +11150,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 14169,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-QMqizmScJfI",
@@ -10068,7 +11168,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6694611,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-FsKu8wGGIkE",
@@ -10084,7 +11186,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8822453,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-FGu7tAi5cJ4",
@@ -10102,7 +11206,9 @@
     "lrclibId": 8161665,
     "language": "Chinese",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-vpBYwcf1p9I",
@@ -10118,7 +11224,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5863098,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-iTEM-C5-cFw",
@@ -10134,7 +11242,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7251664,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-DaJSR5Ro6us",
@@ -10150,7 +11260,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8807577,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-oe8xkNYozjg",
@@ -10166,7 +11278,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 12409384,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-Pi5xzNsmmZU",
@@ -10182,7 +11296,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7022319,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-L7JtU3FgaBE",
@@ -10198,7 +11314,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 5891016,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-GMLiH4ndCZY",
@@ -10214,7 +11332,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6645078,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-tqvCQuWku8Y",
@@ -10232,7 +11352,9 @@
     "lrclibId": 10042712,
     "language": "Chinese",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-416FzHr3mw8",
@@ -10248,7 +11370,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6501442,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-cRVDT_MdLpY",
@@ -10264,7 +11388,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6931386,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-BBe-Zwb7ElM",
@@ -10282,7 +11408,9 @@
     "lrclibId": 9314315,
     "language": "Chinese",
     "year": 2008,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-cSqlwNjq77c",
@@ -10298,7 +11426,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 21464864,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-mPKqUi8C1GM",
@@ -10314,7 +11444,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 31097921,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-P71a1fLACn0",
@@ -10330,7 +11462,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 4379446,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-Aw6gl4x3qoU",
@@ -10346,7 +11480,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8018121,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-75pGDyo3Z5g",
@@ -10362,7 +11498,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8034106,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["C-pop"]
   },
   {
     "id": "yt-vRIDqNxZlFY",
@@ -10378,7 +11516,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6457043,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "C-pop"]
   },
   {
     "id": "yt-TP0-OPDSWEQ",
@@ -10396,7 +11536,9 @@
     "lrclibId": 3977430,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-BunWcLGUGuQ",
@@ -10411,7 +11553,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-l6a5D6yxqEU",
@@ -10427,7 +11571,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 21669174,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-b-eKsbzMr6Q",
@@ -10445,7 +11591,9 @@
     "lrclibId": 7189743,
     "language": "Chinese",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-vbOqG8ZdUnE",
@@ -10461,7 +11609,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 18304628,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-6fV2dRqJHvw",
@@ -10477,7 +11627,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 24454750,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-vhp4i3odinY",
@@ -10495,7 +11647,9 @@
     "lrclibId": 6931787,
     "language": "Chinese",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-8Its_2KkbcM",
@@ -10511,7 +11665,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 9195455,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-dozAVKrIBBM",
@@ -10529,7 +11685,9 @@
     "lrclibId": 9171795,
     "language": "Chinese",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-4odeawiRtTk",
@@ -10546,7 +11704,9 @@
     "playlists": ["cpop"],
     "language": "Chinese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-VsPFtalJ_-E",
@@ -10564,7 +11724,9 @@
     "lrclibId": 11930394,
     "language": "Chinese",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-9sBvKDPEUWs",
@@ -10582,7 +11744,9 @@
     "lrclibId": 5800581,
     "language": "Chinese",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-wxP9EKDUOAU",
@@ -10600,7 +11764,9 @@
     "lrclibId": 23269732,
     "language": "Chinese",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Rock"]
   },
   {
     "id": "yt-muvNBWqtrv4",
@@ -10615,7 +11781,9 @@
     "use": [],
     "energy": null,
     "playlists": ["cpop"],
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-mzJepjAn5CE",
@@ -10633,7 +11801,9 @@
     "lrclibId": 10263569,
     "language": "Chinese",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-XOqHoje9czk",
@@ -10651,7 +11821,9 @@
     "lrclibId": 9630806,
     "language": "Chinese",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-AYbYJtpyoiM",
@@ -10667,7 +11839,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23252000,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "C-pop"]
   },
   {
     "id": "yt-p1swr63l2Gg",
@@ -10685,7 +11859,9 @@
     "lrclibId": 8678499,
     "language": "Chinese",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-cRDPOn5Bbuk",
@@ -10703,7 +11879,9 @@
     "lrclibId": 5916674,
     "language": "Chinese",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-CT3S3qZKq5I",
@@ -10719,7 +11897,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7166828,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-SmpPd6EMWEg",
@@ -10735,7 +11915,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 3693893,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-rAoHFM6oDqI",
@@ -10751,7 +11933,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23268375,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-8n1JHcv4-VQ",
@@ -10769,7 +11953,9 @@
     "lrclibId": 23497963,
     "language": "Chinese",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Rock"]
   },
   {
     "id": "yt-uOZPVaCbS0A",
@@ -10787,7 +11973,9 @@
     "lrclibId": 23752914,
     "language": "Chinese",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-3pLBuKPwOlc",
@@ -10803,7 +11991,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 23106361,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["C-pop"]
   },
   {
     "id": "yt-E15JaOuf9tE",
@@ -10819,7 +12009,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 10234679,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Electro", "C-pop"]
   },
   {
     "id": "yt-N8s0sqRh2lQ",
@@ -10837,7 +12029,9 @@
     "lrclibId": 7185124,
     "language": "Chinese",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Hip-Hop/Rap", "C-pop"]
   },
   {
     "id": "yt-Zh7gmg8VjFc",
@@ -10853,7 +12047,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6904551,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt--8ipjCG0wZE",
@@ -10869,7 +12065,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 10001769,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-iWnPpPjxmbw",
@@ -10887,7 +12085,9 @@
     "lrclibId": 9069945,
     "language": "Chinese",
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-x-SVAkOGfNY",
@@ -10903,7 +12103,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 32664384,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-tfju2em-G6c",
@@ -10921,7 +12123,9 @@
     "lrclibId": 34628345,
     "language": "Chinese",
     "year": 2024,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-kSg3nGCtcx4",
@@ -10937,7 +12141,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 16360335,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-fKcxM0kWqWc",
@@ -10953,7 +12159,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 18339,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-onpuXrKQZ8Q",
@@ -10969,7 +12177,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6052572,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-T0GMi2IzhD4",
@@ -10987,7 +12197,9 @@
     "lrclibId": 5875964,
     "language": "Chinese",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Chinese Hip-Hop", "C-pop"]
   },
   {
     "id": "yt-dCJ0OvlD940",
@@ -11003,7 +12215,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 24449216,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-5tTaFx9OkLI",
@@ -11019,7 +12233,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 7968476,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-K20FP-nkZ8Q",
@@ -11035,7 +12251,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 30595136,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-HyC842YyY2o",
@@ -11051,7 +12269,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 6590272,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-QsheIMDMPM4",
@@ -11069,7 +12289,9 @@
     "lrclibId": 7902098,
     "language": "Chinese",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop", "Rock"]
   },
   {
     "id": "yt-nRNyOWdThw8",
@@ -11085,7 +12307,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 33139231,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-XDBUjlL9I3Q",
@@ -11101,7 +12325,9 @@
     "energy": null,
     "playlists": ["cpop"],
     "lrclibId": 8822590,
-    "language": "Chinese"
+    "language": "Chinese",
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-ZmgMtlmHlSI",
@@ -11119,7 +12345,9 @@
     "lrclibId": 7965184,
     "language": "Chinese",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop", "Pop"]
   },
   {
     "id": "yt-HSOtku1j600",
@@ -11207,7 +12435,9 @@
     "energy": null,
     "playlists": ["Moonlight"],
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Easy Listening",
+    "genres": ["New Age", "Pop"]
   },
   {
     "id": "yt-8sJk9AE82kc",
@@ -11408,7 +12638,9 @@
     "energy": null,
     "playlists": ["Moonlight"],
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Jazz",
+    "genres": []
   },
   {
     "id": "yt-Hp_Eg8NMfT0",
@@ -11523,7 +12755,9 @@
     "energy": null,
     "playlists": ["Moonlight"],
     "year": 2022,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-FZS0CVd6XD8",
@@ -11567,7 +12801,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 879367,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt--uQi0vJK9lk",
@@ -11585,7 +12821,9 @@
     "lrclibId": 761676,
     "language": "English",
     "year": 1998,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-gS86jipcKzw",
@@ -11603,7 +12841,9 @@
     "lrclibId": 428308,
     "language": "English",
     "year": 1994,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-ikFFVfObwss",
@@ -11621,7 +12861,9 @@
     "lrclibId": 825663,
     "language": "English",
     "year": 1979,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Metal"]
   },
   {
     "id": "yt-eXRWHzV72sU",
@@ -11639,7 +12881,9 @@
     "lrclibId": 16190,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-06HcqK2vvlw",
@@ -11657,7 +12901,9 @@
     "lrclibId": 3707623,
     "language": "English",
     "year": 1994,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-BLZWkjBXfN8",
@@ -11675,7 +12921,9 @@
     "lrclibId": 3657177,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-oMfMUfgjiLg",
@@ -11693,7 +12941,9 @@
     "lrclibId": 1380,
     "language": "English",
     "year": 1987,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-YBdyc1WDlBQ",
@@ -11711,7 +12961,9 @@
     "lrclibId": 943,
     "language": "English",
     "year": 1986,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-66i8_xz4pEo",
@@ -11729,7 +12981,9 @@
     "lrclibId": 699778,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-VyV54YwPAkk",
@@ -11745,7 +12999,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 13247,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-O8g_iLP_9go",
@@ -11761,7 +13017,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 1027379,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-Aqc3VTpz9HQ",
@@ -11779,7 +13037,9 @@
     "lrclibId": 395055,
     "language": "English",
     "year": 1986,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock"]
   },
   {
     "id": "yt-T0ZmErXkbxE",
@@ -11797,7 +13057,9 @@
     "lrclibId": 1104549,
     "language": "English",
     "year": 1987,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-ojx9Y-vfMIw",
@@ -11815,7 +13077,9 @@
     "lrclibId": 14592,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-ljUtuoFt-8c",
@@ -11833,7 +13097,9 @@
     "lrclibId": 3625357,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-U0XcqF7rqHk",
@@ -11851,7 +13117,9 @@
     "lrclibId": 3607457,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Alternative", "Indie/Alternative", "Rock"]
   },
   {
     "id": "yt-8ZBnwBVjwOk",
@@ -11869,7 +13137,9 @@
     "lrclibId": 467124,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-8-hM3bTmV48",
@@ -11887,7 +13157,9 @@
     "lrclibId": 1007241,
     "language": "English",
     "year": 1981,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-runQJVBO1GE",
@@ -11903,7 +13175,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 466440,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-m2zUrruKjDQ",
@@ -11921,7 +13195,9 @@
     "lrclibId": 19780,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-f8OHybVhQwc",
@@ -11939,7 +13215,9 @@
     "lrclibId": 4751826,
     "language": "English",
     "year": 1990,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-_GWKkqNoyEA",
@@ -11957,7 +13235,9 @@
     "lrclibId": 576849,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-BaxnrepwXck",
@@ -11975,7 +13255,9 @@
     "lrclibId": 42468023,
     "language": "English",
     "year": 1981,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-0CNPR2qNzxk",
@@ -11993,7 +13275,9 @@
     "lrclibId": 4330150,
     "language": "English",
     "year": 1987,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-BciS5krYL80",
@@ -12011,7 +13295,9 @@
     "lrclibId": 395772,
     "language": "English",
     "year": 1976,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-5H99tg2_pwA",
@@ -12029,7 +13315,9 @@
     "lrclibId": 14060,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-5_PBNZXlzp0",
@@ -12047,7 +13335,9 @@
     "lrclibId": 560452,
     "language": "English",
     "year": 1999,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-doMrZzGfWJI",
@@ -12065,7 +13355,9 @@
     "lrclibId": 20529305,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-MkoeqtKUUe4",
@@ -12083,7 +13375,9 @@
     "lrclibId": 20788,
     "language": "English",
     "year": 1988,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-Q9BHJQZAP2o",
@@ -12101,7 +13395,9 @@
     "lrclibId": 1022642,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-mpl4ca8gPw8",
@@ -12119,7 +13415,9 @@
     "lrclibId": 13379,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-BSTsnWoslP4",
@@ -12137,7 +13435,9 @@
     "lrclibId": 19079,
     "language": "English",
     "year": 1975,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-lV8fBH6S_xw",
@@ -12155,7 +13455,9 @@
     "lrclibId": 1031288,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-_GorjQ1K8-U",
@@ -12173,7 +13475,9 @@
     "lrclibId": 370834,
     "language": "English",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-hnno3h-ZW_8",
@@ -12191,7 +13495,9 @@
     "lrclibId": 762747,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-fO7KxAdXFs4",
@@ -12209,7 +13515,9 @@
     "lrclibId": 1913105,
     "language": "English",
     "year": 1976,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-b72gdhV_rXM",
@@ -12227,7 +13535,9 @@
     "lrclibId": 977243,
     "language": "English",
     "year": 1980,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-cC_9nc4QOgQ",
@@ -12245,7 +13555,9 @@
     "lrclibId": 142538,
     "language": "English",
     "year": 1974,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt---415EOiXtQ",
@@ -12263,7 +13575,9 @@
     "lrclibId": 760943,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt--3mTma5zL2Y",
@@ -12281,7 +13595,9 @@
     "lrclibId": 562537,
     "language": "English",
     "year": 2001,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-g9L-hOwKcHQ",
@@ -12299,7 +13615,9 @@
     "lrclibId": 592676,
     "language": "English",
     "year": 1984,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-5CLpG1uspBQ",
@@ -12317,7 +13635,9 @@
     "lrclibId": 1236513,
     "language": "English",
     "year": 1984,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-BsnddlzfV3A",
@@ -12335,7 +13655,9 @@
     "lrclibId": 571991,
     "language": "English",
     "year": 1999,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-32C0ohT-JFU",
@@ -12353,7 +13675,9 @@
     "lrclibId": 20406,
     "language": "English",
     "year": 1977,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-OwsQTpfxRIA",
@@ -12371,7 +13695,9 @@
     "lrclibId": 134734,
     "language": "English",
     "year": 1978,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-6eCIQSHY8UI",
@@ -12389,7 +13715,9 @@
     "lrclibId": 20415,
     "language": "English",
     "year": 1977,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-SB3wAJjJP6c",
@@ -12407,7 +13735,9 @@
     "lrclibId": 560346,
     "language": "English",
     "year": 1999,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-AeDdPS6jrF8",
@@ -12423,7 +13753,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 20288,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-S-LO6dctBms",
@@ -12441,7 +13773,9 @@
     "lrclibId": 56751,
     "language": "English",
     "year": 1981,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Soundtrack",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-h-aOKVOAqDo",
@@ -12457,7 +13791,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 592713,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt--SaUrDhp034",
@@ -12475,7 +13811,9 @@
     "lrclibId": 598,
     "language": "English",
     "year": 1983,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-B6GdsRIbTSk",
@@ -12493,7 +13831,9 @@
     "lrclibId": 818551,
     "language": "English",
     "year": 1992,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-84J_XmGkX48",
@@ -12511,7 +13851,9 @@
     "lrclibId": 14431,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-TQa-QF2HLHo",
@@ -12529,7 +13871,9 @@
     "lrclibId": 46016,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt--YQ8IbVIwPM",
@@ -12547,7 +13891,9 @@
     "lrclibId": 15862,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-rnO-MflYxCw",
@@ -12565,7 +13911,9 @@
     "lrclibId": 3655041,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-bY3vXr7fm8k",
@@ -12583,7 +13931,9 @@
     "lrclibId": 374800,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-ozllPih3hOk",
@@ -12601,7 +13951,9 @@
     "lrclibId": 464102,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt--7p1LhXqMnc",
@@ -12617,7 +13969,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 1165917,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-KvoOy9PgBIA",
@@ -12633,7 +13987,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 1514272,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-mofqXszGcDw",
@@ -12651,7 +14007,9 @@
     "lrclibId": 10399189,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Metal"]
   },
   {
     "id": "yt-cpBpTio4JBs",
@@ -12667,7 +14025,9 @@
     "energy": null,
     "playlists": ["Rock"],
     "lrclibId": 1141462,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-D_QLxj8jCF0",
@@ -12685,7 +14045,9 @@
     "lrclibId": 798826,
     "language": "English",
     "year": 2003,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-uZpH7EQ_PwE",
@@ -12703,7 +14065,9 @@
     "lrclibId": 394,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-Efa6BAWPm9o",
@@ -12721,7 +14085,9 @@
     "lrclibId": 110100,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-cF3OWCYLLVQ",
@@ -12739,7 +14105,9 @@
     "lrclibId": 1360,
     "language": "English",
     "year": 1978,
-    "decade": "1970s"
+    "decade": "1970s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-Mi7rXoRmuz4",
@@ -12757,7 +14125,9 @@
     "lrclibId": 941620,
     "language": "English",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-XWAZWkJbU8I",
@@ -12775,7 +14145,9 @@
     "lrclibId": 952655,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-XeUYMrGmLPw",
@@ -12793,7 +14165,9 @@
     "lrclibId": 315790,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": []
   },
   {
     "id": "yt-ah4jxqEUekI",
@@ -12811,7 +14185,9 @@
     "lrclibId": 1250,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt--BqpUIwGvr8",
@@ -12829,7 +14205,9 @@
     "lrclibId": 1770336,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Indie Pop", "Indie/Alternative", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-SlbfAYvA_gI",
@@ -12847,7 +14225,9 @@
     "lrclibId": 941499,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-p-IXgwqhfmg",
@@ -12865,7 +14245,9 @@
     "lrclibId": 543485,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-AyCrypt1pdI",
@@ -12883,7 +14265,9 @@
     "lrclibId": 380210,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-LHBbWBX_azA",
@@ -12901,7 +14285,9 @@
     "lrclibId": 14603,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-LMCjBVSPudo",
@@ -12919,7 +14305,9 @@
     "lrclibId": 1762507,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-XqoanTj5pNY",
@@ -12937,7 +14325,9 @@
     "lrclibId": 15850,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-I4IIPxzEIH8",
@@ -12955,7 +14345,9 @@
     "lrclibId": 1027178,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock", "R&B/Soul"]
   },
   {
     "id": "yt-uGYrhFYE_mc",
@@ -12973,7 +14365,9 @@
     "lrclibId": 16224,
     "language": "English",
     "year": 2007,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": []
   },
   {
     "id": "yt-JQIEb0nXDS0",
@@ -12991,7 +14385,9 @@
     "lrclibId": 296129,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-DPXHMBKY39M",
@@ -13009,7 +14405,9 @@
     "lrclibId": 1033594,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Soundtrack",
+    "genres": []
   },
   {
     "id": "yt-2Kiob5f9A1g",
@@ -13027,7 +14425,9 @@
     "lrclibId": 1010339,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-QQVa4xCf8JY",
@@ -13045,7 +14445,9 @@
     "lrclibId": 1003541,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-uNumjJUOQxA",
@@ -13063,7 +14465,9 @@
     "lrclibId": 2767090,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Alternative", "Dance", "Indie/Alternative", "Electronic/Dance"]
   },
   {
     "id": "yt-pRIZohFFOMo",
@@ -13081,7 +14485,9 @@
     "lrclibId": 380210,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-fdz_cabS9BU",
@@ -13099,7 +14505,9 @@
     "lrclibId": 941785,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-PPgBzofbI7s",
@@ -13117,7 +14525,9 @@
     "lrclibId": 1008856,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-p__81XMLRvA",
@@ -13135,7 +14545,9 @@
     "lrclibId": 361121,
     "language": "English",
     "year": 1994,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-sQtnhwU2R9Y",
@@ -13153,7 +14565,9 @@
     "lrclibId": 315811,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-xTvyyoF_LZY",
@@ -13171,7 +14585,9 @@
     "lrclibId": 1250,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Singer/Songwriter"]
   },
   {
     "id": "yt-XDjB9E3YtUE",
@@ -13189,7 +14605,9 @@
     "lrclibId": 731,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Pop"]
   },
   {
     "id": "yt-td8ofu69z0E",
@@ -13205,7 +14623,9 @@
     "energy": null,
     "playlists": ["Romance"],
     "lrclibId": 1003455,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Singer/Songwriter",
+    "genres": []
   },
   {
     "id": "yt-6cvfHn9qeEw",
@@ -13221,7 +14641,9 @@
     "energy": null,
     "playlists": ["Workout"],
     "lrclibId": 940901,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Obim8BYGnOE",
@@ -13239,7 +14661,9 @@
     "lrclibId": 31738,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-cWT8eXUJKMk",
@@ -13257,7 +14681,9 @@
     "lrclibId": 1177449,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Kx7B-XvmFtE",
@@ -13275,7 +14701,9 @@
     "lrclibId": 379,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-vxa8ShIm9yw",
@@ -13293,7 +14721,9 @@
     "lrclibId": 6650810,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-uIbKScXYl2A",
@@ -13311,7 +14741,9 @@
     "lrclibId": 1017443,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance", "Electro"]
   },
   {
     "id": "yt-Nw3khhbWRmE",
@@ -13327,7 +14759,9 @@
     "energy": null,
     "playlists": ["Workout"],
     "lrclibId": 941392,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-1uBPOu3si5w",
@@ -13345,7 +14779,9 @@
     "lrclibId": 589058,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-Txc7_frf5RM",
@@ -13363,7 +14799,9 @@
     "lrclibId": 2074349,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-6T32FMUfVaE",
@@ -13381,7 +14819,9 @@
     "lrclibId": 5737756,
     "language": "English",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative"]
   },
   {
     "id": "yt-vTMAa6zZ7jY",
@@ -13399,7 +14839,9 @@
     "lrclibId": 986343,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-aCFLgavufaY",
@@ -13417,7 +14859,9 @@
     "lrclibId": 3609290,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Rock",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-i5_asj1BGFs",
@@ -13435,7 +14879,9 @@
     "lrclibId": 404814,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-TTXwyOCFTV4",
@@ -13453,7 +14899,9 @@
     "lrclibId": 208443,
     "language": "English",
     "year": 1992,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-Kr4EQDVETuA",
@@ -13471,7 +14919,9 @@
     "lrclibId": 130407,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-kOn-HdEg6AQ",
@@ -13489,7 +14939,9 @@
     "lrclibId": 362,
     "language": "English",
     "year": 1982,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-qM19eRgOK1Q",
@@ -13507,7 +14959,9 @@
     "lrclibId": 74342,
     "language": "English",
     "year": 1991,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-nTzrJR_6K-8",
@@ -13525,7 +14979,9 @@
     "lrclibId": 804254,
     "language": "English",
     "year": 1998,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-9xBXQH1K4UM",
@@ -13543,7 +14999,9 @@
     "lrclibId": 16226,
     "language": "English",
     "year": 1995,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Rock",
+    "genres": ["Indie Rock", "Alternative", "Indie/Alternative"]
   },
   {
     "id": "yt-Q7uiJcxIsK4",
@@ -13561,7 +15019,9 @@
     "lrclibId": 84418,
     "language": "English",
     "year": 1995,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-EX20caoPdwU",
@@ -13577,7 +15037,9 @@
     "energy": null,
     "playlists": ["Nostalgic"],
     "lrclibId": 987050,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Indie Pop", "Indie Rock", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-zFYEYRcjK2g",
@@ -13593,7 +15055,9 @@
     "energy": null,
     "playlists": ["Nostalgic"],
     "lrclibId": 496,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-YDswuo2dIvY",
@@ -13610,7 +15074,9 @@
     "playlists": ["Deep party"],
     "lrclibId": 1102396,
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-WE4wn-PEDYc",
@@ -13628,7 +15094,9 @@
     "lrclibId": 1025238,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-rBJMQ6nhv8g",
@@ -13646,7 +15114,9 @@
     "lrclibId": 38983024,
     "language": "English",
     "year": 1998,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-FXovf5dsRTw",
@@ -13664,7 +15134,9 @@
     "lrclibId": 64,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-7Eo7d5_5ktI",
@@ -13682,7 +15154,9 @@
     "lrclibId": 2115935,
     "language": "Spanish",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-qkjE9RwCQWk",
@@ -13700,7 +15174,9 @@
     "lrclibId": 1005244,
     "language": "Spanish",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt--2kAvNX7PHI",
@@ -13718,7 +15194,9 @@
     "lrclibId": 37393968,
     "language": "English",
     "year": 2010,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-uFuAHzHOGYQ",
@@ -13735,7 +15213,9 @@
     "playlists": ["Deep party"],
     "lrclibId": 3704850,
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt--UhyvOQ0XZY",
@@ -13753,7 +15233,9 @@
     "lrclibId": 1781844,
     "language": "Spanish",
     "year": 2005,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino"]
   },
   {
     "id": "yt-G8cqM1xX30o",
@@ -13771,7 +15253,9 @@
     "lrclibId": 1962144,
     "language": "Spanish",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop", "Rock"]
   },
   {
     "id": "yt-1xroOMwhXfo",
@@ -13789,7 +15273,9 @@
     "lrclibId": 3652185,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-LECvZ1GUweY",
@@ -13807,7 +15293,9 @@
     "lrclibId": 4609623,
     "language": "Spanish",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Tropical"]
   },
   {
     "id": "yt-H9y-oKSdA9w",
@@ -13825,7 +15313,9 @@
     "lrclibId": 2178564,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino"]
   },
   {
     "id": "yt-COJp2Ejz0x0",
@@ -13843,7 +15333,9 @@
     "lrclibId": 40224394,
     "language": "Spanish",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Hip-Hop/Rap", "Pop"]
   },
   {
     "id": "yt-EZLZDhg1ZhY",
@@ -13861,7 +15353,9 @@
     "lrclibId": 8189503,
     "language": "Spanish",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Pop"]
   },
   {
     "id": "yt-9rp10tWxZnk",
@@ -13879,7 +15373,9 @@
     "lrclibId": 1035326,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt--RjOjtv9cKg",
@@ -13896,7 +15392,9 @@
     "playlists": ["Deep party"],
     "lrclibId": 3366555,
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-kqN_-OAGa28",
@@ -13913,7 +15411,9 @@
     "playlists": ["Deep party"],
     "lrclibId": 1025855,
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Pop Latino", "Pop"]
   },
   {
     "id": "yt-LKf8GodiVtU",
@@ -13931,7 +15431,9 @@
     "lrclibId": 3694429,
     "language": "Spanish",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-wuv-G2ecgvU",
@@ -13948,7 +15450,9 @@
     "playlists": ["Deep party"],
     "lrclibId": 28540386,
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Latin",
+    "genres": ["Urbano Latino", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-iH3uetMaaUc",
@@ -13964,7 +15468,9 @@
     "energy": null,
     "playlists": ["Deep party"],
     "lrclibId": 41026638,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Electronic/Dance",
+    "genres": ["Dance"]
   },
   {
     "id": "yt-gTwn_LoH7ig",
@@ -13982,7 +15488,9 @@
     "lrclibId": 330468,
     "language": "English",
     "year": 1984,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-RvbjcIQNZJ8",
@@ -14000,7 +15508,9 @@
     "lrclibId": 3984193,
     "language": "English",
     "year": 1989,
-    "decade": "1980s"
+    "decade": "1980s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-iqXxfOnk-Z4",
@@ -14018,7 +15528,9 @@
     "lrclibId": 262,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-a1pWN2ixeVY",
@@ -14036,7 +15548,9 @@
     "lrclibId": 40385204,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": ["Rock"]
   },
   {
     "id": "yt-mVuSfxqpZa4",
@@ -14054,7 +15568,9 @@
     "lrclibId": 1006124,
     "language": "English",
     "year": 2012,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Pop", "Rock"]
   },
   {
     "id": "yt-RObFa5oJAYU",
@@ -14072,7 +15588,9 @@
     "lrclibId": 38278445,
     "language": "English",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-YRkWZO4iLYk",
@@ -14090,7 +15608,9 @@
     "lrclibId": 3872142,
     "language": "English",
     "year": 2013,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Singer/Songwriter",
+    "genres": ["Pop", "Rock"]
   },
   {
     "id": "yt-PbRhlzlDz3o",
@@ -14108,7 +15628,9 @@
     "lrclibId": 969417,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative"]
   },
   {
     "id": "yt-ER2CSUkNlcg",
@@ -14126,7 +15648,9 @@
     "lrclibId": 1026975,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Indie/Alternative",
+    "genres": ["Alternative", "Singer/Songwriter"]
   },
   {
     "id": "yt-6eW99oNNRvI",
@@ -14144,7 +15668,9 @@
     "lrclibId": 3129840,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-LwkrXybZ1uo",
@@ -14162,7 +15688,9 @@
     "lrclibId": 513168,
     "language": "English",
     "year": 1999,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-dlObDivWgx8",
@@ -14180,7 +15708,9 @@
     "lrclibId": 315982,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Pop",
+    "genres": []
   },
   {
     "id": "yt-PaXKf0JEzEA",
@@ -14196,7 +15726,9 @@
     "energy": null,
     "playlists": ["Piano"],
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Classical",
+    "genres": ["Classical Crossover", "Piano"]
   },
   {
     "id": "yt-p29JUpsOSTE",
@@ -14212,7 +15744,9 @@
     "energy": null,
     "playlists": ["Piano"],
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Classical",
+    "genres": ["Piano"]
   },
   {
     "id": "yt-b3E6E6hYSSI",
@@ -14226,7 +15760,9 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Piano"]
+    "playlists": ["Piano"],
+    "mainGenre": "Classical",
+    "genres": ["Piano"]
   },
   {
     "id": "yt-LbQvd99RSiY",
@@ -14242,7 +15778,9 @@
     "energy": null,
     "playlists": ["Piano"],
     "year": 2001,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Easy Listening",
+    "genres": ["New Age", "Piano", "Pop", "Classical"]
   },
   {
     "id": "yt-UGh8CZsCw98",
@@ -14256,7 +15794,8 @@
     "mood": [],
     "use": [],
     "energy": null,
-    "playlists": ["Instrumental Energy"]
+    "playlists": ["Instrumental Energy"],
+    "genres": ["Instrumental"]
   },
   {
     "id": "yt-ng0qv4waQto",
@@ -14274,7 +15813,9 @@
     "lrclibId": 2941973,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Wsv95K8wIzw",
@@ -14292,7 +15833,9 @@
     "lrclibId": 2941995,
     "language": "Portuguese",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-cOgEVSI9ZY4",
@@ -14310,7 +15853,9 @@
     "lrclibId": 2941958,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-2IjH0zPgUOk",
@@ -14328,7 +15873,9 @@
     "lrclibId": 9863109,
     "language": "Portuguese",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Fjr9BTIAXyQ",
@@ -14346,7 +15893,9 @@
     "lrclibId": 2941694,
     "language": "Portuguese",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Pmcl09rf_-8",
@@ -14364,7 +15913,9 @@
     "lrclibId": 10032052,
     "language": "Portuguese",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-DhnvRwrE6GM",
@@ -14382,7 +15933,9 @@
     "lrclibId": 23398523,
     "language": "Portuguese",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-8UJ7YyNKxas",
@@ -14398,7 +15951,9 @@
     "energy": null,
     "playlists": ["Rap pt"],
     "lrclibId": 13828459,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-dvqAI5lYTio",
@@ -14416,7 +15971,9 @@
     "lrclibId": 10310145,
     "language": "Portuguese",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-kEOk9xIUaaM",
@@ -14432,7 +15989,9 @@
     "energy": null,
     "playlists": ["Rap pt"],
     "lrclibId": 10328272,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-OWBNrsgd_Bo",
@@ -14450,7 +16009,9 @@
     "lrclibId": 18521792,
     "language": "Portuguese",
     "year": 2006,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-N8iU7_ZXSCw",
@@ -14468,7 +16029,9 @@
     "lrclibId": 2941894,
     "language": "Portuguese",
     "year": 2016,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-7O85Bo91UUE",
@@ -14484,7 +16047,9 @@
     "energy": null,
     "playlists": ["Rap pt"],
     "lrclibId": 13828416,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-rLGi8EgvL0Y",
@@ -14502,7 +16067,9 @@
     "lrclibId": 11337150,
     "language": "Portuguese",
     "year": 2023,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-9oXvLWwh100",
@@ -14518,7 +16085,9 @@
     "energy": null,
     "playlists": ["Rap pt"],
     "lrclibId": 1912015,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-I1QZPz-Drng",
@@ -14534,7 +16103,9 @@
     "energy": null,
     "playlists": ["Rap pt"],
     "lrclibId": 2941638,
-    "language": "Portuguese"
+    "language": "Portuguese",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-7DXlY8LhWnI",
@@ -14552,7 +16123,9 @@
     "lrclibId": 1026633,
     "language": "English",
     "year": 1995,
-    "decade": "1990s"
+    "decade": "1990s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["R&B/Soul"]
   },
   {
     "id": "yt-6f8gDL-wPN8",
@@ -14570,7 +16143,9 @@
     "lrclibId": 41721098,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Alternative", "Indie Rock", "Indie/Alternative", "Pop"]
   },
   {
     "id": "yt-R9ESrQ_PvWc",
@@ -14588,7 +16163,9 @@
     "lrclibId": 13605102,
     "language": "English",
     "year": 2002,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-dFKjzxWITWw",
@@ -14606,7 +16183,9 @@
     "lrclibId": 467316,
     "language": "English",
     "year": 2004,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Rock",
+    "genres": ["Hard Rock", "Hip-Hop/Rap"]
   },
   {
     "id": "yt-r5MR7_INQwg",
@@ -14624,7 +16203,9 @@
     "lrclibId": 31493,
     "language": "English",
     "year": 2000,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-6wCe1Iv-a5E",
@@ -14640,7 +16221,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 1017614,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-NQbkGDoD7B0",
@@ -14658,7 +16241,9 @@
     "lrclibId": 733227,
     "language": "English",
     "year": 2018,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-IxJjY5T9yag",
@@ -14674,7 +16259,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 619882,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-GwEaeqeDj6Q",
@@ -14690,7 +16277,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 40630992,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Gs5WlUzk_Ec",
@@ -14708,7 +16297,9 @@
     "lrclibId": 950780,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-_ydMlTassYc",
@@ -14726,7 +16317,9 @@
     "lrclibId": 13604713,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-AMCwYdTJ_PE",
@@ -14744,7 +16337,9 @@
     "lrclibId": 419340,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-h0w5g0p9RsM",
@@ -14762,7 +16357,9 @@
     "lrclibId": 41968993,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-NdSJ1pyaAH8",
@@ -14780,7 +16377,9 @@
     "lrclibId": 2337910,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Txnqzr_DZYg",
@@ -14796,7 +16395,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 1031515,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-Isg7sZAmp3Y",
@@ -14812,7 +16413,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 154910,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-DGqmsDtuCqU",
@@ -14828,7 +16431,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 7638386,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ehLaQXsYe9Q",
@@ -14846,7 +16451,9 @@
     "lrclibId": 984920,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-El_ZJPMBKPU",
@@ -14864,7 +16471,9 @@
     "lrclibId": 1037628,
     "language": "English",
     "year": 2009,
-    "decade": "2000s"
+    "decade": "2000s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-8HBcV0MtAQg",
@@ -14882,7 +16491,9 @@
     "lrclibId": 972413,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-w7M36yz9V0g",
@@ -14900,7 +16511,9 @@
     "lrclibId": 40381027,
     "language": "English",
     "year": 2014,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-UWlibNTrg80",
@@ -14918,7 +16531,9 @@
     "lrclibId": 557732,
     "language": "English",
     "year": 2011,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "R&B/Soul",
+    "genres": ["Hip-Hop/Rap"]
   },
   {
     "id": "yt-rm6ypCrKFQ8",
@@ -14934,7 +16549,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 950366,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-ikhYCN6-Fgg",
@@ -14952,7 +16569,9 @@
     "lrclibId": 42252232,
     "language": "English",
     "year": 2020,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-6xyNjZzrMq0",
@@ -14970,7 +16589,9 @@
     "lrclibId": 6814957,
     "language": "English",
     "year": 2015,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-5-FGxUINL-Q",
@@ -14988,7 +16609,9 @@
     "lrclibId": 1018070,
     "language": "English",
     "year": 2019,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-jPe0bX_GtBo",
@@ -15006,7 +16629,9 @@
     "lrclibId": 1007603,
     "language": "English",
     "year": 2021,
-    "decade": "2020s"
+    "decade": "2020s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": ["Pop"]
   },
   {
     "id": "yt-sReSVIdroGQ",
@@ -15022,7 +16647,9 @@
     "energy": null,
     "playlists": ["Rap"],
     "lrclibId": 27612494,
-    "language": "English"
+    "language": "English",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   },
   {
     "id": "yt-k5PO17AC3Kg",
@@ -15040,6 +16667,8 @@
     "lrclibId": 55824,
     "language": "English",
     "year": 2017,
-    "decade": "2010s"
+    "decade": "2010s",
+    "mainGenre": "Hip-Hop/Rap",
+    "genres": []
   }
 ]
