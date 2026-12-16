@@ -300,4 +300,9 @@ assert.ok(appSrc.indexOf("player-wrap\").style.display") === -1, "player is not 
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1 && appSrc.indexOf("ov.appendChild(wrap)") === -1, "player is not moved into a view or overlay");
 var cssSrc = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
 assert.ok(/\.karaoke-line \{[^}]*font-size: 28px/.test(cssSrc), "karaoke lines are 28px");
-assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fixed/.test(cssSrc), "karaoke overlay is fixed over the viewport");
+assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fixed/.test(cssSrc), "karaoke overlay is fixed over the viewport");// Karaoke stays open when the song changes (hash navigation leaves fullscreen and fires popstate).
+assert.ok(appSrc.indexOf("karaoke.songChangedAt = Date.now()") !== -1, "karaoke notes song changes");
+assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters fullscreen after a song change");
+assert.ok(/if \(id !== karaoke\.entryId\) \{[\s\S]{0,200}fillKaraoke\(findEntry\(id\)\)/.test(appSrc), "popstate to another song keeps karaoke open and follows it");
+
+

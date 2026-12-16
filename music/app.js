@@ -745,12 +745,42 @@
       setTimeout(tickKaraoke, 200);
     });
     document.addEventListener("fullscreenchange", function () {
-      if (karaoke.open && karaoke.fs && !document.fullscreenElement) closeKaraoke(true);
+      if (!karaoke.open || !karaoke.fs || document.fullscreenElement) return;
+      // Changing song (location.hash) makes the browser leave fullscreen. Keep the
+      // overlay open as the CSS fallback and ask for fullscreen again.
+      if (karaoke.songChangedAt && Date.now() - karaoke.songChangedAt < 3000) {
+        karaoke.fs = false;
+        refullscreenKaraoke();
+        return;
+      }
+      closeKaraoke(true);
     });
     window.addEventListener("popstate", function () {
-      if (karaoke.open) closeKaraoke(false);
+      if (!karaoke.open) return;
+      var id = hashId();
+      if (!id) { closeKaraoke(false); return; }
+      if (id !== karaoke.entryId) {
+        // Moved to another song while the overlay is open: follow it.
+        karaoke.songChangedAt = Date.now();
+        karaoke.pushed = false;
+        fillKaraoke(findEntry(id));
+        return;
+      }
+      if (history.state && history.state.karaoke) return;
+      // Back on the same song: the user left the overlay.
+      closeKaraoke(false);
     });
     return ov;
+  }
+
+  function refullscreenKaraoke() {
+    var ov = karaokeEl();
+    if (!ov || !ov.requestFullscreen || !karaoke.open) return;
+    try {
+      var p = ov.requestFullscreen();
+      karaoke.fs = true;
+      if (p && p.catch) p.catch(function () { karaoke.fs = false; });
+    } catch (err) { karaoke.fs = false; }
   }
 
   function paintKaraokePlay() {
@@ -881,7 +911,10 @@
     var entry = id ? findEntry(id) : null;
     if (!karaoke.open) return;
     if (!entry) { closeKaraoke(true); return; }
-    if (entry.id !== karaoke.entryId) fillKaraoke(entry);
+    if (entry.id !== karaoke.entryId) {
+      karaoke.songChangedAt = Date.now();
+      fillKaraoke(entry);
+    }
   }
 
   function addKaraokeButton(section, entry) {
