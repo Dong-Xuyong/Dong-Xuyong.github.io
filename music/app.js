@@ -280,6 +280,7 @@
   var playerReady = false;
   var pending = null;
   var wanted = null;
+  var apiFailed = false;
   var wakeOn = false;
   var wakeSentinel = null;
 
@@ -448,13 +449,37 @@
     });
   }
 
+  // The YouTube iframe reloads (and forgets its video) whenever it is moved in
+  // the DOM, so #player-wrap never changes parent. It sits on <body> and is
+  // placed with position: fixed over a slot: #detail-player on a song page,
+  // #mini-player in the bottom bar on the list.
   function parkPlayer() {
     var wrap = document.getElementById("player-wrap");
-    var dock = document.getElementById("mini-player");
-    if (!wrap || !dock) return wrap;
-    wrap.classList.remove("is-large");
-    if (wrap.parentNode !== dock) dock.appendChild(wrap);
+    if (!wrap) return wrap;
+    if (wrap.parentNode !== document.body) document.body.appendChild(wrap);
     return wrap;
+  }
+
+  function placePlayer() {
+    var wrap = document.getElementById("player-wrap");
+    var detail = document.getElementById("detail-player");
+    var slot = detail || document.getElementById("mini-player");
+    var rect;
+    if (!wrap || !slot) return;
+    wrap.classList.toggle("is-large", !!detail);
+    wrap.classList.toggle("is-live", !!currentId);
+    document.getElementById("mini-player").classList.toggle("is-live", !!currentId);
+    if (!detail && !currentId) {
+      wrap.classList.remove("is-placed");
+      return;
+    }
+    wrap.classList.add("is-placed");
+    wrap.style.zIndex = detail ? "20" : "31";
+    rect = slot.getBoundingClientRect();
+    wrap.style.left = rect.left + "px";
+    wrap.style.top = rect.top + "px";
+    wrap.style.width = rect.width + "px";
+    wrap.style.height = rect.height + "px";
   }
 
   function renderDetail(entry) {
@@ -465,7 +490,6 @@
     var mount = document.createElement("div");
     var link = document.createElement("a");
     var tags = document.createElement("div");
-    var wrap;
     article.className = "detail";
     title.className = "detail-title";
     title.textContent = entry.title;
@@ -485,9 +509,6 @@
     article.appendChild(link);
     article.appendChild(tags);
     view.appendChild(article);
-    wrap = document.getElementById("player-wrap");
-    wrap.classList.add("is-large");
-    mount.appendChild(wrap);
   }
 
   function renderNow() {
@@ -513,6 +534,8 @@
     paintChips();
     renderNow();
     pinTools();
+    placePlayer();
+    ensureEmbed();
   }
 
   function pinTools() {
@@ -720,6 +743,56 @@
     player = new root.YT.Player("player", opts);
   }
 
+  // Fallback when the IFrame API cannot run (script blocked or failed): put a
+  // plain YouTube embed in the player box so the song page still shows the
+  // thumbnail and YouTube's play button. Play all / Prev / Next swap its src.
+  function plainEmbedSrc(entry) {
+    if (!entry) return "";
+    if (entry.playlistId) {
+      return "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(entry.playlistId) + "&playsinline=1&rel=0";
+    }
+    if (entry.youtubeId) {
+      return "https://www.youtube.com/embed/" + encodeURIComponent(entry.youtubeId) + "?playsinline=1&rel=0";
+    }
+    return "";
+  }
+
+  function ensureEmbed() {
+    var host;
+    var frame;
+    var entry;
+    var src;
+    if (!apiFailed || player) return;
+    entry = findEntry(currentId) || findEntry(hashId());
+    src = plainEmbedSrc(entry);
+    host = document.getElementById("player-wrap");
+    if (!host || !src) return;
+    frame = host.querySelector("iframe.plain-embed");
+    if (!frame) {
+      host.textContent = "";
+      frame = document.createElement("iframe");
+      frame.className = "plain-embed";
+      frame.id = "player";
+      frame.title = "YouTube video player";
+      frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      frame.setAttribute("allowfullscreen", "");
+      frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+      host.appendChild(frame);
+    }
+    if (frame.getAttribute("src") !== src) frame.setAttribute("src", src);
+  }
+
+  function apiUnavailable() {
+    if (player || apiFailed) return;
+    apiFailed = true;
+    var wrap = document.getElementById("player-wrap");
+    if (wrap) wrap.classList.add("is-live");
+    if (!currentId && hashId()) currentId = hashId();
+    renderNow();
+    placePlayer();
+    ensureEmbed();
+  }
+
   function loadYouTube() {
     var tag;
     var entry = findEntry(hashId());
@@ -730,7 +803,11 @@
     root.onYouTubeIframeAPIReady = function () { createPlayer(wanted || findEntry(hashId())); };
     tag = document.createElement("script");
     tag.src = "https://www.youtube.com/iframe_api";
+    tag.onerror = apiUnavailable;
     document.head.appendChild(tag);
+    setTimeout(function () {
+      if (!root.YT || !root.YT.Player) apiUnavailable();
+    }, 6000);
   }
 
   function onChipClick(event) {
@@ -809,7 +886,8 @@
       if (event.key === "Escape") document.getElementById("sheet").hidden = true;
     });
     window.addEventListener("hashchange", onHash);
-    window.addEventListener("resize", pinTools);
+    window.addEventListener("resize", function () { pinTools(); placePlayer(); });
+    window.addEventListener("scroll", placePlayer, { passive: true });
     document.addEventListener("visibilitychange", function () {
       var playing = false;
       if (document.visibilityState !== "visible") return;

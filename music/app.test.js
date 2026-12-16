@@ -172,3 +172,13 @@ var artistGroup = allGroups.filter(function (group) { return group.id === "artis
 assert.ok(artistGroup.chips.length <= 30);
 var cpop = Music.toggleFilter(Music.blankFilters(), "genre", "C-pop");
 assert.ok(Music.applyFilters(entries, cpop, "").length > 0);
+
+// Player regression: the YouTube iframe must never be moved between parents
+// (moving it reloads it and drops the loaded video), and the page must load
+// the bumped assets.
+var appSrc = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
+var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
+assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
+assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
+assert.ok(htmlSrc.indexOf("app.js?v=3") !== -1, "app.js cache version bumped to v=3");
