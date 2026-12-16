@@ -20,8 +20,10 @@ var allowed = {
   energy: true,
 };
 var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
-var importedAllowed = Object.assign({ playlists: true }, allowed, enriched);
-var seedAllowed = Object.assign({}, allowed, enriched);
+// NetEase import: moods (merged NetEase playlist categories), NetEase source, and how a genre was assigned.
+var neteaseFields = { moods: true, source: true, genreSource: true };
+var importedAllowed = Object.assign({ playlists: true }, allowed, enriched, neteaseFields);
+var seedAllowed = Object.assign({}, allowed, enriched, neteaseFields);
 var uses = { driving: true, gym: true, focus: true, rest: true };
 var importedUses = { workout: true, karaoke: true, party: true };
 var energies = { low: true, medium: true, high: true };
