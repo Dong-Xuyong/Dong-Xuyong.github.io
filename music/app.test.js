@@ -4,6 +4,7 @@ var path = require("path");
 var Music = require("./app.js");
 
 var entries = JSON.parse(fs.readFileSync(path.join(__dirname, "data/music.json"), "utf8"));
+var seeds = entries.slice(0, 5);
 var allowed = {
   id: true,
   type: true,
@@ -18,11 +19,14 @@ var allowed = {
   use: true,
   energy: true,
 };
+var importedAllowed = Object.assign({ playlists: true }, allowed);
 var uses = { driving: true, gym: true, focus: true, rest: true };
+var importedUses = { workout: true, karaoke: true, party: true };
 var energies = { low: true, medium: true, high: true };
 
-assert.strictEqual(entries.length, 5);
-entries.forEach(function (entry) {
+assert.ok(entries.length >= 5);
+assert.strictEqual(seeds.length, 5);
+seeds.forEach(function (entry) {
   Object.keys(entry).forEach(function (key) {
     assert.ok(allowed[key], key);
   });
@@ -42,6 +46,31 @@ entries.forEach(function (entry) {
   }
 });
 
+var seenIds = {};
+entries.forEach(function (entry) {
+  assert.ok(!seenIds[entry.id], "duplicate id " + entry.id);
+  seenIds[entry.id] = true;
+});
+
+// Imported YouTube Music tracks: bpm unverified (null), energy unknown (null),
+// tags only from playlist names, so genre/mood/use may be empty.
+entries.slice(5).forEach(function (entry) {
+  Object.keys(entry).forEach(function (key) {
+    assert.ok(importedAllowed[key], key);
+  });
+  assert.ok(entry.id && entry.title && entry.artist && entry.youtube);
+  assert.strictEqual(entry.type, "track");
+  assert.strictEqual(typeof entry.youtubeId, "string");
+  assert.strictEqual(entry.youtube, "https://www.youtube.com/watch?v=" + entry.youtubeId);
+  assert.strictEqual(entry.bpm, null);
+  assert.strictEqual(entry.energy, null);
+  assert.ok(Array.isArray(entry.genre));
+  assert.ok(Array.isArray(entry.mood));
+  assert.ok(Array.isArray(entry.use));
+  entry.use.forEach(function (use) { assert.ok(importedUses[use], use); });
+  assert.ok(Array.isArray(entry.playlists) && entry.playlists.length);
+});
+
 assert.strictEqual(entries[0].bpm, 105);
 assert.strictEqual(entries[1].bpm, 128);
 assert.strictEqual(entries[2].bpm, 100);
@@ -54,14 +83,14 @@ assert.strictEqual(Music.tempoBucket(120), "100\u2013120 BPM");
 assert.strictEqual(Music.tempoBucket(121), ">120 BPM");
 assert.strictEqual(Music.tempoBucket(null), "");
 
-var groups = Music.chipGroups(entries).map(function (group) { return group.id; });
-assert.deepStrictEqual(groups, ["use", "genre", "mood", "artist", "tempo", "energy"]);
-var tempos = Music.chipGroups(entries).filter(function (group) { return group.id === "tempo"; })[0];
+var groups = Music.chipGroups(seeds).map(function (group) { return group.id; });
+assert.deepStrictEqual(groups, ["use", "genre", "mood", "playlist", "artist", "tempo", "energy"]);
+var tempos = Music.chipGroups(seeds).filter(function (group) { return group.id === "tempo"; })[0];
 assert.deepStrictEqual(tempos.chips.map(function (chip) { return chip.value; }), [
   "100\u2013120 BPM",
   ">120 BPM",
 ]);
-var useChips = Music.chipGroups(entries).filter(function (group) { return group.id === "use"; })[0];
+var useChips = Music.chipGroups(seeds).filter(function (group) { return group.id === "use"; })[0];
 assert.deepStrictEqual(useChips.chips.map(function (chip) { return chip.value; }), [
   "driving",
   "gym",
@@ -74,40 +103,40 @@ function ids(list) {
 }
 
 var gym = Music.toggleFilter(Music.blankFilters(), "use", "gym");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, gym, "")), [
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, gym, "")), [
   "midnight-city",
   "strobe",
   "opus",
 ]);
 
 var gymOrFocus = Music.toggleFilter(gym, "use", "focus");
-assert.ok(ids(Music.applyFilters(entries, gymOrFocus, "")).indexOf("intro") !== -1);
-assert.ok(ids(Music.applyFilters(entries, gymOrFocus, "")).indexOf("strobe") !== -1);
+assert.ok(ids(Music.applyFilters(seeds, gymOrFocus, "")).indexOf("intro") !== -1);
+assert.ok(ids(Music.applyFilters(seeds, gymOrFocus, "")).indexOf("strobe") !== -1);
 
 var gymAndIndie = Music.toggleFilter(gym, "genre", "indie pop");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, gymAndIndie, "")), []);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, gymAndIndie, "")), []);
 
 var fast = Music.toggleFilter(Music.blankFilters(), "tempo", ">120 BPM");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, fast, "")), ["strobe", "opus"]);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, fast, "")), ["strobe", "opus"]);
 
 var slow = Music.toggleFilter(Music.blankFilters(), "tempo", "<100 BPM");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, slow, "")), []);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, slow, "")), []);
 
 var mid = Music.toggleFilter(Music.blankFilters(), "tempo", "100\u2013120 BPM");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, mid, "")), ["midnight-city", "intro"]);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, mid, "")), ["midnight-city", "intro"]);
 
 var artist = Music.toggleFilter(Music.blankFilters(), "artist", "The xx");
 var artistEnergy = Music.toggleFilter(artist, "energy", "medium");
-assert.deepStrictEqual(ids(Music.applyFilters(entries, artistEnergy, "")), ["intro"]);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, artistEnergy, "")), ["intro"]);
 
-assert.deepStrictEqual(ids(Music.applyFilters(entries, Music.blankFilters(), "prydz")), ["opus"]);
-assert.deepStrictEqual(ids(Music.applyFilters(entries, gym, "tych")), []);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, Music.blankFilters(), "prydz")), ["opus"]);
+assert.deepStrictEqual(ids(Music.applyFilters(seeds, gym, "tych")), []);
 
-var ordered = Music.orderByBpm(entries, true);
+var ordered = Music.orderByBpm(seeds, true);
 assert.deepStrictEqual(ids(ordered), ["intro", "midnight-city", "opus", "strobe", "awake"]);
-assert.deepStrictEqual(ids(Music.orderByBpm(entries, false)), ids(entries));
+assert.deepStrictEqual(ids(Music.orderByBpm(seeds, false)), ids(seeds));
 
-var visible = Music.orderByBpm(Music.applyFilters(entries, gym, ""), true);
+var visible = Music.orderByBpm(Music.applyFilters(seeds, gym, ""), true);
 assert.strictEqual(Music.nextId(visible, "midnight-city"), "opus");
 assert.strictEqual(Music.nextId(visible, "strobe"), null);
 assert.strictEqual(Music.prevId(visible, "midnight-city"), null);
@@ -129,3 +158,17 @@ assert.strictEqual(Music.tagLabels(entries[2]).indexOf("100 BPM") !== -1, true);
 assert.ok(Music.tagLabels(entries[4]).indexOf("BPM") === -1 || Music.tagLabels(entries[4]).join(" ").indexOf(" BPM") === -1);
 cleared.use.push("driving");
 assert.notStrictEqual(cleared, Music.blankFilters());
+
+// Playlist group and Artist cap on the full catalog.
+var allGroups = Music.chipGroups(entries);
+var playlistGroup = allGroups.filter(function (group) { return group.id === "playlist"; })[0];
+assert.ok(playlistGroup.chips.length > 0);
+assert.ok(playlistGroup.chips.some(function (chip) { return chip.value === "Liked"; }));
+var liked = Music.toggleFilter(Music.blankFilters(), "playlist", "Liked");
+var likedList = Music.applyFilters(entries, liked, "");
+assert.ok(likedList.length > 0);
+likedList.forEach(function (entry) { assert.ok(entry.playlists.indexOf("Liked") !== -1); });
+var artistGroup = allGroups.filter(function (group) { return group.id === "artist"; })[0];
+assert.ok(artistGroup.chips.length <= 30);
+var cpop = Music.toggleFilter(Music.blankFilters(), "genre", "C-pop");
+assert.ok(Music.applyFilters(entries, cpop, "").length > 0);
