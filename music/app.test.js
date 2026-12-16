@@ -21,7 +21,7 @@ var allowed = {
 };
 var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
 // NetEase import: moods (merged NetEase playlist categories), NetEase source, and how a genre was assigned.
-var neteaseFields = { moods: true, source: true, genreSource: true };
+var neteaseFields = { moods: true, source: true, genreSource: true, moodSource: true };
 var importedAllowed = Object.assign({ playlists: true }, allowed, enriched, neteaseFields);
 var seedAllowed = Object.assign({}, allowed, enriched, neteaseFields);
 var uses = { driving: true, gym: true, focus: true, rest: true };
@@ -481,3 +481,16 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   extra.forEach(function (e) { assert.ok(/\u653e[\u677e\u9b06]/.test((e.title || "") + (e.artist || "")), "unexpected 放松 hit " + e.id); });
   console.log("one Mood row tests ok:", entries.filter(function (e) { return (e.moods || []).length; }).length, "songs with moods; 放松 hits", res.length, "extra (title says 放松):", extra.map(function (e) { return e.title.slice(0, 20); }));
 })();
+
+// Inferred moods (follow-up): 1-3 merged moods, never Liked, only on songs marked moodSource inferred.
+{
+  const merged = new Set(["Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"]);
+  const inferred = entries.filter((e) => e.moodSource !== undefined);
+  for (const e of inferred) {
+    assert.equal(e.moodSource, "inferred", `${e.id} moodSource`);
+    assert.ok(Array.isArray(e.moods) && e.moods.length >= 1 && e.moods.length <= 3, `${e.id} inferred moods 1-3`);
+    for (const m of e.moods) assert.ok(merged.has(m), `${e.id} inferred mood ${m} is merged and not Liked`);
+  }
+  const withMoods = entries.filter((e) => Array.isArray(e.moods) && e.moods.length).length;
+  console.log(`inferred mood tests ok: ${inferred.length} inferred; ${withMoods} with moods, ${entries.length - withMoods} without`);
+}
