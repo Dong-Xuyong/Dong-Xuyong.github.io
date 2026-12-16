@@ -771,6 +771,15 @@
     return document.getElementById("karaoke");
   }
 
+  // Karaoke header icons as inline SVG, all drawn in the same 24x24 box so they share size and weight.
+  var KARAOKE_ICONS = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.6v14H6zM19 5v14l-9.4-7z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 5H18v14h-2.6zM5 5v14l9.4-7z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.3 4.6 12 10.3l5.7-5.7 1.7 1.7L13.7 12l5.7 5.7-1.7 1.7L12 13.7l-5.7 5.7-1.7-1.7L10.3 12 4.6 6.3z"/></svg>',
+  };
+
   function buildKaraoke() {
     var ov = karaokeEl();
     var head, title, play, close, body, prev, next;
@@ -789,7 +798,7 @@
     play.id = "karaoke-play";
     play.className = "karaoke-btn";
     play.setAttribute("aria-label", "Play or pause");
-    play.textContent = "\u25b6";
+    play.innerHTML = KARAOKE_ICONS.play;
     title = document.createElement("p");
     title.id = "karaoke-title";
     title.className = "karaoke-title";
@@ -798,19 +807,19 @@
     close.id = "karaoke-close";
     close.className = "karaoke-btn karaoke-close";
     close.setAttribute("aria-label", "Close full screen lyrics");
-    close.textContent = "\u2715";
+    close.innerHTML = KARAOKE_ICONS.close;
     prev = document.createElement("button");
     prev.type = "button";
     prev.id = "karaoke-prev";
     prev.className = "karaoke-btn karaoke-skip";
     prev.setAttribute("aria-label", "Previous song");
-    prev.textContent = "\u23ee";
+    prev.innerHTML = KARAOKE_ICONS.prev;
     next = document.createElement("button");
     next.type = "button";
     next.id = "karaoke-next";
     next.className = "karaoke-btn karaoke-skip";
     next.setAttribute("aria-label", "Next song");
-    next.textContent = "\u23ed";
+    next.innerHTML = KARAOKE_ICONS.next;
     head.appendChild(prev);
     head.appendChild(play);
     head.appendChild(next);
@@ -918,7 +927,11 @@
     if (!btn) return;
     // Driven by onStateChange only: PLAYING/BUFFERING -> pause icon; PAUSED, ENDED, CUED, UNSTARTED -> play icon.
     playing = playerState === stateCode("PLAYING", 1) || playerState === stateCode("BUFFERING", 3);
-    btn.textContent = playing ? "\u275a\u275a" : "\u25b6";
+    var want = playing ? "pause" : "play";
+    if (btn.getAttribute("data-icon") !== want) {
+      btn.innerHTML = KARAOKE_ICONS[want];
+      btn.setAttribute("data-icon", want);
+    }
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
   }
 
