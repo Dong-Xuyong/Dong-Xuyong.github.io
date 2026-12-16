@@ -11753,9 +11753,11 @@
   "id": "yt-mGE3V3XMXkM",
   "title": "你不知道的事",
   "artist": "王力宏",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11792,9 +11794,11 @@
   "id": "yt-EevgNnQTJBg",
   "title": "你爱上的我",
   "artist": "张智成",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "R&B/Soul",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11861,9 +11865,11 @@
   "id": "yt-3ltgXbyuH_M",
   "title": "保留",
   "artist": "郭顶",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11882,17 +11888,22 @@
   "title": "倔强",
   "artist": "五月天",
   "main": "C-pop",
-  "subs": [],
-  "src": "artist",
+  "subs": [
+   "Mandopop",
+   "Pop Rock"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
   "id": "yt-bLZWjczFjKo",
   "title": "偏爱",
   "artist": "张芸京",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11908,9 +11919,11 @@
   "id": "yt-sT-wpjhYy-0",
   "title": "像晴天像雨天",
   "artist": "汪苏泷",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11936,8 +11949,11 @@
   "title": "入阵曲",
   "artist": "五月天",
   "main": "C-pop",
-  "subs": [],
-  "src": "artist",
+  "subs": [
+   "Mandopop",
+   "Pop Rock"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -13207,18 +13223,18 @@
   "id": "yt-2kc1FDmzLkI",
   "title": "我们俩",
   "artist": "郭顶",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
   "id": "yt-ecdO1-lx9gE",
   "title": "我们的歌",
   "artist": "王力宏",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -14212,9 +14228,9 @@
   "id": "yt-SK7gT5iU7EM",
   "title": "爱错",
   "artist": "王力宏",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {

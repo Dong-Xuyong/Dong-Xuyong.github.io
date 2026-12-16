@@ -19913,7 +19913,9 @@
     "source": {
       "netease": 33497044,
       "playlists": ["我喜欢的音乐", "浪漫"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-MOtNCbaSNno",
@@ -19995,7 +19997,9 @@
     "source": {
       "netease": 191392,
       "playlists": ["我喜欢的音乐", "浪漫"]
-    }
+    },
+    "mainGenre": "R&B/Soul",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-cCnRMa3PTlU",
@@ -20140,7 +20144,9 @@
     "source": {
       "netease": 442869203,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-v3COI-ni4bM",
@@ -20202,7 +20208,9 @@
       "netease": 328076,
       "playlists": ["我喜欢的音乐", "月光", "浪漫"],
       "neteaseIds": [328076, 5238992]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-nBcYrqsv5tc",
@@ -20242,7 +20250,9 @@
     "source": {
       "netease": 2674443509,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": ["Mandopop"]
   },
   {
     "id": "yt-bsL6WO1l6q4",
@@ -23028,7 +23038,9 @@
     "source": {
       "netease": 85571,
       "playlists": ["我喜欢的音乐", "放松", "浪漫"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-ecdO1-lx9gE",
@@ -23047,7 +23059,9 @@
     "source": {
       "netease": 25642952,
       "playlists": ["我喜欢的音乐"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-vLVDfIC3z9I",
@@ -25142,7 +25156,9 @@
     "source": {
       "netease": 1301736461,
       "playlists": ["我喜欢的音乐", "悲伤"]
-    }
+    },
+    "mainGenre": "C-pop",
+    "genres": []
   },
   {
     "id": "yt-IscPlLsh6iU",
