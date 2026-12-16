@@ -461,6 +461,7 @@ html.dark .chip.is-on { color: #1b1109; }
   display: none;
   width: 112px;
   height: 63px;
+  height: 0;
 }
 
 .mini .player-wrap.is-live { display: block; }
@@ -509,4 +510,30 @@ html.dark #play-all {
 button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* Player is parked on <body> and positioned over its slot (see placePlayer). */
+.player-wrap.is-placed {
+  position: fixed;
+  z-index: 31;
+  margin: 0;
+}
+
+.player-wrap:not(.is-placed) { display: none; }
+
+#detail-player {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.65rem;
+}
+
+#mini-player {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+}
+
+#mini-player.is-live {
+  width: 112px;
+  height: 63px;
 }
