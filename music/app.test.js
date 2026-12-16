@@ -19,7 +19,7 @@ var allowed = {
   use: true,
   energy: true,
 };
-var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true };
+var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
 var importedAllowed = Object.assign({ playlists: true }, allowed, enriched);
 var seedAllowed = Object.assign({}, allowed, enriched);
 var uses = { driving: true, gym: true, focus: true, rest: true };
@@ -384,5 +384,30 @@ assert.ok(/\.karaoke-title \{[^}]*text-overflow: ellipsis/.test(cssSrc), "karaok
 // Karaoke lyrics are centred horizontally in a centred column.
 assert.ok(/\.karaoke-body \{[^}]*text-align: center/.test(cssSrc), "karaoke body centres text");
 assert.ok(/\.karaoke-line \{[^}]*max-width: 40rem;[^}]*margin-left: auto;[^}]*margin-right: auto;[^}]*text-align: center/.test(cssSrc), "karaoke lines sit in a centred column with a max width");
+
+// mainGenre + genres: every song should be searchable by genre.
+var MAIN_VOCAB = ["C-pop", "Pop", "Rock", "Hip-Hop/Rap", "R&B/Soul", "Electronic/Dance", "Indie/Alternative", "Folk", "Singer/Songwriter", "Country", "Latin", "Brazilian", "African", "K-pop", "J-pop", "Classical", "Soundtrack", "Jazz", "Easy Listening", "Fado", "World", "Children's Music", "Reggae"];
+entries.forEach(function (e) {
+  if (e.mainGenre !== undefined) assert.ok(MAIN_VOCAB.indexOf(e.mainGenre) !== -1, "mainGenre in vocabulary: " + e.mainGenre);
+  if (e.genres !== undefined) assert.ok(Array.isArray(e.genres) && e.genres.length <= 4, "genres has at most 4 tags");
+});
+assert.ok(entries.filter(function (e) { return e.mainGenre; }).length >= 800, "most songs have a main genre");
+var genreGroup = Music.chipGroups(entries).filter(function (g) { return g.id === "genre"; })[0];
+var groupIds = Music.chipGroups(entries).map(function (g) { return g.id; });
+assert.ok(groupIds.indexOf("genre") > groupIds.indexOf("decade") && groupIds.indexOf("decade") > groupIds.indexOf("language"), "Genre chips sit after Language and Decade");
+genreGroup.chips.forEach(function (chip) { assert.ok(MAIN_VOCAB.indexOf(chip.value) !== -1 || chip.value === "Instrumental", "genre chip is a main genre: " + chip.value); });
+var rockChip = Music.applyFilters(entries, Music.toggleFilter(Music.blankFilters(), "genre", "Rock"), "");
+assert.ok(rockChip.length > 0 && rockChip.every(function (e) { return Music.genreLabels(e).some(function (g) { return g === "Rock"; }); }), "Rock chip matches main genre or tags");
+["rock", "Rock"].forEach(function (q) { assert.ok(Music.applyFilters(entries, null, q).length >= rockChip.length, "search " + q); });
+var cpopSearch = Music.applyFilters(entries, null, "C-pop");
+assert.ok(cpopSearch.length >= 150, "search C-pop finds C-pop songs");
+var folk = Music.applyFilters(entries, null, "\u6c11\u8c23");
+var folkTrad = Music.applyFilters(entries, null, "\u6c11\u8b21");
+assert.ok(folk.length > 0, "search 民谣 finds folk / singer-songwriter songs");
+assert.strictEqual(folkTrad.length, folk.length, "Traditional 民謠 matches like 民谣");
+assert.deepStrictEqual(Music.genreQueryTerms("\u6447\u6eda"), ["rock"]);
+assert.deepStrictEqual(Music.genreQueryTerms("\u8bf4\u5531"), ["hip-hop", "rap"]);
+var withMain = entries.filter(function (e) { return e.mainGenre; })[0];
+assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main genre is the first genre label");
 
 
