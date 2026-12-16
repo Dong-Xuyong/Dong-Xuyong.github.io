@@ -11433,9 +11433,11 @@
   "id": "yt-43JyOVINTko",
   "title": "不为谁而作的歌",
   "artist": "林俊杰",
-  "main": "Pop",
-  "subs": [],
-  "src": "artist",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11527,9 +11529,12 @@
   "id": "yt-OS6-AGzo17o",
   "title": "不要说话",
   "artist": "陈奕迅",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Cantopop",
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11748,9 +11753,11 @@
   "id": "yt-mGE3V3XMXkM",
   "title": "你不知道的事",
   "artist": "王力宏",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11787,9 +11794,11 @@
   "id": "yt-EevgNnQTJBg",
   "title": "你爱上的我",
   "artist": "张智成",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "R&B/Soul",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11856,9 +11865,11 @@
   "id": "yt-3ltgXbyuH_M",
   "title": "保留",
   "artist": "郭顶",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11877,17 +11888,22 @@
   "title": "倔强",
   "artist": "五月天",
   "main": "C-pop",
-  "subs": [],
-  "src": "artist",
+  "subs": [
+   "Mandopop",
+   "Pop Rock"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
   "id": "yt-bLZWjczFjKo",
   "title": "偏爱",
   "artist": "张芸京",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11903,9 +11919,11 @@
   "id": "yt-sT-wpjhYy-0",
   "title": "像晴天像雨天",
   "artist": "汪苏泷",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -11931,8 +11949,11 @@
   "title": "入阵曲",
   "artist": "五月天",
   "main": "C-pop",
-  "subs": [],
-  "src": "artist",
+  "subs": [
+   "Mandopop",
+   "Pop Rock"
+  ],
+  "src": "musicbrainz-artist",
   "genre": []
  },
  {
@@ -12742,9 +12763,9 @@
   "id": "yt-4wsHnGcr0n4",
   "title": "孤独患者",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -12796,9 +12817,9 @@
   "id": "yt-ghnT1uOwfrY",
   "title": "富士山下",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -13202,18 +13223,18 @@
   "id": "yt-2kc1FDmzLkI",
   "title": "我们俩",
   "artist": "郭顶",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
   "id": "yt-ecdO1-lx9gE",
   "title": "我们的歌",
   "artist": "王力宏",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -13744,9 +13765,9 @@
   "id": "yt-_J-o8FpJ-XY",
   "title": "最佳损友",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -14207,9 +14228,9 @@
   "id": "yt-SK7gT5iU7EM",
   "title": "爱错",
   "artist": "王力宏",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -14436,9 +14457,9 @@
   "id": "yt-6KlgrAh1we4",
   "title": "稳稳的幸福",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -14856,9 +14877,9 @@
   "id": "yt--Qwf-ps1dx0",
   "title": "谢谢侬",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -15122,9 +15143,9 @@
   "id": "yt-8s0JQVvkkfU",
   "title": "陪你度过漫长岁月",
   "artist": "陈奕迅",
-  "main": null,
+  "main": "C-pop",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -15277,9 +15298,9 @@
   "id": "yt-lKWoCk48UIg",
   "title": "25",
   "artist": "鸟撞 Birdstriking",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15304,36 +15325,45 @@
   "id": "yt-YN8nNsHzDQ8",
   "title": "4:00A.M.",
   "artist": "荷尔蒙少年 Hormone Boys",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Indie Rock"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-xLWr-67SytU",
   "title": "ALML (All the Likes Meet Love)",
   "artist": "阿鹿米尔",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-DYXvb3wgFF4",
   "title": "Angelina",
   "artist": "甜約翰 Sweet John",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-S-Y9zru4DIc",
   "title": "Candy 甜心",
   "artist": "彩文乐队ColorfulBar",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15376,9 +15406,11 @@
   "id": "yt-OrSOxkNcZbE",
   "title": "DISCONNECTION",
   "artist": "花墙FancyWall",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15387,7 +15419,7 @@
   "artist": "I Mean Us",
   "main": "Pop",
   "subs": [],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15438,9 +15470,11 @@
   "id": "yt-22_4Hb8dkm0",
   "title": "Looper 环中人",
   "artist": "彩文乐队ColorfulBar",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15474,9 +15508,9 @@
   "id": "yt--QV3gk1qm1o",
   "title": "Run Out",
   "artist": "Deep Water水太深",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15539,9 +15573,9 @@
   "id": "yt-i_Fusoguv4k",
   "title": "Through the Dark",
   "artist": "阿鹿米尔",
-  "main": null,
+  "main": "Indie/Alternative",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -15557,18 +15591,20 @@
   "id": "yt-xOgOAWuQO8Q",
   "title": "Vic",
   "artist": "花墙FancyWall",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-FXEA9e4nREw",
   "title": "Wild Thoughts",
   "artist": "Deep Water水太深",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -15577,7 +15613,7 @@
   "artist": "I Mean Us",
   "main": "Pop",
   "subs": [],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15586,7 +15622,7 @@
   "artist": "sunkis 宋秉勤",
   "main": "R&B/Soul",
   "subs": [],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15727,18 +15763,20 @@
   "id": "yt-ubq8E1O0iZ0",
   "title": "便利店女孩",
   "artist": "悶餅MOONBAND",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Indie Rock"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-HhU5qOM9aHA",
   "title": "倾雨",
   "artist": "荷尔蒙少年 Hormone Boys",
-  "main": null,
+  "main": "Indie/Alternative",
   "subs": [],
-  "src": null,
+  "src": "artist",
   "genre": []
  },
  {
@@ -15754,9 +15792,12 @@
   "id": "yt-ggmyS0gaHoY",
   "title": "先说谎的人 (苍白的话语动感版)",
   "artist": "DJ阿智, DJ阿布",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -15949,18 +15990,22 @@
   "id": "yt-0QVi_2bTh3c",
   "title": "原来",
   "artist": "南征北战NZBZ",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "Hip-Hop/Rap",
+  "subs": [
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
   "id": "yt-0GW8Wi-Ssh8",
   "title": "去大理",
   "artist": "郝云",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16030,9 +16075,9 @@
   "id": "yt-gKX9VwNfbbM",
   "title": "喜鹊",
   "artist": "鸟撞 Birdstriking",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16104,7 +16149,7 @@
   "artist": "旧北乐队",
   "main": "Rock",
   "subs": [],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16147,9 +16192,12 @@
   "id": "yt-Oyf47oP9DVU",
   "title": "孤单心事(DJ版)",
   "artist": "DJ阿智",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16407,9 +16455,11 @@
   "id": "yt-IDkL9qGX4bk",
   "title": "手捧一杯酒",
   "artist": "椅子乐团 The Chairs",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Indie Rock"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16445,9 +16495,11 @@
   "id": "yt-4F9MWGgvNE8",
   "title": "撒·野",
   "artist": "花墙FancyWall",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16472,9 +16524,11 @@
   "id": "yt-uxJc08qKur4",
   "title": "新生",
   "artist": "GALA",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16503,7 +16557,7 @@
   "id": "yt-PcYGnPWl2TA",
   "title": "无耻混蛋",
   "artist": "白噪音乐队",
-  "main": "Pop",
+  "main": "C-pop",
   "subs": [],
   "src": "artist",
   "genre": []
@@ -16512,9 +16566,11 @@
   "id": "yt-EeIIwXwdxAM",
   "title": "日常的镜头",
   "artist": "椅子乐团 The Chairs",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16530,9 +16586,9 @@
   "id": "yt-hlp-A4w4v4I",
   "title": "时光流逝",
   "artist": "彩文乐队ColorfulBar",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16640,9 +16696,11 @@
   "id": "yt-zcit8zj21-E",
   "title": "水手公园",
   "artist": "GALA",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "C-pop",
+  "subs": [
+   "Mandopop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16723,10 +16781,10 @@
   "artist": "yourboyfriendsucks!",
   "main": "Indie/Alternative",
   "subs": [
-   "Alternative",
-   "Indie Pop"
+   "Indie Pop",
+   "Alternative"
   ],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16742,9 +16800,9 @@
   "id": "yt-m7nchJ1Pih0",
   "title": "浆果",
   "artist": "TINY7",
-  "main": null,
+  "main": "Pop",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16832,9 +16890,12 @@
   "id": "yt-qQb7FZJLBns",
   "title": "爱都给了你",
   "artist": "春浪岛",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16852,7 +16913,7 @@
   "artist": "岛屿心情",
   "main": "Rock",
   "subs": [],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -16933,9 +16994,12 @@
   "id": "yt-PePI3EqydH4",
   "title": "白日梦(DEMO)",
   "artist": "红白色乐队",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17061,9 +17125,12 @@
   "id": "yt-4Ko4X4P4z1M",
   "title": "编外爱人",
   "artist": "白噪音乐队",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17128,7 +17195,7 @@
   "artist": "丢火车",
   "main": "Soundtrack",
   "subs": [],
-  "src": "artist",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17207,9 +17274,9 @@
   "id": "yt-MLOxjO_Mgtk",
   "title": "跳水冠军",
   "artist": "彩文乐队ColorfulBar",
-  "main": null,
+  "main": "Rock",
   "subs": [],
-  "src": null,
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17238,7 +17305,7 @@
   "subs": [
    "Electro"
   ],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17254,9 +17321,12 @@
   "id": "yt-AnP_5wPSpsw",
   "title": "逃离",
   "artist": "h3R3, YKEY",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17272,9 +17342,11 @@
   "id": "yt-Z2486QY8Fus",
   "title": "那些说不出口的梦想和看不清颜色的人生",
   "artist": "玩具兵团乐队",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Alternative"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17299,9 +17371,12 @@
   "id": "yt-XcOHPonc8Wg",
   "title": "金都",
   "artist": "大都会乐团",
-  "main": "Pop",
-  "subs": [],
-  "src": "deezer",
+  "main": "C-pop",
+  "subs": [
+   "Mandopop",
+   "Pop"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17321,7 +17396,7 @@
   "subs": [
    "Alternative"
   ],
-  "src": "deezer",
+  "src": "itunes",
   "genre": []
  },
  {
@@ -17355,9 +17430,11 @@
   "id": "yt-va_sfU0nA14",
   "title": "鸵鸟现形记",
   "artist": "無望春 Nospring",
-  "main": null,
-  "subs": [],
-  "src": null,
+  "main": "Indie/Alternative",
+  "subs": [
+   "Indie Rock"
+  ],
+  "src": "itunes",
   "genre": []
  },
  {

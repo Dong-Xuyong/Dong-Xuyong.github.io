@@ -21,7 +21,7 @@ var allowed = {
 };
 var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
 // NetEase import: moods (merged NetEase playlist categories), NetEase source, and how a genre was assigned.
-var neteaseFields = { moods: true, source: true, genreSource: true };
+var neteaseFields = { moods: true, source: true, genreSource: true, moodSource: true };
 var importedAllowed = Object.assign({ playlists: true }, allowed, enriched, neteaseFields);
 var seedAllowed = Object.assign({}, allowed, enriched, neteaseFields);
 var uses = { driving: true, gym: true, focus: true, rest: true };
@@ -88,7 +88,7 @@ assert.strictEqual(Music.tempoBucket(121), ">120 BPM");
 assert.strictEqual(Music.tempoBucket(null), "");
 
 var groups = Music.chipGroups(seeds).map(function (group) { return group.id; });
-assert.deepStrictEqual(groups, ["use", "mood", "playlist", "artist", "language", "decade", "genre", "moods", "tempo", "energy"]);
+assert.deepStrictEqual(groups, ["use", "playlist", "artist", "language", "decade", "genre", "moods", "tempo", "energy"]);
 var tempos = Music.chipGroups(seeds).filter(function (group) { return group.id === "tempo"; })[0];
 assert.deepStrictEqual(tempos.chips.map(function (chip) { return chip.value; }), [
   "100\u2013120 BPM",
@@ -185,7 +185,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=11") !== -1, "app.js cache version bumped to v=11");
+assert.ok(htmlSrc.indexOf("app.js?v=12") !== -1, "app.js cache version bumped to v=12");
 assert.ok(htmlSrc.indexOf("styles.css?v=6") !== -1, "styles.css cache version bumped to v=6");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
@@ -449,3 +449,48 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   sample.moods.forEach(function (m) { assert.ok(Music.tagLabels(sample).indexOf(m) !== -1, "song page shows mood " + m); });
   console.log("mood tests ok:", withMoods.length, "songs with moods,", imported.length, "NetEase imports");
 })();
+
+// One Mood row: the merged mood categories only; old `mood` values are folded into `moods`.
+(function () {
+  var gs = Music.chipGroups(entries);
+  var moodRows = gs.filter(function (g) { return g.label === "Mood"; });
+  assert.strictEqual(moodRows.length, 1, "exactly one Mood row");
+  assert.strictEqual(moodRows[0].id, "moods");
+  var gi = gs.map(function (g) { return g.id; }).indexOf("genre");
+  assert.strictEqual(gs[gi + 1].id, "moods", "Mood row sits next to Genre");
+  assert.deepStrictEqual(moodRows[0].chips.map(function (c) { return c.value; }),
+    ["Liked", "Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"]);
+  var merged = ["Liked", "Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"];
+  entries.forEach(function (e) {
+    (e.moods || []).forEach(function (m) { assert.ok(merged.indexOf(m) !== -1, "mood outside merged set: " + m); });
+    // old mood values that map cleanly are present in moods
+    var map = { chill: "Chill", party: "Party", energetic: "Energetic", moonlight: "Moonlight", sadness: "Sad", nostalgic: "Nostalgic", romance: "Romance", happy: "Happy" };
+    (e.mood || []).forEach(function (m) {
+      var t = map[String(m).toLowerCase()];
+      if (t) assert.ok((e.moods || []).indexOf(t) !== -1, e.id + " old mood " + m + " folded into " + t);
+    });
+  });
+  // song page tags show merged moods, not old mood words
+  var sep = entries.filter(function (e) { return (e.mood || []).indexOf("Sadness") !== -1; })[0];
+  assert.ok(Music.tagLabels(sep).indexOf("Sad") !== -1 && Music.tagLabels(sep).indexOf("Sadness") === -1, "song page shows Sad, not Sadness");
+  // 放松: every Chill song, plus only songs whose own title/artist says 放松/放鬆
+  var res = Music.applyFilters(entries, Music.blankFilters(), "\u653e\u677e");
+  var chillIds = entries.filter(function (e) { return (e.moods || []).indexOf("Chill") !== -1; }).map(function (e) { return e.id; });
+  chillIds.forEach(function (id) { assert.ok(res.some(function (e) { return e.id === id; }), "放松 finds Chill song " + id); });
+  var extra = res.filter(function (e) { return chillIds.indexOf(e.id) === -1; });
+  extra.forEach(function (e) { assert.ok(/\u653e[\u677e\u9b06]/.test((e.title || "") + (e.artist || "")), "unexpected 放松 hit " + e.id); });
+  console.log("one Mood row tests ok:", entries.filter(function (e) { return (e.moods || []).length; }).length, "songs with moods; 放松 hits", res.length, "extra (title says 放松):", extra.map(function (e) { return e.title.slice(0, 20); }));
+})();
+
+// Inferred moods (follow-up): 1-3 merged moods, never Liked, only on songs marked moodSource inferred.
+{
+  const merged = new Set(["Happy", "Sad", "Rock", "Rap", "Chill", "Romance", "Workout", "Energetic", "Nostalgic", "Moonlight", "Chilly", "Party"]);
+  const inferred = entries.filter((e) => e.moodSource !== undefined);
+  for (const e of inferred) {
+    assert.equal(e.moodSource, "inferred", `${e.id} moodSource`);
+    assert.ok(Array.isArray(e.moods) && e.moods.length >= 1 && e.moods.length <= 3, `${e.id} inferred moods 1-3`);
+    for (const m of e.moods) assert.ok(merged.has(m), `${e.id} inferred mood ${m} is merged and not Liked`);
+  }
+  const withMoods = entries.filter((e) => Array.isArray(e.moods) && e.moods.length).length;
+  console.log(`inferred mood tests ok: ${inferred.length} inferred; ${withMoods} with moods, ${entries.length - withMoods} without`);
+}

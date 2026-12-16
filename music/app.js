@@ -244,7 +244,6 @@
     var i;
     if (typeof entry.bpm === "number") parts.push(String(entry.bpm));
     genreLabels(entry).forEach(function (g) { parts.push(g); });
-    for (i = 0; i < (entry.mood || []).length; i++) parts.push(entry.mood[i]);
     moodSearchText(entry).forEach(function (m) { parts.push(m); });
     for (i = 0; i < (entry.use || []).length; i++) parts.push(entry.use[i]);
     if (entry.energy) parts.push(entry.energy);
@@ -389,7 +388,6 @@
           return { value: item.id, label: item.label };
         }),
       },
-      { id: "mood", label: "Mood", chips: mood.map(pair) },
       { id: "playlist", label: "Playlist", chips: playlist.map(pair) },
       { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(pair) },
       { id: "language", label: "Language", chips: language.map(pair) },
@@ -466,7 +464,6 @@
     }
     genreLabels(entry).forEach(function (g) { out.push(g); });
     moodLabels(entry).forEach(function (m) { if (out.indexOf(m) === -1) out.push(m); });
-    for (i = 0; i < (entry.mood || []).length; i++) out.push(entry.mood[i]);
     if (entry.energy) out.push(labelEnergy(entry.energy));
     if (typeof entry.bpm === "number") out.push(entry.bpm + " BPM");
     if (entry.language) out.push(entry.language);
