@@ -190,8 +190,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=13") !== -1, "app.js cache version bumped to v=13");
-assert.ok(htmlSrc.indexOf("styles.css?v=7") !== -1, "styles.css cache version bumped to v=7");
+assert.ok(htmlSrc.indexOf("app.js?v=14") !== -1, "app.js cache version bumped to v=14");
+assert.ok(htmlSrc.indexOf("styles.css?v=8") !== -1, "styles.css cache version bumped to v=8");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -331,11 +331,13 @@ assert.strictEqual(simpLines.length, 2);
 assert.strictEqual(simpLines[0].t, 12.34);
 assert.strictEqual(Music.toSimplified(simpLines[1].text), "从出生那年就飘着");
 assert.strictEqual(Music.activeLyricIndex(simpLines, 15.0), 1);
-// Lyrics views convert line text after parsing; cached lyrics go through the same renderers.
-assert.ok(/p\.textContent = toSimplified\(l\.text\) \|\| "\\u266a";/.test(appSrc), "song-page synced lyrics converted per line");
-assert.ok(appSrc.indexOf("p.textContent = line.trim() ? toSimplified(line)") !== -1, "plain lyrics converted per line");
-assert.ok((appSrc.match(/toSimplified\(l\.text\)/g) || []).length === 2, "karaoke synced lyrics converted per line too");
-assert.ok((appSrc.match(/toSimplified\(line\)/g) || []).length === 2, "karaoke plain lyrics converted per line too");
+// Lyrics views convert line text after parsing, then pair each Simplified character with pinyin.
+assert.strictEqual((appSrc.match(/paintLyricLine\(p,/g) || []).length, 4, "song page and karaoke, synced and plain, paint each line");
+assert.ok(/function lyricUnits\(text\) \{[\s\S]*?toSimplified\(/.test(appSrc), "pinyin units are built from Simplified text");
+assert.ok(appSrc.indexOf("function paintLyricLine(") !== -1 && appSrc.indexOf('className = "py-char"') !== -1, "lines render a stacked character unit");
+assert.ok(appSrc.indexOf('className = "py-hz"') !== -1 && appSrc.indexOf('className = "py-py"') !== -1, "hanzi and pinyin are separate boxes");
+assert.ok(appSrc.indexOf('reading.setAttribute("aria-hidden", "true")') !== -1, "pinyin is hidden from the accessible name");
+assert.ok(appSrc.indexOf("<ruby") === -1 && appSrc.indexOf('createElement("ruby")') === -1, "layout does not use a ruby element");
 // Titles and artists shown in Simplified, data untouched.
 ["simpTitle(entry)", "simpArtist(entry)"].forEach(function (fn) {
   assert.ok(appSrc.indexOf(fn) !== -1, fn + " used for display");
@@ -364,6 +366,86 @@ assert.ok(appSrc.indexOf("cdn.jsdelivr.net") === -1, "no CDN dependency for Open
   var body = appSrc.slice(appSrc.indexOf("function onSimplifierReady()"), appSrc.indexOf("function haystack(entry)"));
   assert.ok(body.indexOf(call) !== -1, "onSimplifierReady re-renders: " + call);
 });
+Music.setSimplifier(null);
+
+// Per-character pinyin under Simplified hanzi. Readings come from the vendored
+// pinyin-pro build (word context), not a network call.
+assert.strictEqual(Music.PINYIN_URL, "pinyin-pro.js?v=1", "pinyin is served from the app itself, versioned");
+assert.ok(htmlSrc.indexOf("pinyin-pro") === -1, "pinyin is not loaded eagerly from index.html");
+assert.ok(fs.existsSync(path.join(__dirname, "pinyin-pro.js")), "vendored pinyin-pro file is committed");
+assert.ok(appSrc.indexOf("https://pinyin-pro.cn") === -1 && appSrc.indexOf("unpkg.com/pinyin") === -1, "no pinyin CDN");
+var pyReady = appSrc.slice(appSrc.indexOf("function onPinyinReady()"), appSrc.indexOf("function ensureSimplifier(text)"));
+assert.ok(pyReady.indexOf("renderLyricsInto(box, entry, rec)") !== -1, "pinyin load re-renders the song-page lyrics");
+assert.ok(pyReady.indexOf("fillKaraoke(ke)") !== -1, "pinyin load re-renders karaoke");
+assert.ok(/\.py-char \{[^}]*display:\s*inline-block/.test(cssSrc), "pinyin sits in an inline-block under the character");
+assert.ok(/\.py-char \{[^}]*white-space:\s*nowrap/.test(cssSrc), "a character and its pinyin stay in one unit");
+assert.ok(/\.karaoke-line \.py-py \{[^}]*font-size:\s*clamp\(12px/.test(cssSrc), "karaoke pinyin stays readable on a phone");
+assert.ok(cssSrc.indexOf("ruby-position") === -1, "stylesheet does not use ruby-position");
+
+var pinyinPro = require("./pinyin-pro.js");
+assert.strictEqual(typeof pinyinPro.pinyin, "function");
+Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
+Music.setPinyin(null);
+assert.deepStrictEqual(Music.lyricUnits("你哭著對我說"), [{ kind: "plain", text: "你哭着对我说" }], "without the dictionary, Simplified text is shown with no bogus pinyin");
+assert.deepStrictEqual(Music.lyricUnits("La-la-la-la"), [{ kind: "plain", text: "La-la-la-la" }]);
+Music.setPinyin(pinyinPro.pinyin);
+
+function pyPairs(text) {
+  return Music.lyricUnits(text).map(function (u) {
+    return u.kind === "py" ? u.text + "=" + u.py : "[" + u.text + "]";
+  });
+}
+function joinedUnits(text) {
+  return Music.lyricUnits(text).map(function (u) { return u.text; }).join("");
+}
+
+assert.deepStrictEqual(pyPairs("亲爱的"), ["亲=qīn", "爱=ài", "的=de"]);
+// Traditional source is simplified first, then each Simplified character is paired.
+assert.deepStrictEqual(pyPairs("你哭著對我說"), ["你=nǐ", "哭=kū", "着=zhe", "对=duì", "我=wǒ", "说=shuō"]);
+assert.deepStrictEqual(pyPairs("童話"), ["童=tóng", "话=huà"]);
+assert.strictEqual(joinedUnits("你哭著對我說 童話裡都是騙人的"), "你哭着对我说 童话里都是骗人的");
+
+// Common polyphones, chosen from the surrounding word.
+assert.deepStrictEqual(pyPairs("長大"), ["长=zhǎng", "大=dà"]);
+assert.deepStrictEqual(pyPairs("長安"), ["长=cháng", "安=ān"]);
+assert.deepStrictEqual(pyPairs("快樂"), ["快=kuài", "乐=lè"]);
+assert.deepStrictEqual(pyPairs("音樂"), ["音=yīn", "乐=yuè"]);
+assert.deepStrictEqual(pyPairs("還有"), ["还=hái", "有=yǒu"]);
+assert.deepStrictEqual(pyPairs("歸還"), ["归=guī", "还=huán"]);
+assert.deepStrictEqual(pyPairs("覺得"), ["觉=jué", "得=de"]);
+assert.deepStrictEqual(pyPairs("得到"), ["得=dé", "到=dào"]);
+assert.deepStrictEqual(pyPairs("看著"), ["看=kàn", "着=zhe"]);
+assert.deepStrictEqual(pyPairs("著火"), ["着=zháo", "火=huǒ"]);
+assert.deepStrictEqual(pyPairs("著重"), ["着=zhuó", "重=zhòng"]);
+assert.deepStrictEqual(pyPairs("好了"), ["好=hǎo", "了=le"]);
+assert.deepStrictEqual(pyPairs("了解"), ["了=liǎo", "解=jiě"]);
+assert.deepStrictEqual(pyPairs("因為"), ["因=yīn", "为=wèi"]);
+assert.deepStrictEqual(pyPairs("為了"), ["为=wèi", "了=le"]);
+assert.deepStrictEqual(pyPairs("成為"), ["成=chéng", "为=wéi"]);
+assert.deepStrictEqual(pyPairs("重要"), ["重=zhòng", "要=yào"]);
+assert.deepStrictEqual(pyPairs("重新"), ["重=chóng", "新=xīn"]);
+assert.deepStrictEqual(pyPairs("行走"), ["行=xíng", "走=zǒu"]);
+assert.deepStrictEqual(pyPairs("銀行"), ["银=yín", "行=háng"]);
+assert.deepStrictEqual(pyPairs("睡覺"), ["睡=shuì", "觉=jiào"]);
+
+// Mixed lines: English, numbers and punctuation stay plain and in order.
+assert.deepStrictEqual(pyPairs("Hello 亲爱的 world!"), ["[Hello ]", "亲=qīn", "爱=ài", "的=de", "[ world!]"]);
+assert.deepStrictEqual(pyPairs("La-la-la-la"), ["[La-la-la-la]"]);
+assert.deepStrictEqual(pyPairs("你好，世界"), ["你=nǐ", "好=hǎo", "[，]", "世=shì", "界=jiè"]);
+assert.deepStrictEqual(pyPairs("第1次"), ["第=dì", "[1]", "次=cì"]);
+assert.deepStrictEqual(pyPairs(""), []);
+["亲爱的", "Hello 亲爱的 world!", "La-la-la-la", "你好，世界", "第1次", "(副歌) 溫蒂公主的侍衛", "成全"].forEach(function (line) {
+  var units = Music.lyricUnits(line);
+  assert.strictEqual(joinedUnits(line), Music.toSimplified(line), "units cover the simplified line: " + line);
+  units.forEach(function (u) {
+    if (u.kind !== "py") return;
+    assert.strictEqual(u.text.length, 1, "one hanzi per reading: " + u.text);
+    assert.ok(u.py && u.py !== u.text, "reading is pinyin: " + u.py);
+  });
+});
+assert.deepStrictEqual(pyPairs("溫蒂公主的侍衛"), ["温=wēn", "蒂=dì", "公=gōng", "主=zhǔ", "的=de", "侍=shì", "卫=wèi"]);
+assert.deepStrictEqual(pyPairs("成全"), ["成=chéng", "全=quán"]);
+Music.setPinyin(null);
 Music.setSimplifier(null);
 
 // Karaoke: icon follows onStateChange; song changes keep playing; Prev/Next in the header.

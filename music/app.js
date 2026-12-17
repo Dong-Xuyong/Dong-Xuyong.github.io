@@ -14,6 +14,11 @@
   var OPENCC_URL = "opencc-t2cn.js?v=1";
   var CJK_RE = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
   var simp = { convert: null, loading: false, failed: false };
+  // Same-origin copy of pinyin-pro@3.29.5 dist/index.js. Tone marks and word-context
+  // polyphones, no CDN. Loaded only when lyrics contain Chinese characters.
+  var PINYIN_URL = "pinyin-pro.js?v=1";
+  var PINYIN_OPTS = { toneType: "symbol", type: "all", nonZh: "consecutive" };
+  var py = { fn: null, loading: false, failed: false };
   // Last player state reported by onStateChange (-1 UNSTARTED, 0 ENDED, 1 PLAYING, 2 PAUSED, 3 BUFFERING, 5 CUED).
   var playerState = null;
   var karaokeTimer = null;
@@ -113,12 +118,114 @@
     try { return simp.convert(str); } catch (err) { return str; }
   }
 
+  // A tone-marked syllable, not a copy of the character and not another hanzi.
+  function isPinyinSyllable(result, origin) {
+    if (!result || result === origin) return false;
+    if (CJK_RE.test(result)) return false;
+    return /[A-Za-z\u00C0-\u024F]/.test(result);
+  }
+
+  function isSingleChar(str) {
+    if (!str) return false;
+    if (str.length === 1) return true;
+    if (str.length !== 2) return false;
+    var hi = str.charCodeAt(0);
+    var lo = str.charCodeAt(1);
+    return hi >= 0xD800 && hi <= 0xDBFF && lo >= 0xDC00 && lo <= 0xDFFF;
+  }
+
+  // Simplified text split into hanzi (with pinyin) and plain runs.
+  // Plain runs keep English, numbers, spaces and punctuation together.
+  function lyricUnits(text) {
+    var shown = toSimplified(String(text == null ? "" : text));
+    var tokens;
+    var out;
+    var i;
+    var tok;
+    var origin;
+    var syllable;
+    var last;
+    var joined;
+    if (!shown) return [];
+    if (!py.fn || !hasCjk(shown)) return [{ kind: "plain", text: shown }];
+    try {
+      tokens = py.fn(shown, PINYIN_OPTS);
+    } catch (err) {
+      return [{ kind: "plain", text: shown }];
+    }
+    if (!tokens || !tokens.length) return [{ kind: "plain", text: shown }];
+    out = [];
+    for (i = 0; i < tokens.length; i++) {
+      tok = tokens[i] || {};
+      origin = tok.origin == null ? "" : String(tok.origin);
+      if (!origin) continue;
+      syllable = tok.result == null ? "" : String(tok.result);
+      if (tok.isZh && isSingleChar(origin) && isPinyinSyllable(syllable, origin)) {
+        out.push({ kind: "py", text: origin, py: syllable });
+        continue;
+      }
+      last = out[out.length - 1];
+      if (last && last.kind === "plain") last.text += origin;
+      else out.push({ kind: "plain", text: origin });
+    }
+    if (!out.length) return [{ kind: "plain", text: shown }];
+    joined = "";
+    for (i = 0; i < out.length; i++) joined += out[i].text;
+    // Keep the line intact if the engine drops or inserts characters.
+    if (joined !== shown) return [{ kind: "plain", text: shown }];
+    return out;
+  }
+
   function simpTitle(entry) {
     return toSimplified(entry && entry.title);
   }
 
   function simpArtist(entry) {
     return toSimplified(entry && entry.artist);
+  }
+
+  // Load pinyin-pro only when lyrics on screen have CJK characters.
+  function ensurePinyin(text) {
+    if (py.fn || py.loading || py.failed) return;
+    if (text != null && !hasCjk(text)) return;
+    if (root.pinyinPro && typeof root.pinyinPro.pinyin === "function") {
+      py.fn = root.pinyinPro.pinyin;
+      return;
+    }
+    if (typeof document === "undefined") return;
+    py.loading = true;
+    var sc = document.createElement("script");
+    sc.src = PINYIN_URL;
+    sc.async = true;
+    sc.onload = function () {
+      py.loading = false;
+      if (root.pinyinPro && typeof root.pinyinPro.pinyin === "function") py.fn = root.pinyinPro.pinyin;
+      if (!py.fn) { py.failed = true; return; }
+      onPinyinReady();
+    };
+    sc.onerror = function () {
+      py.loading = false;
+      py.failed = true;
+    };
+    document.head.appendChild(sc);
+  }
+
+  // Re-render lyric lines once readings are available. Titles stay as they are.
+  function onPinyinReady() {
+    var id = hashId();
+    var entry = id ? findEntry(id) : null;
+    var box;
+    var rec;
+    var ke;
+    if (entry) {
+      box = document.getElementById("lyrics-body");
+      rec = readLyricsCache(entry.id);
+      if (box && rec && !box.classList.contains("is-loading")) renderLyricsInto(box, entry, rec);
+    }
+    if (karaoke.open) {
+      ke = findEntry(karaoke.entryId);
+      if (ke) fillKaraoke(ke);
+    }
   }
 
   // Load OpenCC only when something on screen has CJK characters.
@@ -894,6 +1001,68 @@
     }
   }
 
+  // Hanzi with the reading underneath, in one inline-block per character.
+  // A native ruby annotation is not used: placing it under the character is
+  // unreliable on iOS Safari. Each unit is one box, so the two never split.
+  function appendLyricUnit(el, unit) {
+    var plain;
+    var wrap;
+    var hz;
+    var reading;
+    if (unit.kind !== "py") {
+      plain = document.createElement("span");
+      plain.className = "py-plain";
+      plain.textContent = unit.text;
+      el.appendChild(plain);
+      return;
+    }
+    wrap = document.createElement("span");
+    wrap.className = "py-char";
+    hz = document.createElement("span");
+    hz.className = "py-hz";
+    hz.textContent = unit.text;
+    reading = document.createElement("span");
+    reading.className = "py-py";
+    reading.setAttribute("aria-hidden", "true");
+    reading.textContent = unit.py;
+    wrap.appendChild(hz);
+    wrap.appendChild(reading);
+    el.appendChild(wrap);
+  }
+
+  function paintLyricLine(el, text) {
+    var raw = String(text == null ? "" : text);
+    var units;
+    var i;
+    var hasPy;
+    var label;
+    if (!raw.trim()) {
+      el.textContent = "\u266a";
+      el.classList.remove("has-py");
+      el.removeAttribute("aria-label");
+      return;
+    }
+    ensureSimplifier(raw);
+    ensurePinyin(raw);
+    units = lyricUnits(raw);
+    hasPy = false;
+    label = "";
+    for (i = 0; i < units.length; i++) {
+      label += units[i].text;
+      if (units[i].kind === "py") hasPy = true;
+    }
+    if (!hasPy) {
+      el.textContent = label;
+      el.classList.remove("has-py");
+      el.removeAttribute("aria-label");
+      return;
+    }
+    el.textContent = "";
+    el.classList.add("has-py");
+    el.setAttribute("aria-label", label);
+    for (i = 0; i < units.length; i++) appendLyricUnit(el, units[i]);
+  }
+
   function renderLyricsInto(body, entry, rec) {
     var lines;
     var plain;
@@ -912,7 +1081,7 @@
         var els = lines.map(function (l) {
           var p = document.createElement("p");
           p.className = "lyric-line" + (l.text ? "" : " is-gap");
-          p.textContent = toSimplified(l.text) || "\u266a";
+          paintLyricLine(p, l.text);
           body.appendChild(p);
           return p;
         });
@@ -933,7 +1102,7 @@
     plain.split(/\r?\n/).forEach(function (line) {
       var p = document.createElement("p");
       p.className = "lyric-line" + (line.trim() ? "" : " is-gap");
-      p.textContent = line.trim() ? toSimplified(line) : "\u266a";
+      paintLyricLine(p, line);
       body.appendChild(p);
     });
   }
@@ -1154,6 +1323,19 @@
     btn.setAttribute("aria-pressed", playing ? "true" : "false");
   }
 
+  // Replacing the lines while a smooth scroll is in flight does not stick if
+  // scrollTop is set in the same turn as the DOM change. Finish the reset
+  // after layout, and do it instantly so the old animation cannot resume.
+  function resetKaraokeScroll(body) {
+    if (!body) return;
+    try { body.scrollTo({ top: 0, behavior: "auto" }); } catch (err) { body.scrollTop = 0; }
+    requestAnimationFrame(function () {
+      if (!body.isConnected) return;
+      if (karaoke.synced && karaoke.active >= 0) return;
+      try { body.scrollTo({ top: 0, behavior: "auto" }); } catch (err) { body.scrollTop = 0; }
+    });
+  }
+
   function fillKaraoke(entry) {
     var body = document.getElementById("karaoke-body");
     var rec = readLyricsCache(entry.id);
@@ -1167,7 +1349,7 @@
     ensureSimplifier((entry.title || "") + (rec && (rec.synced || rec.plain) || ""));
     body.textContent = "";
     body.className = "karaoke-body";
-    body.scrollTop = 0;
+    resetKaraokeScroll(body);
     if (!rec || rec.none || (!rec.synced && !rec.plain)) {
       body.classList.add("is-empty");
       body.textContent = rec ? "No lyrics found" : "Loading lyrics\u2026";
@@ -1183,7 +1365,7 @@
         var p = document.createElement("p");
         p.className = "karaoke-line" + (l.text ? "" : " is-gap");
         p.setAttribute("data-idx", String(i));
-        p.textContent = toSimplified(l.text) || "\u266a";
+        paintLyricLine(p, l.text);
         body.appendChild(p);
         return p;
       });
@@ -1200,11 +1382,12 @@
       plainText.split(/\r?\n/).forEach(function (line) {
         var p = document.createElement("p");
         p.className = "karaoke-line" + (line.trim() ? "" : " is-gap");
-        p.textContent = line.trim() ? toSimplified(line) : "\u266a";
+        paintLyricLine(p, line);
         body.appendChild(p);
       });
     }
     paintKaraokePlay();
+    resetKaraokeScroll(body);
   }
 
   function tickKaraoke() {
@@ -1341,6 +1524,13 @@
     toSimplified: toSimplified,
     setSimplifier: function (fn) { simp.convert = fn || null; },
     OPENCC_URL: OPENCC_URL,
+    lyricUnits: lyricUnits,
+    setPinyin: function (fn) {
+      py.fn = typeof fn === "function" ? fn : null;
+      py.loading = false;
+      py.failed = false;
+    },
+    PINYIN_URL: PINYIN_URL,
   };
 
   root.Music = api;
