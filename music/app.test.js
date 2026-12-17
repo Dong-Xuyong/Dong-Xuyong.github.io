@@ -190,7 +190,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=14") !== -1, "app.js cache version bumped to v=14");
+assert.ok(htmlSrc.indexOf("app.js?v=15") !== -1, "app.js cache version bumped to v=15");
 assert.ok(htmlSrc.indexOf("styles.css?v=8") !== -1, "styles.css cache version bumped to v=8");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
@@ -602,3 +602,128 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   const withMoods = entries.filter((e) => Array.isArray(e.moods) && e.moods.length).length;
   console.log(`inferred mood tests ok: ${inferred.length} inferred; ${withMoods} with moods, ${entries.length - withMoods} without`);
 }
+
+// URL deep links: query params become the initial filters. Exact catalog text
+// wins, then a trimmed case-insensitive match, so "&", spaces, and emoji stay intact.
+(function () {
+  var pianoName = "Calm Piano & Acoustic \uD83C\uDFB9";
+  var pianoUrl = "?playlist=Calm%20Piano%20%26%20Acoustic%20%F0%9F%8E%B9";
+  var piano = Music.filtersFromSearch(pianoUrl, entries);
+  var pianoList;
+  var loose;
+  var upper;
+  var plus;
+  var repeated;
+  var mixed;
+  var unknown;
+  var byMood;
+  var byMoods;
+  var byMoodLower;
+  var sadness;
+  var bothMoods;
+  var searched;
+  var options;
+  var qs;
+  var round;
+  assert.strictEqual(piano.specified, true);
+  assert.strictEqual(piano.query, "");
+  assert.deepStrictEqual(piano.filters.playlist, [pianoName]);
+  pianoList = Music.applyFilters(entries, piano.filters, piano.query);
+  assert.strictEqual(pianoList.length, 11, "Calm Piano & Acoustic playlist");
+  pianoList.forEach(function (entry) {
+    assert.ok(entry.playlists.indexOf(pianoName) !== -1, entry.id);
+  });
+  assert.strictEqual(entries.filter(function (entry) {
+    return (entry.playlists || []).indexOf(pianoName) !== -1;
+  }).length, 11);
+
+  loose = Music.filtersFromSearch("?playlist=%20%20calm%20piano%20%26%20acoustic%20%F0%9F%8E%B9%20", entries);
+  assert.deepStrictEqual(loose.filters.playlist, [pianoName], "trimmed case-insensitive playlist");
+  upper = Music.filtersFromSearch("?playlist=" + encodeURIComponent("CALM PIANO & ACOUSTIC \uD83C\uDFB9"), entries);
+  assert.deepStrictEqual(upper.filters.playlist, [pianoName]);
+  plus = Music.filtersFromSearch("?playlist=Calm+Piano+%26+Acoustic+%F0%9F%8E%B9", entries);
+  assert.deepStrictEqual(plus.filters.playlist, [pianoName], "+ is a space in the query string");
+
+  qs = Music.filterSearchFromState(piano.filters, "");
+  assert.strictEqual(qs.indexOf("&"), -1, "encoded & must not split the playlist param");
+  assert.ok(qs.indexOf("%26") !== -1);
+  assert.ok(qs.indexOf("%F0%9F%8E%B9") !== -1);
+  assert.strictEqual(decodeURIComponent(qs.slice("playlist=".length)), pianoName);
+  round = Music.filtersFromSearch("?" + qs, entries);
+  assert.deepStrictEqual(round.filters.playlist, [pianoName]);
+
+  repeated = Music.filtersFromSearch("?genre=Rock&genre=Jazz", entries);
+  assert.deepStrictEqual(repeated.filters.genre, ["Rock", "Jazz"]);
+  assert.ok(Music.applyFilters(entries, repeated.filters, "").length > 0);
+  Music.applyFilters(entries, repeated.filters, "").forEach(function (entry) {
+    var labels = Music.genreLabels(entry);
+    assert.ok(labels.indexOf("Rock") !== -1 || labels.indexOf("Jazz") !== -1, entry.id);
+  });
+  mixed = Music.filtersFromSearch("?genre=Rock&genre=NotARealGenreXYZ&genre=rock&genre=Jazz", entries);
+  assert.deepStrictEqual(mixed.filters.genre, ["Rock", "Jazz"], "unknown dropped, case duplicate collapsed");
+
+  unknown = Music.filtersFromSearch("?playlist=Nope%20Nope", entries);
+  assert.strictEqual(unknown.specified, true);
+  assert.deepStrictEqual(unknown.filters.playlist, []);
+  assert.strictEqual(Music.anySelected(unknown.filters), false);
+  assert.strictEqual(Music.filtersFromSearch("", entries).specified, false);
+  assert.strictEqual(Music.filtersFromSearch("?", entries).specified, false);
+  assert.strictEqual(Music.filtersFromSearch("?utm=newsletter", entries).specified, false);
+
+  byMood = Music.filtersFromSearch("?mood=Chill", entries);
+  byMoods = Music.filtersFromSearch("?moods=Chill", entries);
+  byMoodLower = Music.filtersFromSearch("?mood=chill", entries);
+  assert.deepStrictEqual(byMood.filters.moods, ["Chill"]);
+  assert.deepStrictEqual(byMood.filters.mood, [], "mood=Chill aliases to the Mood chips, not the legacy field");
+  assert.deepStrictEqual(byMoods.filters.moods, ["Chill"]);
+  assert.deepStrictEqual(byMoods.filters.mood, []);
+  assert.deepStrictEqual(byMoodLower.filters.moods, ["Chill"]);
+  assert.deepStrictEqual(
+    ids(Music.applyFilters(entries, byMood.filters, "")),
+    ids(Music.applyFilters(entries, byMoods.filters, ""))
+  );
+  sadness = Music.filtersFromSearch("?mood=Sadness", entries);
+  assert.deepStrictEqual(sadness.filters.mood, ["Sadness"]);
+  assert.deepStrictEqual(sadness.filters.moods, []);
+  bothMoods = Music.filtersFromSearch("?moods=Happy&mood=Chill&mood=Sadness", entries);
+  assert.deepStrictEqual(bothMoods.filters.moods, ["Happy", "Chill"]);
+  assert.deepStrictEqual(bothMoods.filters.mood, ["Sadness"]);
+
+  searched = Music.filtersFromSearch(pianoUrl + "&q=Yiruma", entries);
+  assert.strictEqual(searched.query, "Yiruma");
+  assert.deepStrictEqual(searched.filters.playlist, [pianoName]);
+  assert.strictEqual(Music.applyFilters(entries, searched.filters, searched.query).length, 1);
+  assert.strictEqual(Music.applyFilters(entries, searched.filters, searched.query)[0].artist, "Yiruma");
+  assert.deepStrictEqual(
+    Music.filtersFromSearch("?q=" + encodeURIComponent("  prydz  "), seeds),
+    {
+      filters: Music.blankFilters(),
+      query: "  prydz  ",
+      specified: true,
+    }
+  );
+  assert.deepStrictEqual(ids(Music.applyFilters(seeds, Music.blankFilters(), "  prydz  ")), ["opus"]);
+
+  options = Music.filterOptions(entries);
+  Music.GROUPS.forEach(function (group) {
+    var value = options[group][0];
+    var parsed;
+    assert.ok(options[group].length > 0, group + " has options");
+    if (group === "mood") {
+      value = options.mood.filter(function (option) {
+        return Music.matchFilterValue(option, options.moods) == null;
+      })[0];
+    }
+    parsed = Music.filtersFromSearch("?" + encodeURIComponent(group) + "=" + encodeURIComponent(value), entries);
+    assert.strictEqual(parsed.specified, true, group);
+    assert.deepStrictEqual(parsed.filters[group], [value], group + "=" + value);
+  });
+
+  assert.strictEqual(Music.matchFilterValue("  Rock  ", ["Jazz", "Rock"]), "Rock");
+  assert.strictEqual(Music.matchFilterValue("rock", ["Jazz", "Rock"]), "Rock");
+  assert.strictEqual(Music.matchFilterValue("rock", ["rock", "Rock"]), "rock", "exact wins before case-insensitive");
+  assert.strictEqual(Music.matchFilterValue("nope", ["Rock"]), null);
+  assert.strictEqual(Music.matchFilterValue("   ", ["Rock"]), null);
+  assert.ok(appSrc.indexOf("history.replaceState") !== -1, "filter changes update the query string in place");
+  console.log("url filter tests ok:", pianoList.length, "calm piano tracks");
+})();
