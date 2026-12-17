@@ -144,6 +144,11 @@ var visible = Music.orderByBpm(Music.applyFilters(seeds, gym, ""), true);
 assert.strictEqual(Music.nextId(visible, "midnight-city"), "opus");
 assert.strictEqual(Music.nextId(visible, "strobe"), null);
 assert.strictEqual(Music.prevId(visible, "midnight-city"), null);
+assert.strictEqual(Music.prevTarget(visible, "midnight-city", 0), null);
+assert.strictEqual(Music.prevTarget(visible, "midnight-city", 3), null);
+assert.strictEqual(Music.prevTarget(visible, "midnight-city", 3.1), "midnight-city");
+assert.strictEqual(Music.prevTarget(visible, "opus", 10), "opus");
+assert.strictEqual(Music.prevTarget(visible, "opus", 2), "midnight-city");
 assert.strictEqual(Music.nextId(visible, "missing"), "midnight-city");
 assert.strictEqual(Music.nextId([], "midnight-city"), null);
 
@@ -185,8 +190,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=12") !== -1, "app.js cache version bumped to v=12");
-assert.ok(htmlSrc.indexOf("styles.css?v=6") !== -1, "styles.css cache version bumped to v=6");
+assert.ok(htmlSrc.indexOf("app.js?v=13") !== -1, "app.js cache version bumped to v=13");
+assert.ok(htmlSrc.indexOf("styles.css?v=7") !== -1, "styles.css cache version bumped to v=7");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -386,6 +391,27 @@ assert.ok(/\.karaoke-title \{[^}]*text-overflow: ellipsis/.test(cssSrc), "karaok
 // Karaoke lyrics are centred horizontally in a centred column.
 assert.ok(/\.karaoke-body \{[^}]*text-align: center/.test(cssSrc), "karaoke body centres text");
 assert.ok(/\.karaoke-line \{[^}]*max-width: 40rem;[^}]*margin-left: auto;[^}]*margin-right: auto;[^}]*text-align: center/.test(cssSrc), "karaoke lines sit in a centred column with a max width");
+
+// Plain LRCLIB hits must not block a synced record of the same song, and
+// unsynced karaoke must not use the centred-line padding.
+assert.ok(appSrc.indexOf("music-lyrics:v2:") !== -1, "lyrics cache key bumped so plain-only caches refetch");
+assert.ok(appSrc.indexOf('note.textContent = "Unsynced lyrics"') !== -1, "unsynced karaoke says so");
+assert.ok(/\.karaoke-body\.is-plain \{[^}]*padding: 0\.85rem 1\.1rem 2\.5rem/.test(cssSrc), "unsynced karaoke starts at the top");
+assert.ok(appSrc.indexOf("if (hasSyncedLyrics(found)) return null;") !== -1, "search continues while the hit has no timestamps");
+assert.ok(appSrc.indexOf("id === currentId") !== -1 && appSrc.indexOf("restartCurrent()") !== -1, "previous restarts the current song when that is the target");
+var lyricWords = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron";
+var plainHit = { id: 1, trackName: "Sample", artistName: "Catalog Name", duration: 200, plainLyrics: lyricWords, syncedLyrics: "" };
+var romanized = { id: 2, trackName: "Sample", artistName: "Other Spelling", duration: 201, plainLyrics: lyricWords, syncedLyrics: "[00:12.00] " + lyricWords };
+var farRecording = { id: 3, trackName: "Sample", artistName: "Other Spelling", duration: 260, plainLyrics: lyricWords, syncedLyrics: "[00:01.00] " + lyricWords };
+var otherSong = { id: 4, trackName: "Sample", artistName: "Other Spelling", duration: 201, plainLyrics: "totally unrelated words about something else entirely here", syncedLyrics: "[00:01.00] totally unrelated words about something else entirely here" };
+var sameArtistSynced = { id: 5, trackName: "Sample", artistName: "Catalog Name", duration: 200, plainLyrics: lyricWords, syncedLyrics: "[00:04.00] " + lyricWords };
+var sampleEntry = { title: "Sample", artist: "Catalog Name" };
+assert.ok(Music.lyricsOverlap(lyricWords, lyricWords) === 1, "identical lyrics overlap");
+assert.strictEqual(Music.lyricsOverlap(lyricWords, "totally unrelated words about something else entirely here"), 0);
+assert.strictEqual(Music.bestSearchHit(sampleEntry, ["Sample"], plainHit, [plainHit, otherSong, farRecording, romanized], 0).id, 2, "romanized synced record replaces a plain hit when the recording length matches");
+assert.strictEqual(Music.bestSearchHit(sampleEntry, ["Sample"], plainHit, [romanized, sameArtistSynced], 0).id, 5, "strict artist match with timestamps wins over a romanized one");
+assert.strictEqual(Music.hasSyncedLyrics(romanized), true);
+assert.strictEqual(Music.hasSyncedLyrics(plainHit), false);
 
 // mainGenre + genres: every song should be searchable by genre.
 var MAIN_VOCAB = ["C-pop", "Pop", "Rock", "Hip-Hop/Rap", "R&B/Soul", "Electronic/Dance", "Indie/Alternative", "Folk", "Singer/Songwriter", "Country", "Latin", "Brazilian", "African", "K-pop", "J-pop", "Classical", "Soundtrack", "Jazz", "Easy Listening", "Fado", "World", "Children's Music", "Reggae"];

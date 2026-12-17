@@ -687,6 +687,7 @@ button:disabled {
   line-height: 1.3;
   font-weight: 650;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .karaoke-body.is-synced .karaoke-line {
@@ -702,6 +703,21 @@ button:disabled {
 }
 
 .karaoke-body:not(.is-synced) .karaoke-line { color: #f5f2ec; }
+
+/* Plain lyrics have no active line to centre, so they start at the top. */
+.karaoke-body.is-plain {
+  padding: 0.85rem 1.1rem 2.5rem;
+}
+
+.karaoke-note {
+  margin: 0 auto 0.9rem;
+  max-width: 40rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 236, 0.45);
+}
 
 .karaoke-line.is-gap { opacity: 0.5; }
 
