@@ -506,7 +506,7 @@
     return {
       done: done,
       label: "Speaking practice",
-      href: "/speaking-analysis/",
+      href: "/audio-flashcards/#speak",
       badge: done ? "✓" : "open",
       action: done ? "✓" : "Go",
     };

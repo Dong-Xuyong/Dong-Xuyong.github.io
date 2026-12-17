@@ -43,6 +43,47 @@ body.dx {
   border-color: transparent;
 }
 
+.af-modes {
+  display: flex;
+  gap: 8px;
+  width: min(480px, 100%);
+  margin: 0 auto;
+  padding: 8px 16px 0;
+  box-sizing: border-box;
+}
+
+.af-modes button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--dx-border, #e2e0d9);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 750;
+}
+
+.af-modes button[aria-current="page"] {
+  background: var(--dx-text, #0d0b08);
+  color: var(--dx-bg, #f6f4ef);
+  border-color: transparent;
+}
+
+body.is-studying .af-modes,
+body.karaoke-open .af-modes,
+body.film-open .af-modes { display: none; }
+
+.header-meta:empty { display: none; }
+.header-meta {
+  margin-left: auto;
+  color: var(--dx-muted, #5c574f);
+  font-size: 0.75rem;
+  max-width: 42%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .practice-goal {
   display: flex;
   flex-direction: column;
@@ -156,6 +197,7 @@ body.dx {
 .study-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   min-height: 44px;
   margin: 0 0 8px;
@@ -367,6 +409,7 @@ mark.hl {
 html.study-fullscreen,
 html.study-fullscreen body { overflow: hidden; }
 html.study-fullscreen .dx-header,
+html.study-fullscreen .af-modes,
 html.study-fullscreen .af-tabs,
 html.study-fullscreen #sync-status,
 html.study-fullscreen #study-idle,

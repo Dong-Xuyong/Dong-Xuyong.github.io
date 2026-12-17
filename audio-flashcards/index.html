@@ -4,22 +4,29 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f4ef" />
-  <meta name="description" content="Audio flashcards from Dong's Wiki Insights videos" />
-  <title>Cards</title>
+  <meta name="description" content="Speaking practice: audio cards and speaking coach, with karaoke and film study." />
+  <title>Speaking</title>
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
   <link rel="stylesheet" href="/ui/shell.css?v=2" />
-  <link rel="stylesheet" href="app.css?v=4" />
+  <link rel="stylesheet" href="app.css?v=5" />
+  <link rel="stylesheet" href="speaking.css?v=1" />
+  <link rel="stylesheet" href="karaoke.css?v=1" />
   <script src="/dong-ui/theme.js?v=6"></script>
 </head>
 <body class="dx">
   <header class="dx-header">
     <a class="dx-title" id="app-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Cards</a>
+    <span id="header-meta" class="header-meta"></span>
     <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
   </header>
+  <nav class="af-modes" aria-label="Cards and speaking">
+    <button type="button" data-mode="cards" aria-current="page">Cards</button>
+    <button type="button" data-mode="speaking">Speaking</button>
+  </nav>
 
-  <main class="af-main">
+  <main class="af-main" id="cards-main">
     <p id="sync-status" class="af-status" role="status">Loading…</p>
     <div class="af-tabs" role="tablist" aria-label="Audio cards">
       <button type="button" data-tab="practice" aria-current="page">Practice</button>
@@ -69,6 +76,7 @@
             Auto-read
           </label>
           <button type="button" id="fullscreen-btn" class="study-fs" aria-pressed="false">Full screen</button>
+          <button type="button" id="karaoke-btn" class="study-fs">Karaoke</button>
         </div>
         <div id="study-widen" class="dx-card practice-goal" hidden>
           <p id="study-widen-text"></p>
@@ -88,12 +96,19 @@
       <ul id="deck-list" class="deck-list"></ul>
     </section>
   </main>
+  <div id="speaking-root" hidden></div>
 
   <script src="/dong-ui/gh-sync.js?v=1"></script>
   <script src="srs.js?v=2"></script>
   <script src="daily.js?v=2"></script>
   <script src="session.js?v=1"></script>
   <script src="overlay.js?v=1"></script>
-  <script src="app.js?v=4"></script>
+  <script src="karaoke.js?v=1"></script>
+  <script src="private-data.js?v=pd1"></script>
+  <script src="coach.js?v=coach5"></script>
+  <script src="speaking-app.js?v=1"></script>
+  <script src="karaoke-view.js?v=1"></script>
+  <script src="film.js?v=1"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
