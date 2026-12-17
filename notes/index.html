@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3efe6" />
+  <title>Notes</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
+  <link rel="stylesheet" href="app.css?v=2" />
+  <script src="/dong-ui/theme.js?v=6"></script>
+</head>
+<body class="is-single">
+  <header class="chrome" id="chrome">
+    <a class="back" href="/" aria-label="Back to apps">←</a>
+    <nav class="jump" id="jump" aria-label="Jump to a note"></nav>
+    <button type="button" class="refresh" id="refresh" aria-label="Refresh notes">↻</button>
+  </header>
+  <nav class="dots" id="dots" aria-label="Note position"></nav>
+  <div class="pills">
+    <button type="button" id="prev" aria-label="Previous note">↑</button>
+    <button type="button" id="next" aria-label="Next note">↓</button>
+  </div>
+  <main class="feed" id="feed" aria-label="Notes">
+    <article class="panel status-panel">
+      <div class="status">
+        <p class="kicker">Notes</p>
+        <h1 class="title">Loading…</h1>
+      </div>
+    </article>
+  </main>
+  <script src="/dong-ui/gh-sync.js?v=1"></script>
+  <script src="markdown.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

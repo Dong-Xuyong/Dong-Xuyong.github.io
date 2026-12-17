@@ -13,6 +13,7 @@
   --area-skills: #8B5CF6;
   --area-year-review: #C2410C;
   --area-music: #C026D3;
+  --area-notes: #A16207;
 
   --area-journal-ink: #855D20;
   --area-study-ink: #3F5BCB;
@@ -26,6 +27,7 @@
   --area-skills-ink: #724BCA;
   --area-year-review-ink: #9A3412;
   --area-music-ink: #86198F;
+  --area-notes-ink: #854D0E;
   --soon-ink: #c02626;
 }
 
@@ -42,6 +44,7 @@ html.dark {
   --area-skills-ink: #AE8DF9;
   --area-year-review-ink: #FB923C;
   --area-music-ink: #E879F9;
+  --area-notes-ink: #F5C16C;
   --soon-ink: #f87171;
 }
 
@@ -103,6 +106,11 @@ html.dark {
 [data-area="music"] {
   --area: var(--area-music);
   --area-ink: var(--area-music-ink);
+}
+
+[data-area="notes"] {
+  --area: var(--area-notes);
+  --area-ink: var(--area-notes-ink);
 }
 
 /* Full-page art. position:fixed on a pseudo-element, not
