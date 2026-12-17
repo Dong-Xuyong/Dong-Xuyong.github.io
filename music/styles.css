@@ -562,6 +562,7 @@ button:disabled {
 .lyrics-body.is-synced {
   max-height: 46dvh;
   overflow-y: auto;
+  overflow-anchor: none;
   scroll-behavior: smooth;
   padding: 0.25rem 0;
 }
@@ -676,6 +677,7 @@ button:disabled {
   position: relative;
   flex: 1 1 auto;
   overflow-y: auto;
+  overflow-anchor: none;
   padding: 40dvh 1.1rem;
   -webkit-overflow-scrolling: touch;
 }
@@ -763,6 +765,71 @@ button:disabled {
 }
 .karaoke-head { gap: 0.5rem; }
 .karaoke-head .karaoke-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+
+/* Pinyin under each hanzi. A character and its reading share one inline-block,
+   so the pair wraps together. A native ruby annotation is not used: iOS Safari
+   often draws that annotation above the character. */
+.lyric-line.has-py,
+.karaoke-line.has-py {
+  line-height: 1;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  text-wrap: wrap;
+}
+
+.lyric-line.has-py {
+  padding-top: 0.32rem;
+  padding-bottom: 0.48rem;
+}
+
+.karaoke-line.has-py {
+  padding-top: 0.48rem;
+  padding-bottom: 0.72rem;
+}
+
+.py-char {
+  display: inline-block;
+  vertical-align: top;
+  text-align: center;
+  min-width: 1.2em;
+  margin: 0 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+.py-hz {
+  display: block;
+  line-height: 1.22;
+  white-space: nowrap;
+}
+
+.py-py {
+  display: block;
+  margin-top: 0.2em;
+  padding: 0 0.04em;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  font-variant-ligatures: none;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: "PingFang SC", "Noto Sans", "Hiragino Sans GB", "Segoe UI", "Roboto", sans-serif;
+}
+
+.lyric-line .py-py { font-size: clamp(10px, 0.68em, 12px); }
+.karaoke-line .py-py { font-size: clamp(12px, 0.46em, 14px); }
+
+.py-plain {
+  display: inline;
+  vertical-align: top;
+  line-height: 1.22;
+  white-space: pre-wrap;
+}
 @media (max-width: 380px) {
   .karaoke-head { gap: 0.4rem; }
   .karaoke-head .karaoke-btn,
