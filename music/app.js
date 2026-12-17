@@ -1492,6 +1492,136 @@
     }
   }
 
+  // Every value a filter group can match in this catalog. Used to resolve
+  // deep-link query params onto the same strings the chips and matcher use.
+  function filterOptions(entries) {
+    var list = Array.isArray(entries) ? entries : [];
+    var options = blankFilters();
+    var i;
+    var entry;
+    var tempo;
+    function add(group, value) {
+      if (typeof value !== "string" || !value) return;
+      if (options[group].indexOf(value) === -1) options[group].push(value);
+    }
+    for (i = 0; i < list.length; i++) {
+      entry = list[i];
+      if (!entry) continue;
+      (entry.use || []).forEach(function (value) { add("use", value); });
+      genreLabels(entry).forEach(function (value) { add("genre", value); });
+      moodLabels(entry).forEach(function (value) { add("moods", value); });
+      (entry.mood || []).forEach(function (value) { add("mood", value); });
+      (entry.playlists || []).forEach(function (value) { add("playlist", value); });
+      add("artist", entry.artist || "");
+      add("language", entry.language || "");
+      add("decade", entry.decade || "");
+      tempo = tempoBucket(entry.bpm);
+      if (tempo) add("tempo", tempo);
+      add("energy", entry.energy || "");
+    }
+    return options;
+  }
+
+  // Exact option text first, then a trimmed case-insensitive match.
+  // Returns the catalog string so "&", spaces, and emoji are preserved.
+  function matchFilterValue(raw, options) {
+    var list = Array.isArray(options) ? options : [];
+    var text = raw == null ? "" : String(raw);
+    var folded;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i] === text) return list[i];
+    }
+    folded = text.trim().toLowerCase();
+    if (!folded) return null;
+    for (i = 0; i < list.length; i++) {
+      if (String(list[i]).trim().toLowerCase() === folded) return list[i];
+    }
+    return null;
+  }
+
+  function addMatched(filters, group, value) {
+    if (!value || !filters[group]) return;
+    if (filters[group].indexOf(value) === -1) filters[group].push(value);
+  }
+
+  // Read ?playlist=...&genre=Rock&genre=Jazz&mood=Chill&q=... from a query string.
+  // `mood` is an alias of the Mood chips (`moods`) when the value matches one;
+  // otherwise it filters the legacy `mood` field. Unknown values are dropped.
+  // `specified` is true when the URL actually carried a filter or search param.
+  function filtersFromSearch(search, entries) {
+    var text = String(search || "");
+    var hashAt;
+    var params;
+    var options;
+    var filters;
+    var specified = false;
+    var query = "";
+    var i;
+    var j;
+    var group;
+    var values;
+    var moodValues;
+    var asMoods;
+    var qRaw;
+    if (text.charAt(0) === "?") text = text.slice(1);
+    hashAt = text.indexOf("#");
+    if (hashAt !== -1) text = text.slice(0, hashAt);
+    params = new URLSearchParams(text);
+    options = filterOptions(entries);
+    filters = blankFilters();
+    for (i = 0; i < GROUPS.length; i++) {
+      group = GROUPS[i];
+      if (group === "mood") continue;
+      values = params.getAll(group);
+      if (values.length) specified = true;
+      for (j = 0; j < values.length; j++) {
+        addMatched(filters, group, matchFilterValue(values[j], options[group]));
+      }
+    }
+    moodValues = params.getAll("mood");
+    if (moodValues.length) specified = true;
+    for (i = 0; i < moodValues.length; i++) {
+      asMoods = matchFilterValue(moodValues[i], options.moods);
+      if (asMoods) {
+        addMatched(filters, "moods", asMoods);
+        continue;
+      }
+      addMatched(filters, "mood", matchFilterValue(moodValues[i], options.mood));
+    }
+    if (params.has("q")) {
+      qRaw = params.get("q");
+      if (qRaw && String(qRaw).trim()) {
+        specified = true;
+        query = String(qRaw);
+      }
+    }
+    return { filters: filters, query: query, specified: specified };
+  }
+
+  // Canonical query string (no leading "?") for the current filters and search.
+  // Spaces are %20 and "&" is %26, so playlist names stay one parameter.
+  function filterSearchFromState(filters, query) {
+    var parts = [];
+    var source = filters || blankFilters();
+    var i;
+    var j;
+    var group;
+    var values;
+    var q;
+    for (i = 0; i < GROUPS.length; i++) {
+      group = GROUPS[i];
+      values = source[group] || [];
+      for (j = 0; j < values.length; j++) {
+        if (!values[j]) continue;
+        parts.push(encodeURIComponent(group) + "=" + encodeURIComponent(values[j]));
+      }
+    }
+    q = String(query || "");
+    if (q.trim()) parts.push("q=" + encodeURIComponent(q));
+    return parts.join("&");
+  }
+
   var api = {
     GROUPS: GROUPS,
     blankFilters: blankFilters,
@@ -1520,6 +1650,10 @@
     genreLabels: genreLabels,
     genreQueryTerms: genreQueryTerms,
     moodLabels: moodLabels,
+    filterOptions: filterOptions,
+    matchFilterValue: matchFilterValue,
+    filtersFromSearch: filtersFromSearch,
+    filterSearchFromState: filterSearchFromState,
     hasCjk: hasCjk,
     toSimplified: toSimplified,
     setSimplifier: function (fn) { simp.convert = fn || null; },
@@ -2193,6 +2327,7 @@
     if (btn.hasAttribute("data-all")) filters = blankFilters();
     else filters = toggleFilter(filters, btn.getAttribute("data-group"), btn.getAttribute("data-value"));
     saveFilters(filters);
+    syncFilterUrl();
     render();
   }
 
@@ -2217,6 +2352,7 @@
     });
     document.getElementById("search").addEventListener("input", function (event) {
       query = event.target.value;
+      syncFilterUrl();
       if (!hashId()) renderList();
       renderNow();
     });
@@ -2297,9 +2433,29 @@
     });
   }
 
+  // Keep the address bar shareable without adding history entries, so Back
+  // still leaves the page (or closes karaoke) instead of stepping through filters.
+  function syncFilterUrl() {
+    var qs = filterSearchFromState(filters, query);
+    var next = location.pathname + (qs ? "?" + qs : "") + location.hash;
+    if (next === location.pathname + location.search + location.hash) return;
+    try { history.replaceState(history.state, document.title, next); } catch (err) {}
+  }
+
   function boot(data) {
+    var parsed;
+    var searchBox;
     catalog = Array.isArray(data) ? data : [];
-    filters = loadFilters();
+    parsed = filtersFromSearch(location.search, catalog);
+    if (parsed.specified) {
+      filters = parsed.filters;
+      query = parsed.query;
+      saveFilters(filters);
+    } else {
+      filters = loadFilters();
+    }
+    searchBox = document.getElementById("search");
+    if (searchBox) searchBox.value = query;
     bind();
     bindMediaSession();
     render();
