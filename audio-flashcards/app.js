@@ -67,6 +67,14 @@
   }
 
   function applyTitles() {
+    if (document.body.classList.contains("is-speaking")) {
+      var speakingTitle = $("app-title");
+      if (speakingTitle) speakingTitle.textContent = "Speaking";
+      var speakingStudy = $("study-title");
+      if (speakingStudy) speakingStudy.textContent = "Speaking";
+      document.title = "Speaking";
+      return;
+    }
     var title = session.pinned ? "AWS" : "Cards";
     var node = $("app-title");
     if (node) node.textContent = title;
@@ -457,6 +465,9 @@
     show("study-widen", false);
     paintProgress();
     if (autoReadOn()) speak(card.question);
+    if (window.KaraokeView && KaraokeView.isOpen() && KaraokeView.kind() === "card") {
+      KaraokeView.showCard(card, row, false);
+    }
   }
 
   function reveal(picked) {
@@ -480,7 +491,7 @@
     });
     show("btn-reveal", false);
     show("study-actions", true);
-    if (autoReadOn() && card) speak(card.answer);
+    if (autoReadOn() && card && !(window.KaraokeView && KaraokeView.isOpen())) speak(card.answer);
   }
 
   function enterSession() {
@@ -493,6 +504,7 @@
 
   function leaveSession() {
     stopSpeech();
+    if (window.KaraokeView) KaraokeView.close();
     session.active = false;
     setStudying(false);
     if (fullscreenOn) exitFullscreen();
@@ -849,6 +861,66 @@
     }
   }
 
+  function applyDemoStory() {
+    var card;
+    if (!/(?:\?|&)demo=1(?:&|$)/.test(location.search)) return;
+    card = library.cards[0];
+    if (!card) return;
+    if (!library.stories[card.deckSlug]) library.stories[card.deckSlug] = { deckSlug: card.deckSlug, cards: {} };
+    if (!library.stories[card.deckSlug].cards) library.stories[card.deckSlug].cards = {};
+    library.stories[card.deckSlug].cards[card.id] = {
+      emoji: "🎤",
+      keywords: [],
+      story: "Keep the line short. 🎤 Then leave a pause.",
+      takeaway: "One idea, then silence.",
+    };
+  }
+
+  function currentMode() {
+    if (window.Karaoke && window.Karaoke.appMode(location.hash) === "speaking") return "speaking";
+    return "cards";
+  }
+
+  function applyMode(mode) {
+    var speaking = mode === "speaking";
+    document.body.classList.toggle("is-speaking", speaking);
+    var root = $("speaking-root");
+    var main = $("cards-main");
+    if (root) root.hidden = !speaking;
+    if (main) main.hidden = speaking;
+    document.querySelectorAll("[data-mode]").forEach(function (btn) {
+      var on = btn.getAttribute("data-mode") === mode;
+      if (on) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
+    if (!speaking && window.KaraokeView && KaraokeView.isOpen() && KaraokeView.kind() === "session") {
+      KaraokeView.close();
+    }
+    applyTitles();
+    if (speaking && window.SpeakingApp) window.SpeakingApp.route();
+  }
+
+  function setupMode() {
+    document.querySelectorAll("[data-mode]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var mode = btn.getAttribute("data-mode");
+        if (mode === "speaking") {
+          if (currentMode() !== "speaking") location.hash = "#speak";
+          else applyMode("speaking");
+          return;
+        }
+        if (currentMode() === "speaking") {
+          history.pushState(null, "", location.pathname + location.search);
+        }
+        applyMode("cards");
+      });
+    });
+    window.addEventListener("hashchange", function () {
+      applyMode(currentMode());
+    });
+    applyMode(currentMode());
+  }
+
   function boot() {
     var cfg = window.GhSync && window.GhSync.readConfig ? window.GhSync.readConfig() : null;
     setStatus(cfg ? "Loading decks…" : "Loading decks on this phone…");
@@ -872,6 +944,7 @@
       }
       fillDeckSelect();
       renderDeckList();
+      applyDemoStory();
       applyTitles();
       paintHome();
       if (!slug || library.decks[slug]) {
@@ -899,6 +972,26 @@
       e.stopPropagation();
       toggleFullscreen();
     });
+    var karaokeBtn = $("karaoke-btn");
+    if (karaokeBtn) {
+      karaokeBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var card = currentCard();
+        if (!card || !window.KaraokeView) return;
+        stopSpeech();
+        KaraokeView.openCard({
+          card: card,
+          row: overlayRow(card),
+          revealed: session.revealed,
+          onReveal: function () { reveal(); },
+          onRate: function (which) {
+            if (which === "known") markKnown();
+            else rate("good");
+          },
+        });
+      });
+    }
+    setupMode();
     var autoLabel = $("auto-read-label");
     var autoBox = $("auto-read");
     if (speechOk() && autoLabel && autoBox && window.CardOverlay) {

@@ -221,7 +221,7 @@ var merged = Hub.missingItems(baseSources(), today, 20).items;
 assert.strictEqual(itemById(merged, "meals").href, "/health/nutrition/#" + today);
 assert.strictEqual(itemById(merged, "training").href, "/health/training/");
 assert.strictEqual(itemById(Hub.missingItems(withMeal, today, 12).items, "food").href, "/health/nutrition/");
-assert.strictEqual(itemById(merged, "speaking").href, "/speaking-analysis/");
+assert.strictEqual(itemById(merged, "speaking").href, "/audio-flashcards/#speak");
 assert.strictEqual(itemById(merged, "wiki"), null);
 
 // 11. Greeting from the Lisbon hour.
@@ -371,7 +371,7 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/health/training/",
   "/health/nutrition/",
   "/career/",
-  "/speaking-analysis/",
+  "/audio-flashcards/",
   "/job-hunt/",
   "/Resume/",
   "/journal/",
@@ -403,7 +403,9 @@ assert.strictEqual(html.indexOf('data-tile="career"'), -1);
 assert.strictEqual(html.indexOf('data-tile="aws"'), -1);
 assert.ok(html.indexOf('data-tile="study" href="/wiki-flashcards/"') !== -1);
 assert.ok(html.indexOf('data-tile="health" href="/health/"') !== -1);
-assert.ok(html.indexOf('data-tile="speaking" href="https://dong-xuyong.github.io/speaking-analysis/"') !== -1);
+assert.ok(html.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
+assert.strictEqual(html.indexOf('data-tile="audio"'), -1);
+assert.strictEqual(html.indexOf("speaking-analysis"), -1);
 assert.strictEqual(html.indexOf('data-tile="career" href="/career/"'), -1);
 var detailTags = html.match(/<details\b[^>]*>/gi) || [];
 assert.ok(detailTags.length >= 1);
@@ -422,10 +424,9 @@ while ((tileMatch = tileRe.exec(html))) tileOrder.push(tileMatch[1]);
 assert.deepStrictEqual(tileOrder, [
   "wiki-insights",
   "study",
-  "audio",
+  "speaking",
   "health",
   "music",
-  "speaking",
   "mandarin",
   "referee",
   "compass",
@@ -433,8 +434,9 @@ assert.deepStrictEqual(tileOrder, [
   "swipe-jobs",
   "year-review",
 ]);
-assert.ok(html.indexOf('data-tile="audio" href="/audio-flashcards/"') !== -1);
-assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Cards</a>') !== -1);
+assert.ok(html.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
+assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</a>') !== -1);
+assert.strictEqual(html.indexOf(">Cards<"), -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Cards</a>'), -1);
 assert.strictEqual(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"'), -1);
@@ -477,7 +479,7 @@ assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=23") !== -1);
+assert.ok(html.indexOf("hub.js?v=24") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
@@ -505,7 +507,7 @@ assert.ok(aroundHref("/health/training/").indexOf("💚") !== -1);
 assert.ok(aroundHref("/health/nutrition/").indexOf("💚") !== -1);
 assert.ok(aroundHref("/job-hunt/").indexOf('data-area="career"') !== -1);
 assert.ok(aroundHref("/Resume/").indexOf('data-area="career"') !== -1);
-assert.ok(aroundHref("/speaking-analysis/").indexOf('data-area="career"') !== -1);
+assert.ok(aroundHref("/audio-flashcards/").indexOf('data-area="speaking"') !== -1);
 assert.ok(aroundHref("/job-hunt/").indexOf("💼") !== -1);
 assert.ok(aroundHref("/Resume/").indexOf("💼") !== -1);
 assert.strictEqual(Hub.rowVisual("training").area, "health");
