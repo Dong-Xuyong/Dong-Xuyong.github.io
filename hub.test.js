@@ -400,6 +400,7 @@ assert.strictEqual(html.indexOf("/gsi-study/"), -1);
 });
 assert.strictEqual(html.indexOf('data-tile="journal"'), -1);
 assert.strictEqual(html.indexOf('data-tile="career"'), -1);
+assert.strictEqual(html.indexOf('data-tile="aws"'), -1);
 assert.ok(html.indexOf('data-tile="study" href="/wiki-flashcards/"') !== -1);
 assert.ok(html.indexOf('data-tile="health" href="/health/"') !== -1);
 assert.ok(html.indexOf('data-tile="speaking" href="https://dong-xuyong.github.io/speaking-analysis/"') !== -1);
@@ -422,7 +423,6 @@ assert.deepStrictEqual(tileOrder, [
   "wiki-insights",
   "study",
   "audio",
-  "aws",
   "health",
   "music",
   "speaking",
@@ -437,7 +437,7 @@ assert.ok(html.indexOf('data-tile="audio" href="/audio-flashcards/"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎧</span>Cards</a>') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Cards</a>'), -1);
-assert.ok(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"') !== -1);
+assert.strictEqual(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"'), -1);
 assert.ok(html.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"><span class="row-emoji" aria-hidden="true">☁️</span>AWS</a>') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS</a>'), -1);
