@@ -5,6 +5,14 @@
   var WEEK_COUNT = 52;
   var GOALS = ["thesis", "training", "applications", "mood"];
   var GOAL_LABELS = { thesis: "Thesis", training: "Training", applications: "Applications", mood: "Mood" };
+  var GROWTH_KEYS = ["people", "places", "learned"];
+  var GROWTH_LABELS = { people: "People met", places: "Places visited", learned: "Things learned" };
+  var GROWTH_EMPTY = {
+    people: "No confirmed new people logged yet — add a line in your evening journal to track people, places & things learned",
+    places: "No confirmed new places logged yet — add a line in your evening journal to track people, places & things learned",
+    learned: "No confirmed new things logged yet — add a line in your evening journal to track people, places & things learned",
+  };
+  var GROWTH_DRAFT = "Draft / unconfirmed";
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var CACHE_KEY = "year-review-v2-cache";
 
@@ -455,6 +463,159 @@
     return { plus: plus, minus: minus, blank: WEEK_COUNT - plus - minus };
   }
 
+  function growthCount(value) {
+    if (typeof value !== "number" || !isFinite(value) || value < 0) return 0;
+    return value;
+  }
+
+  function growthPhrase(count, one, many) {
+    return count + " " + (count === 1 ? one : many);
+  }
+
+  function weekSortKey(week) {
+    var match = typeof week === "string" ? /^(\d{4})-W(\d{1,2})$/.exec(week) : null;
+    if (!match) return null;
+    return (+match[1]) * 100 + (+match[2]);
+  }
+
+  function growthItem(raw, index) {
+    var name;
+    var date;
+    var draft;
+    if (!isRecord(raw)) return null;
+    name = typeof raw.name === "string" ? raw.name.trim() : "";
+    if (!name) return null;
+    date = parseDay(raw.date) ? raw.date : "";
+    draft = raw.confirmed === false;
+    return {
+      name: name,
+      date: date,
+      dateLabel: date ? formatDay(date) : "",
+      week: typeof raw.week === "string" ? raw.week.trim() : "",
+      note: typeof raw.note === "string" ? raw.note.trim() : "",
+      confirmed: raw.confirmed !== false,
+      draft: draft,
+      badge: draft ? GROWTH_DRAFT : "",
+      order: index,
+    };
+  }
+
+  function compareGrowthItems(a, b) {
+    var aw = weekSortKey(a.week);
+    var bw = weekSortKey(b.week);
+    if (aw != null && bw != null && aw !== bw) return bw - aw;
+    if (aw != null && bw == null) return -1;
+    if (aw == null && bw != null) return 1;
+    if (a.date !== b.date) {
+      if (!a.date) return 1;
+      if (!b.date) return -1;
+      return a.date < b.date ? 1 : -1;
+    }
+    return a.order - b.order;
+  }
+
+  function groupGrowthItems(items) {
+    var sorted = items.slice().sort(compareGrowthItems);
+    var groups = [];
+    var index = Object.create(null);
+    sorted.forEach(function (item) {
+      var key = item.week || "Undated";
+      if (index[key] == null) {
+        index[key] = groups.length;
+        groups.push({ week: key, items: [] });
+      }
+      groups[index[key]].items.push(item);
+    });
+    return groups;
+  }
+
+  // Read-only view of the optional top-level growth log. Counts stay confirmed-only
+  // (confirmed !== false). The raw object is left untouched so week saves can round-trip it.
+  function growthModel(raw, options) {
+    var showUnconfirmed = !!(options && options.showUnconfirmed);
+    var missing = !isRecord(raw);
+    var source = missing ? {} : raw;
+    var categoriesRaw = isRecord(source.categories) ? source.categories : {};
+    var weeklyRaw = isRecord(source.weekly) ? source.weekly : {};
+    var unconfirmedTotal = 0;
+    var weekly = [];
+    var max = 0;
+    var categories = GROWTH_KEYS.map(function (key) {
+      var bucket = isRecord(categoriesRaw[key]) ? categoriesRaw[key] : {};
+      var rawItems = Array.isArray(bucket.items) ? bucket.items : [];
+      var confirmedItems = [];
+      var draftItems = [];
+      rawItems.forEach(function (item, index) {
+        var row = growthItem(item, index);
+        if (!row) return;
+        if (row.confirmed) confirmedItems.push(row);
+        else draftItems.push(row);
+      });
+      unconfirmedTotal += draftItems.length;
+      return {
+        key: key,
+        label: GROWTH_LABELS[key],
+        confirmedCount: confirmedItems.length,
+        unconfirmedCount: draftItems.length,
+        empty: confirmedItems.length === 0,
+        emptyMessage: GROWTH_EMPTY[key],
+        groups: groupGrowthItems(showUnconfirmed ? confirmedItems.concat(draftItems) : confirmedItems),
+      };
+    });
+    Object.keys(weeklyRaw).forEach(function (week) {
+      var sort = weekSortKey(week);
+      var row;
+      var people;
+      var places;
+      var learned;
+      if (sort == null) return;
+      row = isRecord(weeklyRaw[week]) ? weeklyRaw[week] : {};
+      people = growthCount(row.people);
+      places = growthCount(row.places);
+      learned = growthCount(row.learned);
+      weekly.push({
+        week: week,
+        sort: sort,
+        people: people,
+        places: places,
+        learned: learned,
+        total: people + places + learned,
+      });
+    });
+    weekly.sort(function (a, b) {
+      return a.sort - b.sort || (a.week < b.week ? -1 : a.week > b.week ? 1 : 0);
+    });
+    weekly.forEach(function (row) { if (row.total > max) max = row.total; });
+    weekly.forEach(function (row) {
+      var match = /^(\d{4})-W(\d{1,2})$/.exec(row.week);
+      var num = match[2];
+      if (num.length < 2) num = "0" + num;
+      row.weekLabel = "W" + num;
+      row.height = max > 0 ? Math.round((row.total / max) * 100) : 0;
+      row.ariaLabel = row.week + ": " +
+        growthPhrase(row.people, "person", "people") + ", " +
+        growthPhrase(row.places, "place", "places") + ", " +
+        growthPhrase(row.learned, "thing learned", "things learned");
+      row.segments = GROWTH_KEYS.map(function (key) {
+        return { key: key, count: row[key], share: row.total ? row[key] / row.total : 0 };
+      });
+      delete row.sort;
+    });
+    return {
+      missing: missing,
+      notes: !missing && typeof source.notes === "string" ? source.notes.trim() : "",
+      unconfirmedTotal: unconfirmedTotal,
+      showUnconfirmed: showUnconfirmed,
+      toggleLabel: unconfirmedTotal
+        ? (showUnconfirmed ? "Hide unconfirmed" : "Show unconfirmed (" + unconfirmedTotal + ")")
+        : "",
+      weeklyMax: max,
+      weekly: weekly,
+      stripLabel: weekly.map(function (row) { return row.ariaLabel; }).join(". "),
+      categories: categories,
+    };
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -474,6 +635,10 @@
     var state = normalize(null);
     var selected = currentWeek();
     var saving = false;
+    var view = root.location && (root.location.hash === "#growth" || /(?:^|[?&])view=growth(?:&|$)/.test(root.location.search || ""))
+      ? "growth" : "weeks";
+    var showUnconfirmed = false;
+    var openCats = { people: true, places: true, learned: false };
     if (!review || !grid || review.getAttribute("data-ready") === "1") return;
     review.setAttribute("data-ready", "1");
 
@@ -551,11 +716,161 @@
       });
     }
 
+    function applyView() {
+      var growthOn = view === "growth";
+      var growth = document.getElementById("growth");
+      var weeksBtn = document.getElementById("view-weeks");
+      var growthBtn = document.getElementById("view-growth");
+      review.hidden = growthOn;
+      if (growth) growth.hidden = !growthOn;
+      if (weeksBtn) weeksBtn.setAttribute("aria-selected", growthOn ? "false" : "true");
+      if (growthBtn) growthBtn.setAttribute("aria-selected", growthOn ? "true" : "false");
+    }
+
+    function setView(next) {
+      var base;
+      var url;
+      var current;
+      view = next === "growth" ? "growth" : "weeks";
+      applyView();
+      if (root.history && root.location) {
+        base = root.location.pathname + root.location.search;
+        url = base + (view === "growth" ? "#growth" : "");
+        current = root.location.pathname + root.location.search + root.location.hash;
+        if (current !== url) root.history.pushState({ yrView: view }, "", url);
+      }
+      if (root.scrollTo) root.scrollTo(0, 0);
+    }
+
+    function renderGrowthLists(model) {
+      var host = document.getElementById("growth-lists");
+      if (!host) return;
+      host.textContent = "";
+      model.categories.forEach(function (cat) {
+        var section = el("section", "dx-card yr-card yr-growth-cat");
+        var head = el("div", "yr-section-head");
+        var visible = 0;
+        var details;
+        var summary;
+        section.id = "growth-cat-" + cat.key;
+        head.appendChild(el("h2", "", cat.label));
+        head.appendChild(el("span", "yr-growth-total", String(cat.confirmedCount)));
+        section.appendChild(head);
+        cat.groups.forEach(function (group) { visible += group.items.length; });
+        if (!visible) {
+          section.appendChild(el("p", "yr-growth-empty", cat.emptyMessage));
+          host.appendChild(section);
+          return;
+        }
+        details = document.createElement("details");
+        details.className = "yr-growth-details";
+        details.setAttribute("data-cat", cat.key);
+        if (openCats[cat.key]) details.open = true;
+        summary = document.createElement("summary");
+        summary.textContent = visible === 1 ? "1 entry" : visible + " entries";
+        details.appendChild(summary);
+        cat.groups.forEach(function (group) {
+          var list = el("ul", "yr-growth-items");
+          details.appendChild(el("h3", "yr-growth-week", group.week));
+          group.items.forEach(function (item) {
+            var li = el("li", item.draft ? "yr-growth-item is-draft" : "yr-growth-item");
+            var name = el("p", "yr-growth-name", item.name);
+            var meta = [];
+            if (item.badge) name.appendChild(el("span", "yr-draft", item.badge));
+            li.appendChild(name);
+            if (item.dateLabel) meta.push(item.dateLabel);
+            if (item.week) meta.push(item.week);
+            if (meta.length) li.appendChild(el("p", "yr-growth-meta", meta.join(" · ")));
+            if (item.note) li.appendChild(el("p", "yr-growth-note", item.note));
+            list.appendChild(li);
+          });
+          details.appendChild(list);
+        });
+        section.appendChild(details);
+        host.appendChild(section);
+      });
+    }
+
+    function renderGrowth() {
+      var cards = document.getElementById("growth-cards");
+      var weeklyHost = document.getElementById("growth-weekly");
+      var notes = document.getElementById("growth-notes");
+      var toggle = document.getElementById("growth-unconfirmed");
+      var model;
+      if (!cards || !weeklyHost) return;
+      model = growthModel(state.growth, { showUnconfirmed: showUnconfirmed });
+      cards.textContent = "";
+      model.categories.forEach(function (cat) {
+        var button = el("button", "yr-growth-card");
+        var count = el("strong", "", String(cat.confirmedCount));
+        button.type = "button";
+        button.setAttribute("data-growth-cat", cat.key);
+        button.setAttribute("aria-label", cat.label + ", " + cat.confirmedCount + " confirmed");
+        count.setAttribute("data-growth-count", cat.key);
+        button.appendChild(count);
+        button.appendChild(el("span", "", cat.label));
+        cards.appendChild(button);
+      });
+      if (toggle) {
+        toggle.hidden = !model.toggleLabel;
+        toggle.setAttribute("aria-pressed", model.showUnconfirmed ? "true" : "false");
+        toggle.textContent = model.toggleLabel;
+      }
+      weeklyHost.textContent = "";
+      if (!model.weekly.length) {
+        weeklyHost.appendChild(el("p", "yr-muted", "No weekly counts yet."));
+      } else {
+        var legend = el("div", "yr-growth-legend");
+        var strip = el("div", "yr-growth-strip");
+        weeklyHost.appendChild(el("p", "yr-eyebrow", "Confirmed per week"));
+        GROWTH_KEYS.forEach(function (key) {
+          var item = el("span", "");
+          var swatch = el("i", "yr-growth-swatch yr-growth-swatch--" + key);
+          swatch.setAttribute("aria-hidden", "true");
+          item.appendChild(swatch);
+          item.appendChild(document.createTextNode(GROWTH_LABELS[key]));
+          legend.appendChild(item);
+        });
+        weeklyHost.appendChild(legend);
+        strip.setAttribute("role", "img");
+        strip.setAttribute("aria-label", model.stripLabel);
+        model.weekly.forEach(function (week) {
+          var col = el("div", "yr-growth-col");
+          var plot = el("div", "yr-growth-plot");
+          var stack = el("div", week.total ? "yr-growth-stack" : "yr-growth-stack is-empty");
+          col.setAttribute("aria-hidden", "true");
+          stack.style.height = (week.total ? Math.max(8, Math.round((week.height / 100) * 72)) : 3) + "px";
+          if (week.total) {
+            week.segments.forEach(function (seg) {
+              var bar;
+              if (!seg.count) return;
+              bar = el("span", "yr-growth-seg yr-growth-seg--" + seg.key);
+              bar.style.flexGrow = String(seg.count);
+              bar.style.flexBasis = "0";
+              stack.appendChild(bar);
+            });
+          }
+          plot.appendChild(stack);
+          col.appendChild(plot);
+          col.appendChild(el("span", "yr-growth-tick", week.weekLabel));
+          strip.appendChild(col);
+        });
+        weeklyHost.appendChild(strip);
+      }
+      if (notes) {
+        notes.hidden = !model.notes;
+        notes.textContent = model.notes;
+      }
+      renderGrowthLists(model);
+    }
+
     function paint() {
       renderThisWeek();
       renderGrid();
       renderLists();
       renderExperiment();
+      renderGrowth();
+      applyView();
     }
 
     function openSheet(n) {
@@ -630,7 +945,26 @@
 
     document.addEventListener("click", function (event) {
       var target = event.target.closest && event.target.closest("button, [data-week], [data-edit-list]");
+      var catKey;
+      var catNode;
       if (!target) return;
+      if (target.id === "view-weeks" || target.id === "view-growth") {
+        setView(target.id === "view-growth" ? "growth" : "weeks");
+        return;
+      }
+      if (target.id === "growth-unconfirmed") {
+        showUnconfirmed = !showUnconfirmed;
+        renderGrowth();
+        return;
+      }
+      if (target.hasAttribute("data-growth-cat")) {
+        catKey = target.getAttribute("data-growth-cat");
+        openCats[catKey] = true;
+        renderGrowth();
+        catNode = document.getElementById("growth-cat-" + catKey);
+        if (catNode && catNode.scrollIntoView) catNode.scrollIntoView({ block: "start" });
+        return;
+      }
       if (target.hasAttribute("data-week")) return openSheet(+target.getAttribute("data-week"));
       if (target.id === "sheet-close" || target.id === "sheet-backdrop") return closeSheet();
       if (target.id === "sheet-override") return showOverride();
@@ -701,8 +1035,25 @@
       if (event.key === "Escape" && !document.getElementById("week-sheet").hidden) closeSheet();
     });
 
+    var growthLists = document.getElementById("growth-lists");
+    if (growthLists) {
+      growthLists.addEventListener("toggle", function (event) {
+        var key = event.target && event.target.getAttribute && event.target.getAttribute("data-cat");
+        if (key) openCats[key] = !!event.target.open;
+      }, true);
+    }
+    if (root.addEventListener) {
+      root.addEventListener("popstate", function () {
+        view = root.location && root.location.hash === "#growth" ? "growth" : "weeks";
+        applyView();
+      });
+    }
+
     paint();
-    review.hidden = false;
+    if (view === "growth" && root.scrollTo) {
+      root.scrollTo(0, 0);
+      if (root.setTimeout) root.setTimeout(function () { root.scrollTo(0, 0); }, 0);
+    }
     var cfg = root.GhSync && root.GhSync.readConfig ? root.GhSync.readConfig() : null;
     if (!cfg || !root.GhSync || typeof root.GhSync.fetchJson !== "function") {
       status("Sync is off on this device");
@@ -750,6 +1101,7 @@
     goalDots: goalDots,
     signalText: signalText,
     summary: summary,
+    growthModel: growthModel,
   };
 
   root.YearReview = api;

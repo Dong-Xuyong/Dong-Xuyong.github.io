@@ -197,6 +197,196 @@ test("null goal checks render as accessible hollow dots", function () {
   assert.match(css, /\.yr-goal-dot--empty\s*\{[^}]*border:[^}]*background:\s*transparent/s);
 });
 
+var PEOPLE_EMPTY = "No confirmed new people logged yet — add a line in your evening journal to track people, places & things learned";
+
+function flatGrowth(category) {
+  return category.groups.reduce(function (all, group) {
+    return all.concat(group.items);
+  }, []);
+}
+
+function growthFixture() {
+  return {
+    updatedAt: "2026-12-17T15:46:26+00:00",
+    source: "auto",
+    notes: "Only confirmed items are counted.",
+    categories: {
+      people: {
+        label: "New people met",
+        items: [
+          { date: "2026-06-18", week: "2026-W25", name: "  ", note: "blank", confirmed: false },
+          { date: "2026-06-18", week: "2026-W25", name: "Vin", note: "Unclear if new", source: "journal", confirmed: false },
+          { date: "2026-09-23", week: "2026-W39", name: "Interview panel", note: "Names not written down", confirmed: false },
+        ],
+      },
+      places: {
+        label: "New places visited",
+        items: [
+          { date: "2026-04-22", week: "2026-W17", name: "City library", note: "First visit", confirmed: true },
+          { date: "2026-10-05", week: "2026-W41", name: "São Mamede", note: "Finished a 10 km", confirmed: true },
+          { date: "2026-10-10", week: "2026-W41", name: "Famalicão", note: "Evening match", confirmed: true },
+          { date: "2026-11-28", week: "2026-W48", name: "The Build Room", note: "Planned, not confirmed", confirmed: false },
+          { date: "2026-10-02", week: "2026-W40", name: "Riverside hall", note: "A late gala" },
+        ],
+      },
+      learned: {
+        label: "New things learned",
+        items: [
+          { date: "2026-07-20", week: "2026-W30", name: "Mandarin", note: "Word tracking started", confirmed: true },
+          { date: "not-a-date", week: "2026-W45", name: "Cloud notes", note: "EC2 billing", confirmed: true },
+        ],
+      },
+    },
+    weekly: {
+      "2026-W41": { people: 0, places: 2, learned: 0 },
+      soon: { people: 9, places: 9, learned: 9 },
+      "2026-W17": { people: 0, places: 1, learned: 0 },
+      "2026-W25": { people: 0, places: 0, learned: 0 },
+      "2026-W30": { people: 0, places: 0, learned: 1 },
+      "2026-W40": { people: "1", places: 1, learned: -3 },
+      "2026-W48": { people: 0, places: 0, learned: 0 },
+    },
+  };
+}
+
+test("growth counts confirmed items only and hides drafts until asked", function () {
+  var raw = growthFixture();
+  var snapshot = JSON.parse(JSON.stringify(raw));
+  var model = YearReview.growthModel(raw);
+  var people = model.categories[0];
+  var places = model.categories[1];
+  var learned = model.categories[2];
+  var shown;
+  assert.deepEqual(raw, snapshot);
+  assert.equal(model.missing, false);
+  assert.equal(people.label, "People met");
+  assert.equal(people.confirmedCount, 0);
+  assert.equal(people.unconfirmedCount, 2);
+  assert.equal(people.empty, true);
+  assert.equal(people.emptyMessage, PEOPLE_EMPTY);
+  assert.deepEqual(flatGrowth(people), []);
+  assert.equal(places.confirmedCount, 4);
+  assert.equal(places.unconfirmedCount, 1);
+  assert.equal(places.empty, false);
+  assert.deepEqual(flatGrowth(places).map(function (item) { return item.name; }), [
+    "Famalicão", "São Mamede", "Riverside hall", "City library",
+  ]);
+  assert.equal(flatGrowth(places)[0].dateLabel, "10 Oct");
+  assert.equal(flatGrowth(places)[0].week, "2026-W41");
+  assert.equal(flatGrowth(places)[0].note, "Evening match");
+  assert.equal(flatGrowth(places)[0].badge, "");
+  assert.equal(places.groups[0].week, "2026-W41");
+  assert.equal(learned.confirmedCount, 2);
+  assert.equal(flatGrowth(learned)[0].name, "Cloud notes");
+  assert.equal(flatGrowth(learned)[0].dateLabel, "");
+  assert.equal(flatGrowth(learned)[0].week, "2026-W45");
+  assert.equal(model.unconfirmedTotal, 3);
+  assert.equal(model.toggleLabel, "Show unconfirmed (3)");
+
+  shown = YearReview.growthModel(raw, { showUnconfirmed: true });
+  assert.equal(shown.categories[0].confirmedCount, 0);
+  assert.equal(shown.categories[0].empty, true);
+  assert.equal(shown.toggleLabel, "Hide unconfirmed");
+  assert.deepEqual(flatGrowth(shown.categories[0]).map(function (item) {
+    return item.name + "|" + item.badge;
+  }), ["Interview panel|Draft / unconfirmed", "Vin|Draft / unconfirmed"]);
+  assert.equal(flatGrowth(shown.categories[1]).some(function (item) { return item.name === "The Build Room"; }), true);
+  assert.equal(flatGrowth(shown.categories[0])[1].date, "2026-06-18");
+  assert.equal(flatGrowth(shown.categories[0])[1].note, "Unclear if new");
+});
+
+test("weekly strip renders growth.weekly without counting drafts", function () {
+  var model = YearReview.growthModel(growthFixture());
+  assert.deepEqual(model.weekly.map(function (week) {
+    return [week.week, week.weekLabel, week.people, week.places, week.learned, week.total, week.height];
+  }), [
+    ["2026-W17", "W17", 0, 1, 0, 1, 50],
+    ["2026-W25", "W25", 0, 0, 0, 0, 0],
+    ["2026-W30", "W30", 0, 0, 1, 1, 50],
+    ["2026-W40", "W40", 0, 1, 0, 1, 50],
+    ["2026-W41", "W41", 0, 2, 0, 2, 100],
+    ["2026-W48", "W48", 0, 0, 0, 0, 0],
+  ]);
+  assert.equal(model.weeklyMax, 2);
+  assert.equal(model.weekly[4].segments[1].share, 1);
+  assert.equal(model.weekly[4].ariaLabel, "2026-W41: 0 people, 2 places, 0 things learned");
+  assert.equal(model.weekly[0].ariaLabel, "2026-W17: 0 people, 1 place, 0 things learned");
+  assert.equal(model.weekly[2].ariaLabel, "2026-W30: 0 people, 0 places, 1 thing learned");
+  assert.match(model.stripLabel, /2026-W17: 0 people, 1 place, 0 things learned\. 2026-W25:/);
+  assert.equal(model.weekly.some(function (week) { return week.week === "soon"; }), false);
+  assert.equal(model.weekly.filter(function (week) { return week.week === "2026-W25"; })[0].people, 0);
+  assert.equal(model.weekly.filter(function (week) { return week.week === "2026-W48"; })[0].places, 0);
+});
+
+test("missing or broken growth does not invent entries or break weeks", function () {
+  var state = YearReview.normalize(file([row(1, "auto", STAMP_1, { mark: "+", note: "Gym" })]));
+  var model = YearReview.growthModel(state.growth);
+  var weird;
+  var emptyLog;
+  assert.equal(model.missing, true);
+  assert.equal(model.toggleLabel, "");
+  assert.equal(model.stripLabel, "");
+  assert.deepEqual(model.weekly, []);
+  assert.equal(model.categories.length, 3);
+  assert.deepEqual(model.categories.map(function (cat) { return cat.confirmedCount; }), [0, 0, 0]);
+  assert.equal(model.categories[0].empty, true);
+  assert.equal(model.categories[0].emptyMessage, PEOPLE_EMPTY);
+  assert.equal(model.categories[1].emptyMessage.indexOf("No confirmed new places logged yet"), 0);
+  assert.equal(Object.hasOwn(YearReview.serialize(state, STAMP_1), "growth"), false);
+  assert.equal(state.weeks.length, 52);
+  assert.equal(state.weeks[0].note, "Gym");
+
+  weird = YearReview.normalize({ weeks: [{ n: 2, mark: "-", note: "Hard" }], growth: "later" });
+  assert.equal(weird.weeks[1].mark, "-");
+  assert.equal(weird.weeks[1].note, "Hard");
+  assert.equal(YearReview.growthModel(weird.growth).missing, true);
+  assert.equal(YearReview.serialize(weird, STAMP_1).growth, "later");
+
+  emptyLog = YearReview.growthModel({ categories: null, weekly: { "2026-W01": null, nope: { people: 4 } } });
+  assert.equal(emptyLog.missing, false);
+  assert.equal(emptyLog.categories[2].empty, true);
+  assert.equal(emptyLog.weekly.length, 1);
+  assert.equal(emptyLog.weekly[0].people, 0);
+  assert.equal(emptyLog.weekly[0].total, 0);
+  assert.equal(emptyLog.weekly[0].height, 0);
+});
+
+test("a week override save keeps the growth log intact", function () {
+  var raw = file([row(4, "auto", STAMP_1, { mark: "+", note: "Gym" })]);
+  var state;
+  var payload;
+  raw.growth = growthFixture();
+  state = YearReview.overrideWeek(YearReview.normalize(raw), 4, "-", "Hard week", STAMP_2);
+  payload = YearReview.prepareSave(state, raw, STAMP_2);
+  assert.equal(payload.weeks.length, 52);
+  assert.equal(payload.weeks[3].source, "dong");
+  assert.equal(payload.weeks[3].note, "Hard week");
+  assert.equal(payload.weeks[3].mark, "-");
+  assert.deepEqual(payload.growth, raw.growth);
+  assert.equal(payload.growth.categories.people.items[1].confirmed, false);
+});
+
+test("growth view sits beside the week overview", function () {
+  var html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  var script = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
+  var css = fs.readFileSync(path.join(__dirname, "app.css"), "utf8");
+  var reviewChunk = html.slice(html.indexOf('id="review"'), html.indexOf('id="growth"'));
+  assert.match(html, /id="view-weeks"[^>]*>Weeks</);
+  assert.match(html, /id="view-growth"[^>]*>Growth</);
+  assert.match(html, /id="growth-cards"/);
+  assert.match(html, /id="growth-weekly"/);
+  assert.match(html, /id="growth-unconfirmed"/);
+  assert.match(html, /id="weeks"/);
+  assert.match(html, /id="this-week-goals"/);
+  assert.equal(reviewChunk.indexOf("growth-cards"), -1);
+  assert.match(script, /No confirmed new people logged yet — add a line in your evening journal to track people, places & things learned/);
+  assert.match(script, /Show unconfirmed \(/);
+  assert.match(script, /Draft \/ unconfirmed/);
+  assert.match(css, /\.yr-growth-strip\s*\{/);
+  assert.match(css, /\.yr-draft\s*\{/);
+  assert.match(css, /\.yr-growth-empty\s*\{/);
+});
+
 test("page is read-mostly and keeps sync, title link, and theme controls", function () {
   var html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   var script = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");

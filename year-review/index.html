@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
   <link rel="stylesheet" href="/ui/shell.css?v=3" />
-  <link rel="stylesheet" href="app.css?v=2" />
+  <link rel="stylesheet" href="app.css?v=3" />
   <script src="/dong-ui/theme.js?v=6"></script>
 </head>
 <body class="dx">
@@ -22,8 +22,12 @@
   </header>
 
   <main class="dx-main yr-main">
+    <div class="dx-tabs yr-switch" role="tablist" aria-label="Year review views">
+      <button type="button" id="view-weeks" role="tab" aria-selected="true" aria-controls="review">Weeks</button>
+      <button type="button" id="view-growth" role="tab" aria-selected="false" aria-controls="growth">Growth</button>
+    </div>
     <p id="sync-status" class="yr-status" role="status">Loading…</p>
-    <div id="review" hidden>
+    <div id="review" role="tabpanel" aria-labelledby="view-weeks" hidden>
       <section class="dx-card yr-card yr-now" aria-labelledby="this-week-title">
         <div class="yr-section-head">
           <div>
@@ -84,6 +88,18 @@
         </div>
       </section>
     </div>
+    <div id="growth" role="tabpanel" aria-labelledby="view-growth" hidden>
+      <section class="dx-card yr-card yr-growth-hero" aria-labelledby="growth-title">
+        <p class="yr-eyebrow">This year</p>
+        <h2 id="growth-title">Growth</h2>
+        <p class="yr-growth-lead">People you met, places you went, and things you learned.</p>
+        <div id="growth-cards" class="yr-growth-cards"></div>
+        <button type="button" id="growth-unconfirmed" class="yr-unconfirmed" hidden aria-pressed="false">Show unconfirmed</button>
+        <div id="growth-weekly" class="yr-growth-weekly"></div>
+        <p id="growth-notes" class="yr-muted yr-growth-notes" hidden></p>
+      </section>
+      <div id="growth-lists"></div>
+    </div>
   </main>
 
   <div id="week-sheet" class="yr-sheet" hidden aria-hidden="true">
@@ -137,6 +153,6 @@
   </div>
 
   <script src="/dong-ui/gh-sync.js?v=3"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
