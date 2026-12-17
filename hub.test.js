@@ -390,6 +390,7 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/afbraga-flashcards/",
   "/wiki-library/",
   "/law-wiki/",
+  "/notes/",
 ].forEach(function (href) {
   assert.ok(html.indexOf('href="' + href + '"') !== -1, href);
 });
@@ -422,6 +423,7 @@ var tileRe = /data-tile="([^"]+)"/g;
 var tileMatch;
 while ((tileMatch = tileRe.exec(html))) tileOrder.push(tileMatch[1]);
 assert.deepStrictEqual(tileOrder, [
+  "notes",
   "wiki-insights",
   "study",
   "speaking",
@@ -434,6 +436,9 @@ assert.deepStrictEqual(tileOrder, [
   "swipe-jobs",
   "year-review",
 ]);
+assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
+assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>') !== -1);
+assert.ok(html.indexOf("assets/art/notes.svg") !== -1);
 assert.ok(html.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</a>') !== -1);
 assert.strictEqual(html.indexOf(">Cards<"), -1);
@@ -472,7 +477,7 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=29") !== -1);
+assert.ok(html.indexOf("styles.css?v=30") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);

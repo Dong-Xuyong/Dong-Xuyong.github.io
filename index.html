@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="dong-ui/theme.css?v=5" />
-  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="styles.css?v=30" />
   <style>
     .boot {
       position: fixed;
@@ -68,6 +68,13 @@
     <div id="missions" class="missions" hidden aria-label="Pendentes"></div>
 
     <nav class="tiles" aria-label="Main apps">
+      <a class="tile" data-tile="notes" href="/notes/" data-area="notes">
+        <img class="tile-art" src="assets/art/notes.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">📝</span>Notes</span>
+        <span class="tile-copy">
+          <span class="tile-count">Open</span>
+        </span>
+      </a>
       <a class="tile" data-tile="wiki-insights" href="/wiki-flashcards/insights/" data-area="wiki-insights">
         <img class="tile-art" src="assets/art/wiki-insights.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">💡</span>Wiki</span>
@@ -170,6 +177,7 @@
         </section>
         <section data-area="daily">
           <h2>Daily</h2>
+          <a data-area="notes" href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>
           <a data-area="journal" href="/journal/"><span class="row-emoji" aria-hidden="true">📖</span>Journal</a>
           <a data-area="year-review" href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year Review</a>
           <a data-area="journal" href="/mirror/"><span class="row-emoji" aria-hidden="true">📖</span>Brief</a>
