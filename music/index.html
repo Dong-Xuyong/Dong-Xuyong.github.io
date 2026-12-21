@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="/dong-ui/theme.js?v=6"></script>
   <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <a class="skip-link" href="#view">Skip to content</a>
@@ -19,6 +19,7 @@
     <header id="topbar">
       <button id="back-btn" class="icon-btn" type="button" hidden aria-label="Back">&#8592;</button>
       <h1 class="topbar-heading"><a id="topbar-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Music</a></h1>
+      <button id="stats-open" class="icon-btn stats-btn" type="button" aria-label="Listening stats">Stats</button>
       <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
     </header>
     <div id="tools" class="tools">
@@ -38,6 +39,15 @@
         <button id="filters-close" type="button">Close</button>
       </div>
       <div id="sheet-body"></div>
+    </div>
+  </div>
+  <div id="stats-sheet" class="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="sheet-head">
+        <h2 id="stats-title">Listening stats</h2>
+        <button id="stats-close" type="button">Close</button>
+      </div>
+      <div id="stats-body"></div>
     </div>
   </div>
   <div class="mini" role="region" aria-label="Player">
@@ -60,6 +70,6 @@
       <button id="next" type="button">Next</button>
     </div>
   </div>
-  <script src="app.js?v=15"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

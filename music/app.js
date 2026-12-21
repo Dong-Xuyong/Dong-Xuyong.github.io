@@ -53,6 +53,9 @@
   var TEMPOS = ["<100 BPM", "100\u2013120 BPM", ">120 BPM"];
   var ENERGIES = ["low", "medium", "high"];
   var FILTER_KEY = "music-filters";
+  var FAV_KEY = "music-favorites";
+  var PLAYS_KEY = "music-plays";
+  var LIBRARY_KEY = "music-library";
 
   function blankFilters() {
     return { use: [], genre: [], moods: [], mood: [], playlist: [], artist: [], language: [], decade: [], tempo: [], energy: [] };
@@ -389,12 +392,14 @@
     return true;
   }
 
-  function applyFilters(entries, filters, query) {
+  function applyFilters(entries, filters, query, library) {
     var list = Array.isArray(entries) ? entries : [];
     var out = [];
     var i;
     for (i = 0; i < list.length; i++) {
-      if (matches(list[i], filters, query)) out.push(list[i]);
+      if (!matches(list[i], filters, query)) continue;
+      if (library && library.favoritesOnly && !isFavorite(list[i], library.favorites)) continue;
+      out.push(list[i]);
     }
     return out;
   }
@@ -584,6 +589,149 @@
     if (typeof entry.year === "number") out.push(String(entry.year));
     else if (entry.decade) out.push(entry.decade);
     return out;
+  }
+
+  // List cards hide the catalog "Liked" mood chip: the heart is the favorite state.
+  function cardTagLabels(entry) {
+    return tagLabels(entry).filter(function (label) { return label !== "Liked"; });
+  }
+
+  // Catalog Liked is the YouTube Music playlist name and the NetEase mood tag.
+  function catalogLiked(entry) {
+    var i;
+    if (!entry) return false;
+    for (i = 0; i < (entry.playlists || []).length; i++) {
+      if (entry.playlists[i] === "Liked") return true;
+    }
+    for (i = 0; i < (entry.moods || []).length; i++) {
+      if (entry.moods[i] === "Liked") return true;
+    }
+    return false;
+  }
+
+  function blankFavorites() {
+    return { added: {}, removed: {} };
+  }
+
+  function copyFlagMap(raw) {
+    var out = {};
+    var key;
+    if (!raw || typeof raw !== "object") return out;
+    for (key in raw) {
+      if (Object.prototype.hasOwnProperty.call(raw, key) && raw[key] && typeof key === "string" && key) {
+        out[key] = true;
+      }
+    }
+    return out;
+  }
+
+  function normalizeFavorites(raw) {
+    var next = blankFavorites();
+    if (!raw || typeof raw !== "object") return next;
+    next.added = copyFlagMap(raw.added);
+    next.removed = copyFlagMap(raw.removed);
+    return next;
+  }
+
+  function isFavorite(entry, favs) {
+    var state = normalizeFavorites(favs);
+    if (!entry || !entry.id) return false;
+    if (state.removed[entry.id]) return false;
+    if (state.added[entry.id]) return true;
+    return catalogLiked(entry);
+  }
+
+  function toggleFavoriteState(entry, favs) {
+    var next = normalizeFavorites(favs);
+    var id;
+    if (!entry || !entry.id) return next;
+    id = entry.id;
+    if (isFavorite(entry, next)) {
+      delete next.added[id];
+      if (catalogLiked(entry)) next.removed[id] = true;
+      else delete next.removed[id];
+    } else {
+      delete next.removed[id];
+      if (!catalogLiked(entry)) next.added[id] = true;
+      else delete next.added[id];
+    }
+    return next;
+  }
+
+  function favoriteCount(entries, favs) {
+    var list = Array.isArray(entries) ? entries : [];
+    var n = 0;
+    var i;
+    for (i = 0; i < list.length; i++) {
+      if (isFavorite(list[i], favs)) n += 1;
+    }
+    return n;
+  }
+
+  function playCountOf(plays, id) {
+    var n = plays && id ? plays[id] : 0;
+    if (typeof n !== "number" || !isFinite(n) || n < 1) return 0;
+    return Math.floor(n);
+  }
+
+  function copyPlays(plays) {
+    var out = {};
+    var key;
+    if (!plays || typeof plays !== "object") return out;
+    for (key in plays) {
+      if (!Object.prototype.hasOwnProperty.call(plays, key)) continue;
+      if (playCountOf(plays, key)) out[key] = playCountOf(plays, key);
+    }
+    return out;
+  }
+
+  // One play per track per play session. Re-clicking, pausing, or scrubbing
+  // the same song does not increment again until a different track starts.
+  function recordPlay(plays, session, id) {
+    var nextPlays = copyPlays(plays);
+    var nextSession = session && session.id === id
+      ? { id: session.id, counted: !!session.counted }
+      : { id: id || null, counted: false };
+    if (!id) return { plays: nextPlays, session: nextSession, counted: false };
+    if (nextSession.counted) return { plays: nextPlays, session: nextSession, counted: false };
+    nextPlays[id] = playCountOf(nextPlays, id) + 1;
+    nextSession.counted = true;
+    return { plays: nextPlays, session: nextSession, counted: true };
+  }
+
+  function listeningStats(entries, plays) {
+    var list = Array.isArray(entries) ? entries : [];
+    var counts = copyPlays(plays);
+    var total = 0;
+    var unique = 0;
+    var top = [];
+    var i;
+    var n;
+    for (i = 0; i < list.length; i++) {
+      n = playCountOf(counts, list[i] && list[i].id);
+      if (!n) continue;
+      total += n;
+      unique += 1;
+      top.push({ entry: list[i], plays: n, index: i });
+    }
+    top.sort(function (a, b) {
+      if (b.plays !== a.plays) return b.plays - a.plays;
+      return a.index - b.index;
+    });
+    return { totalPlays: total, uniqueTracks: unique, top: top };
+  }
+
+  function orderByPlays(entries, plays, on) {
+    var list = (entries || []).slice();
+    if (!on) return list;
+    list = list.map(function (entry, index) {
+      return { entry: entry, index: index, plays: playCountOf(plays, entry && entry.id) };
+    });
+    list.sort(function (a, b) {
+      if (b.plays !== a.plays) return b.plays - a.plays;
+      return a.index - b.index;
+    });
+    return list.map(function (item) { return item.entry; });
   }
 
 
@@ -1636,6 +1784,17 @@
     playlistEnded: playlistEnded,
     chipGroups: chipGroups,
     tagLabels: tagLabels,
+    cardTagLabels: cardTagLabels,
+    catalogLiked: catalogLiked,
+    blankFavorites: blankFavorites,
+    normalizeFavorites: normalizeFavorites,
+    isFavorite: isFavorite,
+    toggleFavoriteState: toggleFavoriteState,
+    favoriteCount: favoriteCount,
+    playCountOf: playCountOf,
+    recordPlay: recordPlay,
+    listeningStats: listeningStats,
+    orderByPlays: orderByPlays,
     queueVideoIds: queueVideoIds,
     watchVideosUrl: watchVideosUrl,
     cleanLyricsTitle: cleanLyricsTitle,
@@ -1675,6 +1834,11 @@
   var filters = blankFilters();
   var query = "";
   var bpmSort = false;
+  var playsSort = false;
+  var favoritesOnly = false;
+  var favorites = blankFavorites();
+  var plays = {};
+  var playSession = { id: null, counted: false };
   var currentId = null;
   var resumePlay = false;
   var errorHops = 0;
@@ -1702,8 +1866,77 @@
     return match ? decodeURIComponent(match[1]) : "";
   }
 
+  function libraryState() {
+    return { favoritesOnly: favoritesOnly, favorites: favorites };
+  }
+
   function queue() {
-    return orderByBpm(applyFilters(catalog, filters, query), bpmSort);
+    var list = applyFilters(catalog, filters, query, libraryState());
+    if (playsSort) return orderByPlays(list, plays, true);
+    return orderByBpm(list, bpmSort);
+  }
+
+  function loadJson(key, fallback) {
+    var raw;
+    try {
+      raw = JSON.parse(localStorage.getItem(key) || "null");
+    } catch (err) {
+      return fallback;
+    }
+    return raw == null ? fallback : raw;
+  }
+
+  function saveJson(key, value) {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch (err) {}
+  }
+
+  function loadLibrary() {
+    var lib;
+    favorites = normalizeFavorites(loadJson(FAV_KEY, null));
+    plays = copyPlays(loadJson(PLAYS_KEY, {}));
+    lib = loadJson(LIBRARY_KEY, null);
+    favoritesOnly = !!(lib && lib.favoritesOnly);
+    playsSort = !!(lib && lib.playsSort);
+    if (playsSort) bpmSort = false;
+  }
+
+  function saveLibrary() {
+    saveJson(FAV_KEY, favorites);
+    saveJson(PLAYS_KEY, plays);
+    saveJson(LIBRARY_KEY, { favoritesOnly: favoritesOnly, playsSort: playsSort });
+  }
+
+  function notePlay(id) {
+    var result = recordPlay(plays, playSession, id);
+    playSession = result.session;
+    if (!result.counted) return;
+    plays = result.plays;
+    saveJson(PLAYS_KEY, plays);
+    paintPlayBadge(id);
+    if (playsSort && !hashId()) renderList();
+    if (!document.getElementById("stats-sheet").hidden) paintStats();
+  }
+
+  function paintPlayBadge(id) {
+    var card = document.querySelector('.card[data-id="' + String(id).replace(/"/g, "") + '"]');
+    var badge;
+    var n;
+    if (!card) return;
+    n = playCountOf(plays, id);
+    badge = card.querySelector(".card-plays");
+    if (!n) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "card-plays";
+      (card.querySelector(".card-meta") || card).appendChild(badge);
+    }
+    badge.textContent = n === 1 ? "1 play" : n + " plays";
+    badge.setAttribute("aria-label", badge.textContent);
   }
 
   function loadFilters() {
@@ -1742,12 +1975,17 @@
     return btn;
   }
 
+  function favoritesChipLabel() {
+    return "Favorites (" + favoriteCount(catalog, favorites) + ")";
+  }
+
   function paintChips() {
     var row = document.getElementById("chip-row");
     var left = row.scrollLeft;
-    var allOn = !anySelected(filters);
+    var allOn = !anySelected(filters) && !favoritesOnly;
     row.textContent = "";
     row.appendChild(chipButton("All", { "data-all": "1" }, allOn));
+    row.appendChild(chipButton(favoritesChipLabel(), { "data-favorites": "1" }, favoritesOnly));
     chipGroups(catalog).forEach(function (group) {
       var sep;
       var label;
@@ -1775,11 +2013,12 @@
 
   function paintSheet() {
     var body = document.getElementById("sheet-body");
-    var allOn = !anySelected(filters);
+    var allOn = !anySelected(filters) && !favoritesOnly;
     var allRow = document.createElement("div");
     body.textContent = "";
     allRow.className = "sheet-chips";
     allRow.appendChild(chipButton("All", { "data-all": "1" }, allOn));
+    allRow.appendChild(chipButton(favoritesChipLabel(), { "data-favorites": "1" }, favoritesOnly));
     body.appendChild(allRow);
     chipGroups(catalog).forEach(function (group) {
       var section;
@@ -1805,8 +2044,8 @@
     });
   }
 
-  function tagsFor(entry, host) {
-    tagLabels(entry).forEach(function (label) {
+  function tagsFor(entry, host, labels) {
+    (labels || tagLabels(entry)).forEach(function (label) {
       var span = document.createElement("span");
       span.className = "tag";
       span.textContent = label;
@@ -1814,26 +2053,54 @@
     });
   }
 
+  function favoriteButton(entry) {
+    var btn = document.createElement("button");
+    var on = isFavorite(entry, favorites);
+    btn.type = "button";
+    btn.className = "card-fav" + (on ? " is-on" : "");
+    btn.setAttribute("data-id", entry.id);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 10.6 19C5.4 14.4 2 11.3 2 7.5 2 4.4 4.4 2 7.5 2c1.7 0 3.4.8 4.5 2.1C13.1 2.8 14.8 2 16.5 2 19.6 2 22 4.4 22 7.5c0 3.8-3.4 6.9-8.6 11.5L12 20.4z"/></svg>';
+    return btn;
+  }
+
   function cardFor(entry) {
+    var card = document.createElement("article");
     var link = document.createElement("a");
     var title = document.createElement("h2");
+    var meta = document.createElement("div");
     var artist = document.createElement("p");
     var tags = document.createElement("div");
-    link.className = "card" + (entry.id === currentId ? " is-playing" : "");
+    var n = playCountOf(plays, entry.id);
+    var badge;
+    card.className = "card" + (entry.id === currentId ? " is-playing" : "");
+    card.setAttribute("data-id", entry.id);
+    if (entry.id === currentId) card.setAttribute("aria-current", "true");
+    link.className = "card-link";
     link.href = "#/" + encodeURIComponent(entry.id);
-    link.setAttribute("data-id", entry.id);
-    if (entry.id === currentId) link.setAttribute("aria-current", "true");
     title.className = "card-title";
     title.textContent = simpTitle(entry);
+    meta.className = "card-meta";
     artist.className = "card-artist";
     artist.textContent = simpArtist(entry);
+    meta.appendChild(artist);
+    if (n) {
+      badge = document.createElement("span");
+      badge.className = "card-plays";
+      badge.textContent = n === 1 ? "1 play" : n + " plays";
+      badge.setAttribute("aria-label", badge.textContent);
+      meta.appendChild(badge);
+    }
     ensureSimplifier((entry.title || "") + (entry.artist || ""));
     tags.className = "tags";
-    tagsFor(entry, tags);
+    tagsFor(entry, tags, cardTagLabels(entry));
     link.appendChild(title);
-    link.appendChild(artist);
+    link.appendChild(meta);
     link.appendChild(tags);
-    return link;
+    card.appendChild(link);
+    card.appendChild(favoriteButton(entry));
+    return card;
   }
 
   function renderList() {
@@ -2005,6 +2272,7 @@
   function startPlayback(entry) {
     if (!entry) return;
     wanted = entry;
+    notePlay(entry.id);
     whenReady(function () {
       if (!player || !player.loadVideoById) return;
       if (entry.playlistId) {
@@ -2176,6 +2444,7 @@
       errorHops = 0;
       clearEmbedError();
       setWake(true);
+      if (currentId) notePlay(currentId);
       // Previous stays disabled at 0:00 on the first song until playback passes 3s.
       setTimeout(paintSkipButtons, 3100);
       return;
@@ -2322,13 +2591,114 @@
   }
 
   function onChipClick(event) {
-    var btn = event.target.closest("button[data-all], button[data-group]");
+    var btn = event.target.closest("button[data-all], button[data-group], button[data-favorites]");
     if (!btn || !event.currentTarget.contains(btn)) return;
-    if (btn.hasAttribute("data-all")) filters = blankFilters();
-    else filters = toggleFilter(filters, btn.getAttribute("data-group"), btn.getAttribute("data-value"));
+    if (btn.hasAttribute("data-all")) {
+      filters = blankFilters();
+      favoritesOnly = false;
+    } else if (btn.hasAttribute("data-favorites")) {
+      favoritesOnly = !favoritesOnly;
+    } else {
+      filters = toggleFilter(filters, btn.getAttribute("data-group"), btn.getAttribute("data-value"));
+    }
     saveFilters(filters);
+    saveLibrary();
     syncFilterUrl();
     render();
+  }
+
+  function toggleFavorite(id) {
+    var entry = findEntry(id);
+    var btn;
+    var on;
+    if (!entry) return;
+    favorites = toggleFavoriteState(entry, favorites);
+    saveJson(FAV_KEY, favorites);
+    on = isFavorite(entry, favorites);
+    btn = document.querySelector('.card-fav[data-id="' + String(id).replace(/"/g, "") + '"]');
+    if (btn) {
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.setAttribute("aria-label", on ? "Remove from favorites" : "Add to favorites");
+    }
+    paintChips();
+    if (favoritesOnly && !hashId()) renderList();
+  }
+
+  function paintStats() {
+    var body = document.getElementById("stats-body");
+    var stats = listeningStats(catalog, plays);
+    var summary;
+    var sortBtn;
+    var list;
+    var empty;
+    var i;
+    var item;
+    var row;
+    var title;
+    var meta;
+    if (!body) return;
+    body.textContent = "";
+    summary = document.createElement("div");
+    summary.className = "stats-summary";
+    summary.innerHTML = "";
+    [
+      { label: "Total plays", value: String(stats.totalPlays) },
+      { label: "Tracks played", value: String(stats.uniqueTracks) },
+      { label: "Favorites", value: String(favoriteCount(catalog, favorites)) },
+    ].forEach(function (bit) {
+      var cell = document.createElement("div");
+      var strong = document.createElement("strong");
+      var span = document.createElement("span");
+      cell.className = "stats-cell";
+      strong.textContent = bit.value;
+      span.textContent = bit.label;
+      cell.appendChild(strong);
+      cell.appendChild(span);
+      summary.appendChild(cell);
+    });
+    body.appendChild(summary);
+    sortBtn = document.createElement("button");
+    sortBtn.type = "button";
+    sortBtn.id = "stats-sort";
+    sortBtn.className = "stats-sort" + (playsSort ? " is-on" : "");
+    sortBtn.setAttribute("aria-pressed", playsSort ? "true" : "false");
+    sortBtn.textContent = playsSort ? "Sorted by most played" : "Sort by most played";
+    body.appendChild(sortBtn);
+    if (!stats.top.length) {
+      empty = document.createElement("p");
+      empty.className = "none";
+      empty.textContent = "No plays yet";
+      body.appendChild(empty);
+      return;
+    }
+    list = document.createElement("ol");
+    list.className = "stats-list";
+    for (i = 0; i < Math.min(stats.top.length, 12); i++) {
+      item = stats.top[i];
+      row = document.createElement("li");
+      title = document.createElement("button");
+      title.type = "button";
+      title.className = "stats-track";
+      title.setAttribute("data-id", item.entry.id);
+      title.textContent = simpTitle(item.entry);
+      meta = document.createElement("span");
+      meta.className = "stats-meta";
+      meta.textContent = simpArtist(item.entry) + " · " + (item.plays === 1 ? "1 play" : item.plays + " plays");
+      row.appendChild(title);
+      row.appendChild(meta);
+      list.appendChild(row);
+    }
+    body.appendChild(list);
+  }
+
+  function openStats() {
+    paintStats();
+    document.getElementById("stats-sheet").hidden = false;
+  }
+
+  function closeStats() {
+    document.getElementById("stats-sheet").hidden = true;
   }
 
   function onHash() {
@@ -2344,11 +2714,28 @@
     document.getElementById("chip-row").addEventListener("click", onChipClick);
     document.getElementById("sheet-body").addEventListener("click", onChipClick);
     document.getElementById("view").addEventListener("click", function (event) {
-      var card = event.target.closest("a.card");
-      if (!card) return;
+      var fav = event.target.closest(".card-fav");
+      var link;
+      var track;
+      if (fav) {
+        event.preventDefault();
+        event.stopPropagation();
+        toggleFavorite(fav.getAttribute("data-id"));
+        return;
+      }
+      track = event.target.closest(".stats-track");
+      if (track) {
+        event.preventDefault();
+        closeStats();
+        errorHops = 0;
+        playId(track.getAttribute("data-id"));
+        return;
+      }
+      link = event.target.closest("a.card-link");
+      if (!link) return;
       event.preventDefault();
       errorHops = 0;
-      showEntry(card.getAttribute("data-id"), "detail");
+      showEntry(link.closest(".card").getAttribute("data-id"), "detail");
     });
     document.getElementById("search").addEventListener("input", function (event) {
       query = event.target.value;
@@ -2358,10 +2745,13 @@
     });
     document.getElementById("bpm-sort").addEventListener("click", function (event) {
       bpmSort = !bpmSort;
+      if (bpmSort) playsSort = false;
       event.currentTarget.setAttribute("aria-pressed", bpmSort ? "true" : "false");
       event.currentTarget.classList.toggle("is-on", bpmSort);
+      saveLibrary();
       if (!hashId()) renderList();
       renderNow();
+      if (!document.getElementById("stats-sheet").hidden) paintStats();
     });
     document.getElementById("play-all").addEventListener("click", function () {
       var list = queue();
@@ -2388,6 +2778,7 @@
       // Fallback: if no queue URL can be built, open just the current song.
       if (!url && id && findEntry(id)) url = findEntry(id).youtube || "";
       if (!url) return;
+      if (id) notePlay(id);
       window.open(url, "_blank", "noopener");
     });
     document.getElementById("next").addEventListener("click", function () {
@@ -2414,9 +2805,38 @@
     document.getElementById("sheet").addEventListener("click", function (event) {
       if (event.target === event.currentTarget) event.currentTarget.hidden = true;
     });
+    document.getElementById("stats-open").addEventListener("click", openStats);
+    document.getElementById("stats-close").addEventListener("click", closeStats);
+    document.getElementById("stats-sheet").addEventListener("click", function (event) {
+      var sortBtn = event.target.closest("#stats-sort");
+      var track = event.target.closest(".stats-track");
+      if (event.target === event.currentTarget) {
+        closeStats();
+        return;
+      }
+      if (sortBtn) {
+        playsSort = !playsSort;
+        if (playsSort) {
+          bpmSort = false;
+          document.getElementById("bpm-sort").setAttribute("aria-pressed", "false");
+          document.getElementById("bpm-sort").classList.remove("is-on");
+        }
+        saveLibrary();
+        paintStats();
+        if (!hashId()) renderList();
+        renderNow();
+        return;
+      }
+      if (track) {
+        closeStats();
+        errorHops = 0;
+        playId(track.getAttribute("data-id"));
+      }
+    });
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         document.getElementById("sheet").hidden = true;
+        closeStats();
         if (karaoke.open) closeKaraoke(true);
       }
     });
@@ -2456,6 +2876,7 @@
     }
     searchBox = document.getElementById("search");
     if (searchBox) searchBox.value = query;
+    loadLibrary();
     bind();
     bindMediaSession();
     render();
