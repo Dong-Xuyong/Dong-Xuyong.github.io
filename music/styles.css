@@ -183,6 +183,7 @@ body {
 #bpm-sort,
 #filters-open,
 #filters-close,
+#stats-close,
 .mini-controls button {
   min-height: 44px;
   border: 1px solid var(--border);
@@ -249,8 +250,12 @@ html.dark .chip.is-on { color: #1b1109; }
 .chip:focus-visible,
 #bpm-sort:focus-visible,
 #filters-open:focus-visible,
+#stats-close:focus-visible,
 .mini-controls button:focus-visible,
-.icon-btn:focus-visible {
+.icon-btn:focus-visible,
+.card-fav:focus-visible,
+.stats-sort:focus-visible,
+.stats-track:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -272,18 +277,92 @@ html.dark .chip.is-on { color: #1b1109; }
 
 #view { padding: 0.35rem 0.85rem 1rem; }
 
+.stats-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
 .card {
+  position: relative;
   display: block;
   width: 100%;
   text-align: left;
-  text-decoration: none;
   color: inherit;
   border: 1px solid var(--border);
   background: var(--bg-raised);
   border-radius: var(--radius);
-  padding: 0.9rem 1rem;
+  padding: 0.9rem 3.15rem 0.85rem 1rem;
   margin-bottom: 0.55rem;
   box-shadow: none;
+}
+
+.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.card-link:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--peach) 80%, var(--text));
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.card-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.card-fav {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.3rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-mute);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.card-fav svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.card-fav.is-on,
+.card-fav[aria-pressed="true"] {
+  color: var(--accent);
+}
+
+.card-fav.is-on svg,
+.card-fav[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
+.card-fav:hover { background: var(--bg-soft); }
+
+.card-plays {
+  flex: 0 0 auto;
+  color: var(--text-mute);
+  font-size: 0.65rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
 }
 
 .card:hover {
@@ -432,6 +511,91 @@ html.dark .chip.is-on { color: #1b1109; }
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.stats-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.85rem;
+}
+
+.stats-cell {
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 0.65rem 0.5rem;
+  text-align: center;
+}
+
+.stats-cell strong {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.stats-cell span {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--text-mute);
+  font-size: 0.68rem;
+  font-weight: 650;
+}
+
+.stats-sort {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.stats-sort.is-on,
+.stats-sort[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+html.dark .stats-sort.is-on,
+html.dark .stats-sort[aria-pressed="true"] { color: #1b1109; }
+
+.stats-list {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.stats-list li {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-track {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 650;
+  text-align: left;
+  padding: 0.2rem 0;
+  cursor: pointer;
+}
+
+.stats-meta {
+  display: block;
+  color: var(--text-mute);
+  font-size: 0.75rem;
 }
 
 .mini {

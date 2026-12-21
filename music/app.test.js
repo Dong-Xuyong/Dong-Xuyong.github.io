@@ -190,8 +190,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=15") !== -1, "app.js cache version bumped to v=15");
-assert.ok(htmlSrc.indexOf("styles.css?v=8") !== -1, "styles.css cache version bumped to v=8");
+assert.ok(htmlSrc.indexOf("app.js?v=16") !== -1, "app.js cache version bumped to v=16");
+assert.ok(htmlSrc.indexOf("styles.css?v=9") !== -1, "styles.css cache version bumped to v=9");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -726,4 +726,75 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   assert.strictEqual(Music.matchFilterValue("   ", ["Rock"]), null);
   assert.ok(appSrc.indexOf("history.replaceState") !== -1, "filter changes update the query string in place");
   console.log("url filter tests ok:", pianoList.length, "calm piano tracks");
+})();
+
+// Favorites default to catalog Liked (playlist or mood) and persist as local overrides.
+(function () {
+  var likedPlaylist = entries.filter(function (e) { return (e.playlists || []).indexOf("Liked") !== -1; })[0];
+  var likedMood = entries.filter(function (e) {
+    return (e.moods || []).indexOf("Liked") !== -1 && (e.playlists || []).indexOf("Liked") === -1;
+  })[0];
+  var plain = entries.filter(function (e) { return !Music.catalogLiked(e); })[0];
+  var favs = Music.blankFavorites();
+  var after;
+  var library;
+  assert.ok(likedPlaylist && likedMood && plain, "catalog has Liked and non-Liked tracks");
+  assert.strictEqual(Music.catalogLiked(likedPlaylist), true);
+  assert.strictEqual(Music.catalogLiked(likedMood), true);
+  assert.strictEqual(Music.catalogLiked(plain), false);
+  assert.strictEqual(Music.isFavorite(likedPlaylist, favs), true);
+  assert.strictEqual(Music.isFavorite(likedMood, favs), true);
+  assert.strictEqual(Music.isFavorite(plain, favs), false);
+  after = Music.toggleFavoriteState(likedPlaylist, favs);
+  assert.strictEqual(Music.isFavorite(likedPlaylist, after), false, "can unfavorite a catalog Liked track");
+  after = Music.toggleFavoriteState(likedPlaylist, after);
+  assert.strictEqual(Music.isFavorite(likedPlaylist, after), true, "can favorite it again");
+  after = Music.toggleFavoriteState(plain, favs);
+  assert.strictEqual(Music.isFavorite(plain, after), true, "can favorite a non-Liked track");
+  after = Music.toggleFavoriteState(plain, after);
+  assert.strictEqual(Music.isFavorite(plain, after), false);
+  library = { favoritesOnly: true, favorites: Music.toggleFavoriteState(plain, Music.blankFavorites()) };
+  assert.ok(Music.applyFilters(entries, Music.blankFilters(), "", library).every(function (e) {
+    return Music.isFavorite(e, library.favorites);
+  }));
+  assert.ok(Music.applyFilters(entries, Music.blankFilters(), "", library).some(function (e) { return e.id === plain.id; }));
+  assert.ok(Music.favoriteCount(entries, Music.blankFavorites()) >= 280);
+  assert.ok(Music.cardTagLabels(likedMood).indexOf("Liked") === -1, "list cards hide the Liked mood chip");
+  assert.ok(Music.tagLabels(likedMood).indexOf("Liked") !== -1, "song page still lists the Liked mood");
+  assert.ok(htmlSrc.indexOf('id="stats-open"') !== -1);
+  assert.ok(appSrc.indexOf('data-favorites') !== -1);
+  assert.ok(appSrc.indexOf("stopPropagation") !== -1);
+  assert.ok(cssSrc.indexOf(".card-fav") !== -1);
+  assert.ok(/\.card-fav \{[^}]*width: 44px;[^}]*height: 44px/.test(cssSrc), "favorite tap target is 44px");
+  console.log("favorite tests ok:", Music.favoriteCount(entries, Music.blankFavorites()), "default favorites");
+})();
+
+// Play counts: one increment per track per play session, stats, most-played order.
+(function () {
+  var plays = {};
+  var session = { id: null, counted: false };
+  var first = Music.recordPlay(plays, session, "midnight-city");
+  var again = Music.recordPlay(first.plays, first.session, "midnight-city");
+  var next = Music.recordPlay(again.plays, again.session, "strobe");
+  var back = Music.recordPlay(next.plays, next.session, "midnight-city");
+  var stats;
+  var ordered;
+  assert.strictEqual(first.counted, true);
+  assert.strictEqual(first.plays["midnight-city"], 1);
+  assert.strictEqual(again.counted, false, "same session does not double-count");
+  assert.strictEqual(again.plays["midnight-city"], 1);
+  assert.strictEqual(next.plays.strobe, 1);
+  assert.strictEqual(back.plays["midnight-city"], 2, "returning to a track starts a new session");
+  stats = Music.listeningStats(seeds, back.plays);
+  assert.strictEqual(stats.totalPlays, 3);
+  assert.strictEqual(stats.uniqueTracks, 2);
+  assert.strictEqual(stats.top[0].entry.id, "midnight-city");
+  ordered = Music.orderByPlays(seeds, back.plays, true);
+  assert.strictEqual(ordered[0].id, "midnight-city");
+  assert.strictEqual(ordered[1].id, "strobe");
+  assert.deepStrictEqual(Music.orderByPlays(seeds, back.plays, false).map(function (e) { return e.id; }), ids(seeds));
+  assert.strictEqual(Music.playCountOf(back.plays, "intro"), 0);
+  assert.ok(appSrc.indexOf("music-plays") !== -1);
+  assert.ok(appSrc.indexOf("music-favorites") !== -1);
+  console.log("play count tests ok");
 })();
