@@ -24,8 +24,7 @@ var enriched = { playlists: true, lrclibId: true, language: true, year: true, de
 var neteaseFields = { moods: true, source: true, genreSource: true, moodSource: true };
 var importedAllowed = Object.assign({ playlists: true }, allowed, enriched, neteaseFields);
 var seedAllowed = Object.assign({}, allowed, enriched, neteaseFields);
-var uses = { driving: true, gym: true, focus: true, rest: true };
-var importedUses = { workout: true, karaoke: true, party: true };
+var allUses = { driving: true, gym: true, focus: true, rest: true, workout: true, karaoke: true, party: true };
 var energies = { low: true, medium: true, high: true };
 
 assert.ok(entries.length >= 5);
@@ -39,7 +38,7 @@ seeds.forEach(function (entry) {
   assert.ok(Array.isArray(entry.genre) && entry.genre.length);
   assert.ok(Array.isArray(entry.mood) && entry.mood.length);
   assert.ok(Array.isArray(entry.use) && entry.use.length);
-  entry.use.forEach(function (use) { assert.ok(uses[use], use); });
+  entry.use.forEach(function (use) { assert.ok(allUses[use], use); });
   assert.ok(energies[entry.energy], entry.energy);
   if (entry.type === "track") {
     assert.strictEqual(typeof entry.youtubeId, "string");
@@ -57,7 +56,7 @@ entries.forEach(function (entry) {
 });
 
 // Imported YouTube Music tracks: bpm unverified (null), energy unknown (null),
-// tags only from playlist names, so genre/mood/use may be empty.
+// multi-label USE tags from the full 7-use set.
 entries.slice(5).forEach(function (entry) {
   Object.keys(entry).forEach(function (key) {
     assert.ok(importedAllowed[key], key);
@@ -71,7 +70,7 @@ entries.slice(5).forEach(function (entry) {
   assert.ok(Array.isArray(entry.genre));
   assert.ok(Array.isArray(entry.mood));
   assert.ok(Array.isArray(entry.use));
-  entry.use.forEach(function (use) { assert.ok(importedUses[use], use); });
+  entry.use.forEach(function (use) { assert.ok(allUses[use], use); });
   assert.ok(Array.isArray(entry.playlists) && entry.playlists.length);
 });
 
@@ -100,6 +99,8 @@ assert.deepStrictEqual(useChips.chips.map(function (chip) { return chip.value; }
   "gym",
   "focus",
   "rest",
+  "workout",
+  "party",
 ]);
 
 function ids(list) {
@@ -190,8 +191,9 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=17") !== -1, "app.js cache version bumped to v=17");
-assert.ok(htmlSrc.indexOf("styles.css?v=10") !== -1, "styles.css cache version bumped to v=10");
+assert.ok(htmlSrc.indexOf("app.js?v=18") !== -1, "app.js cache version bumped to v=18");
+assert.ok(htmlSrc.indexOf("styles.css?v=11") !== -1, "styles.css cache version bumped to v=11");
+assert.ok(appSrc.indexOf('fetch("data/music.json?v=2")') !== -1, "music.json cache version bumped to v=2");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=6") !== -1, "loads canonical dong-ui theme.css?v=6");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
 assert.ok(htmlSrc.indexOf('class="dong-topbar nav-glass"') !== -1, "uses shared dong-topbar nav-glass header");
@@ -813,5 +815,41 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   assert.ok(/\.stats-cell strong \{[^}]*font-variant-numeric:\s*tabular-nums/.test(cssSrc), "stats metrics use tabular-nums");
   assert.ok(appSrc.indexOf('card.className = "card ui-card"') !== -1, "song cards use .ui-card");
   assert.ok(appSrc.indexOf('btn.className = "chip ui-chip"') !== -1, "filter chips use .ui-chip");
+  assert.ok(/\.chip-count \{[^}]*font-variant-numeric:\s*tabular-nums/.test(cssSrc), "chip counts use tabular-nums");
   console.log("dong-ui alignment tests ok");
+})();
+
+// Multi-label USE classification + live chip counts across every filter group.
+(function () {
+  var expectedUses = ["driving", "gym", "focus", "rest", "workout", "karaoke", "party"];
+  var groups = Music.chipGroups(entries);
+  var useGroup = groups.filter(function (g) { return g.id === "use"; })[0];
+  assert.deepStrictEqual(useGroup.chips.map(function (c) { return c.value; }), expectedUses, "all 7 USE chips present in order");
+  useGroup.chips.forEach(function (chip) {
+    assert.ok(chip.count >= 200, "USE chip " + chip.value + " richly populated (" + chip.count + ")");
+  });
+  var classified = entries.filter(function (e) { return Array.isArray(e.use) && e.use.length > 0; });
+  assert.ok(classified.length >= 1570, "nearly every track has USE tags (" + classified.length + "/" + entries.length + ")");
+  entries.forEach(function (e) {
+    var u = e.use || [];
+    if (u.indexOf("rest") !== -1) {
+      assert.strictEqual(u.indexOf("gym"), -1, e.id + " must not be both rest and gym");
+      assert.strictEqual(u.indexOf("party"), -1, e.id + " must not be both rest and party");
+      assert.strictEqual(u.indexOf("workout"), -1, e.id + " must not be both rest and workout");
+    }
+  });
+  // Every chip count across every group matches the exact filtered list length.
+  groups.forEach(function (group) {
+    group.chips.forEach(function (chip) {
+      var list = Music.applyFilters(entries, Music.toggleFilter(Music.blankFilters(), group.id, chip.value), "");
+      assert.strictEqual(chip.count, list.length, group.id + ":" + chip.value + " count matches filtered length");
+    });
+    if (group.top) {
+      group.top.forEach(function (chip) {
+        var list = Music.applyFilters(entries, Music.toggleFilter(Music.blankFilters(), group.id, chip.value), "");
+        assert.strictEqual(chip.count, list.length, group.id + " top:" + chip.value + " count matches filtered length");
+      });
+    }
+  });
+  console.log("USE classification & chip count tests ok:", useGroup.chips.map(function (c) { return c.value + "=" + c.count; }).join(", "));
 })();

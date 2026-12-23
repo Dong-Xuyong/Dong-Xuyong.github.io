@@ -233,13 +233,68 @@ async function runViewport(browser, base, viewport, theme) {
   });
   assert.strictEqual(stillFiltered, "true", tag + ": Favorites filter persists across reload");
 
-  // 4. Genre filtering check.
+  // 4. Live song counts on every category chip + click every single USE chip & Genre chip.
   await page.click('button[data-all="1"]');
   await page.waitForSelector('.card[data-id="midnight-city"]');
   var totalCount = await page.$$eval(".card[data-id]", function (cards) { return cards.length; });
-  await page.click('button[data-group="genre"][data-value="Rock"]');
+  var catalogEntries = JSON.parse(fs.readFileSync(path.join(__dirname, "data/music.json"), "utf8"));
+  assert.strictEqual(totalCount, catalogEntries.length, tag + ": All view renders entire catalog");
+
+  // Verify every chip in #chip-row has a .chip-count badge with tabular-nums and no wrapping glitches.
+  var chipAudit = await page.evaluate(function () {
+    var chips = Array.prototype.slice.call(document.querySelectorAll("#chip-row .chip"));
+    return chips.map(function (btn) {
+      var countEl = btn.querySelector(".chip-count");
+      var rect = btn.getBoundingClientRect();
+      var countStyle = countEl ? getComputedStyle(countEl) : null;
+      return {
+        all: btn.hasAttribute("data-all"),
+        fav: btn.hasAttribute("data-favorites"),
+        group: btn.getAttribute("data-group") || "",
+        value: btn.getAttribute("data-value") || "",
+        countText: countEl ? countEl.textContent : null,
+        tabular: countStyle ? countStyle.fontVariantNumeric : "",
+        height: Math.round(rect.height),
+      };
+    });
+  });
+  assert.ok(chipAudit.length > 20, tag + ": category chips rendered in #chip-row");
+  chipAudit.forEach(function (c) {
+    assert.ok(c.countText !== null && /^\d+$/.test(c.countText), tag + ": chip has numeric .chip-count (" + (c.group || (c.all ? "all" : "favorites")) + ":" + c.value + ")");
+    assert.ok(c.tabular.indexOf("tabular-nums") !== -1, tag + ": .chip-count uses tabular-nums");
+    assert.ok(c.height <= 46, tag + ": chip stays single-line without wrapping (height=" + c.height + " for " + c.group + ":" + c.value + ")");
+    if (c.all) assert.strictEqual(Number(c.countText), catalogEntries.length, tag + ": All chip count matches catalog length");
+  });
+
+  // Click every single USE chip and verify rendered cards match both catalog and chip badge.
+  var useOrder = ["driving", "gym", "focus", "rest", "workout", "karaoke", "party"];
+  for (var ui = 0; ui < useOrder.length; ui++) {
+    var useId = useOrder[ui];
+    var expectedUseCount = catalogEntries.filter(function (e) {
+      return Array.isArray(e.use) && e.use.indexOf(useId) !== -1;
+    }).length;
+    var chipSel = '#chip-row button[data-group="use"][data-value="' + useId + '"]';
+    var badgeCount = await page.$eval(chipSel + " .chip-count", function (el) { return Number(el.textContent); });
+    assert.strictEqual(badgeCount, expectedUseCount, tag + ": USE chip " + useId + " badge matches catalog (" + badgeCount + ")");
+    await page.$eval(chipSel, function (btn) { btn.click(); });
+    await page.waitForSelector(".card[data-id]");
+    var renderedUseCount = await page.$$eval(".card[data-id]", function (cards) { return cards.length; });
+    assert.strictEqual(renderedUseCount, expectedUseCount, tag + ": USE chip " + useId + " renders exact count (" + renderedUseCount + ")");
+    await assertNoOverflow(page, tag + " use=" + useId);
+    // Toggle off so each USE chip is verified cleanly on its own.
+    await page.$eval(chipSel, function (btn) { btn.click(); });
+  }
+
+  // Genre filtering check + badge count match.
+  await page.click('button[data-all="1"]');
+  await page.waitForSelector('.card[data-id="midnight-city"]');
+  var rockBadge = await page.$eval('#chip-row button[data-group="genre"][data-value="Rock"] .chip-count', function (el) {
+    return Number(el.textContent);
+  });
+  await page.$eval('#chip-row button[data-group="genre"][data-value="Rock"]', function (btn) { btn.click(); });
   await page.waitForSelector(".card");
   var rockCount = await page.$$eval(".card[data-id]", function (cards) { return cards.length; });
+  assert.strictEqual(rockCount, rockBadge, tag + ": Rock genre chip count matches rendered cards (" + rockCount + ")");
   assert.ok(rockCount > 0 && rockCount < totalCount, tag + ": Rock genre chip filters list (" + rockCount + " < " + totalCount + ")");
   await page.click('button[data-all="1"]');
   await page.waitForSelector('.card[data-id="midnight-city"]');
@@ -329,9 +384,29 @@ async function runViewport(browser, base, viewport, theme) {
   });
   assert.strictEqual(firstCardHasPlays, true, tag + ": Most Played sort puts a played track first");
 
-  // Verify Filters sheet opens and has zero overflow.
+  // Verify Filters sheet opens, every sheet chip has a numeric count without wrapping, and zero overflow.
   await page.click("#filters-open");
   await page.waitForSelector("#sheet:not([hidden])");
+  var sheetChipAudit = await page.evaluate(function () {
+    var chips = Array.prototype.slice.call(document.querySelectorAll("#sheet-body .chip"));
+    return chips.map(function (btn) {
+      var countEl = btn.querySelector(".chip-count");
+      var rect = btn.getBoundingClientRect();
+      return {
+        label: btn.textContent,
+        countText: countEl ? countEl.textContent : null,
+        height: Math.round(rect.height),
+      };
+    });
+  });
+  assert.ok(sheetChipAudit.length > 30, tag + ": Filters sheet renders all category chips");
+  sheetChipAudit.forEach(function (c) {
+    assert.ok(c.countText !== null && /^\d+$/.test(c.countText), tag + ": sheet chip has numeric count (" + c.label + ")");
+    assert.ok(c.height <= 46, tag + ": sheet chip stays single-line (" + c.label + " height=" + c.height + ")");
+  });
+  if (viewport.width === 390) {
+    await page.screenshot({ path: path.join(OUT_DIR, "music-390-filters-" + theme + ".png"), fullPage: false });
+  }
   await assertNoOverflow(page, tag + " filters sheet");
   await page.click("#filters-close");
   await page.waitForSelector("#sheet[hidden]");

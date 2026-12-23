@@ -458,44 +458,81 @@
 
   function chipGroups(entries) {
     var list = Array.isArray(entries) ? entries : [];
-    var useOn = {};
+    var useCount = {};
     var genre = [];
+    var genrePrimaryCount = {};
+    var genreMatchCount = {};
     var mood = [];
     var moods = [];
+    var moodCount = {};
     var artist = [];
     var playlist = [];
+    var playlistCount = {};
     var artistCount = {};
-    var tempoOn = {};
-    var energyOn = {};
-    var genreCount = {};
+    var tempoCount = {};
+    var energyCount = {};
     var language = [];
+    var languageCount = {};
     var decade = [];
+    var decadeCount = {};
     var i;
     var j;
     var entry;
     var tempo;
+    var seen;
     for (i = 0; i < list.length; i++) {
       entry = list[i];
       if (!entry) continue;
-      for (j = 0; j < (entry.use || []).length; j++) useOn[entry.use[j]] = true;
+      seen = {};
+      for (j = 0; j < (entry.use || []).length; j++) {
+        if (!seen[entry.use[j]]) {
+          seen[entry.use[j]] = true;
+          useCount[entry.use[j]] = (useCount[entry.use[j]] || 0) + 1;
+        }
+      }
       (entry.mainGenre ? [entry.mainGenre] : (entry.genre || [])).forEach(function (g) {
         if (genre.indexOf(g) === -1) genre.push(g);
-        genreCount[g] = (genreCount[g] || 0) + 1;
+        genrePrimaryCount[g] = (genrePrimaryCount[g] || 0) + 1;
+      });
+      seen = {};
+      genreLabels(entry).forEach(function (g) {
+        if (!seen[g]) {
+          seen[g] = true;
+          genreMatchCount[g] = (genreMatchCount[g] || 0) + 1;
+        }
       });
       for (j = 0; j < (entry.mood || []).length; j++) {
         if (mood.indexOf(entry.mood[j]) === -1) mood.push(entry.mood[j]);
       }
-      moodLabels(entry).forEach(function (m) { if (moods.indexOf(m) === -1) moods.push(m); });
+      seen = {};
+      moodLabels(entry).forEach(function (m) {
+        if (moods.indexOf(m) === -1) moods.push(m);
+        if (!seen[m]) {
+          seen[m] = true;
+          moodCount[m] = (moodCount[m] || 0) + 1;
+        }
+      });
       if (entry.artist && artist.indexOf(entry.artist) === -1) artist.push(entry.artist);
       if (entry.artist) artistCount[entry.artist] = (artistCount[entry.artist] || 0) + 1;
+      seen = {};
       for (j = 0; j < (entry.playlists || []).length; j++) {
         if (playlist.indexOf(entry.playlists[j]) === -1) playlist.push(entry.playlists[j]);
+        if (!seen[entry.playlists[j]]) {
+          seen[entry.playlists[j]] = true;
+          playlistCount[entry.playlists[j]] = (playlistCount[entry.playlists[j]] || 0) + 1;
+        }
       }
       tempo = tempoBucket(entry.bpm);
-      if (tempo) tempoOn[tempo] = true;
-      if (entry.energy) energyOn[entry.energy] = true;
-      if (entry.language && language.indexOf(entry.language) === -1) language.push(entry.language);
-      if (entry.decade && decade.indexOf(entry.decade) === -1) decade.push(entry.decade);
+      if (tempo) tempoCount[tempo] = (tempoCount[tempo] || 0) + 1;
+      if (entry.energy) energyCount[entry.energy] = (energyCount[entry.energy] || 0) + 1;
+      if (entry.language) {
+        if (language.indexOf(entry.language) === -1) language.push(entry.language);
+        languageCount[entry.language] = (languageCount[entry.language] || 0) + 1;
+      }
+      if (entry.decade) {
+        if (decade.indexOf(entry.decade) === -1) decade.push(entry.decade);
+        decadeCount[entry.decade] = (decadeCount[entry.decade] || 0) + 1;
+      }
     }
     language.sort();
     decade.sort(function (a, b) { return parseInt(b, 10) - parseInt(a, 10); });
@@ -503,40 +540,45 @@
       {
         id: "use",
         label: "Use",
-        chips: USES.filter(function (item) { return useOn[item.id]; }).map(function (item) {
-          return { value: item.id, label: item.label };
+        chips: USES.filter(function (item) { return useCount[item.id]; }).map(function (item) {
+          return { value: item.id, label: item.label, count: useCount[item.id] };
         }),
       },
-      { id: "playlist", label: "Playlist", chips: playlist.map(pair) },
-      { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(pair) },
-      { id: "language", label: "Language", chips: language.map(pair) },
-      { id: "decade", label: "Decade", chips: decade.map(pair) },
-      { id: "genre", label: "Genre", chips: genre.map(pair), top: topGenres(genre, genreCount).map(pair) },
-      { id: "moods", label: "Mood", chips: moodChips(list) },
+      { id: "playlist", label: "Playlist", chips: playlist.map(function (v) { return pair(v, playlistCount[v]); }) },
+      { id: "artist", label: "Artist", chips: topArtists(artist, artistCount).map(function (v) { return pair(v, artistCount[v]); }) },
+      { id: "language", label: "Language", chips: language.map(function (v) { return pair(v, languageCount[v]); }) },
+      { id: "decade", label: "Decade", chips: decade.map(function (v) { return pair(v, decadeCount[v]); }) },
+      {
+        id: "genre",
+        label: "Genre",
+        chips: genre.map(function (v) { return pair(v, genreMatchCount[v]); }),
+        top: topGenres(genre, genrePrimaryCount).map(function (v) { return pair(v, genreMatchCount[v]); }),
+      },
+      { id: "moods", label: "Mood", chips: moodChips(list, moodCount) },
       {
         id: "tempo",
         label: "Tempo",
-        chips: TEMPOS.filter(function (value) { return tempoOn[value]; }).map(pair),
+        chips: TEMPOS.filter(function (value) { return tempoCount[value]; }).map(function (v) { return pair(v, tempoCount[v]); }),
       },
       {
         id: "energy",
         label: "Energy",
-        chips: ENERGIES.filter(function (value) { return energyOn[value]; }).map(function (value) {
-          return { value: value, label: labelEnergy(value) };
+        chips: ENERGIES.filter(function (value) { return energyCount[value]; }).map(function (value) {
+          return { value: value, label: labelEnergy(value), count: energyCount[value] };
         }),
       },
     ];
   }
 
   // Mood chips in a fixed order; unknown moods follow in catalog order.
-  function moodChips(list) {
+  function moodChips(list, counts) {
     var seen = [];
     list.forEach(function (entry) {
       moodLabels(entry).forEach(function (m) { if (m && seen.indexOf(m) === -1) seen.push(m); });
     });
     var known = MOOD_ORDER.filter(function (m) { return seen.indexOf(m) !== -1; });
     var extra = seen.filter(function (m) { return MOOD_ORDER.indexOf(m) === -1; });
-    return known.concat(extra).map(pair);
+    return known.concat(extra).map(function (v) { return pair(v, counts ? counts[v] : undefined); });
   }
 
   // Keep the Artist group small: the most frequent artists, ties keep catalog order.
@@ -569,8 +611,10 @@
     return ranked.map(function (item) { return item.name; });
   }
 
-  function pair(value) {
-    return { value: value, label: value };
+  function pair(value, count) {
+    var out = { value: value, label: value };
+    if (typeof count === "number") out.count = count;
+    return out;
   }
 
   function tagLabels(entry) {
@@ -1963,11 +2007,21 @@
     } catch (err) {}
   }
 
-  function chipButton(label, attrs, on) {
+  function chipButton(label, attrs, on, count) {
     var btn = document.createElement("button");
+    var text = document.createElement("span");
+    var badge;
     btn.type = "button";
     btn.className = "chip ui-chip" + (on ? " is-on is-active" : "");
-    btn.textContent = label;
+    text.className = "chip-label";
+    text.textContent = label;
+    btn.appendChild(text);
+    if (typeof count === "number") {
+      badge = document.createElement("span");
+      badge.className = "chip-count";
+      badge.textContent = String(count);
+      btn.appendChild(badge);
+    }
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     Object.keys(attrs).forEach(function (key) {
       btn.setAttribute(key, attrs[key]);
@@ -1975,17 +2029,14 @@
     return btn;
   }
 
-  function favoritesChipLabel() {
-    return "Favorites (" + favoriteCount(catalog, favorites) + ")";
-  }
-
   function paintChips() {
     var row = document.getElementById("chip-row");
     var left = row.scrollLeft;
     var allOn = !anySelected(filters) && !favoritesOnly;
+    var favTotal = favoriteCount(catalog, favorites);
     row.textContent = "";
-    row.appendChild(chipButton("All", { "data-all": "1" }, allOn));
-    row.appendChild(chipButton(favoritesChipLabel(), { "data-favorites": "1" }, favoritesOnly));
+    row.appendChild(chipButton("All", { "data-all": "1" }, allOn, catalog.length));
+    row.appendChild(chipButton("Favorites", { "data-favorites": "1" }, favoritesOnly, favTotal));
     chipGroups(catalog).forEach(function (group) {
       var sep;
       var label;
@@ -2004,7 +2055,7 @@
         row.appendChild(chipButton(chip.label, {
           "data-group": group.id,
           "data-value": chip.value,
-        }, on));
+        }, on, chip.count));
       });
     });
     row.scrollLeft = left;
@@ -2014,11 +2065,12 @@
   function paintSheet() {
     var body = document.getElementById("sheet-body");
     var allOn = !anySelected(filters) && !favoritesOnly;
+    var favTotal = favoriteCount(catalog, favorites);
     var allRow = document.createElement("div");
     body.textContent = "";
     allRow.className = "sheet-chips";
-    allRow.appendChild(chipButton("All", { "data-all": "1" }, allOn));
-    allRow.appendChild(chipButton(favoritesChipLabel(), { "data-favorites": "1" }, favoritesOnly));
+    allRow.appendChild(chipButton("All", { "data-all": "1" }, allOn, catalog.length));
+    allRow.appendChild(chipButton("Favorites", { "data-favorites": "1" }, favoritesOnly, favTotal));
     body.appendChild(allRow);
     chipGroups(catalog).forEach(function (group) {
       var section;
@@ -2036,7 +2088,7 @@
         chips.appendChild(chipButton(chip.label, {
           "data-group": group.id,
           "data-value": chip.value,
-        }, on));
+        }, on, chip.count));
       });
       section.appendChild(heading);
       section.appendChild(chips);
@@ -2886,7 +2938,7 @@
     loadYouTube();
   }
 
-  fetch("data/music.json").then(function (res) {
+  fetch("data/music.json?v=2").then(function (res) {
     if (!res.ok) throw new Error("missing");
     return res.json();
   }).then(boot).catch(function () { boot([]); });
