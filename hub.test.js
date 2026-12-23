@@ -391,6 +391,8 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/wiki-library/",
   "/law-wiki/",
   "/notes/",
+  "/interview/",
+  "/people/",
 ].forEach(function (href) {
   assert.ok(html.indexOf('href="' + href + '"') !== -1, href);
 });
@@ -435,6 +437,8 @@ assert.deepStrictEqual(tileOrder, [
   "skills",
   "swipe-jobs",
   "year-review",
+  "interview",
+  "people",
 ]);
 assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
 assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>') !== -1);
@@ -461,6 +465,14 @@ assert.ok(html.indexOf('data-tile="year-review" href="/year-review/"') !== -1);
 assert.ok(html.indexOf('href="/year-review/"><span class="row-emoji" aria-hidden="true">📅</span>Year Review</a>') !== -1);
 assert.ok(html.indexOf("assets/art/year-review.svg") !== -1);
 assert.ok(html.indexOf('id="year-review-strip"') !== -1);
+assert.ok(html.indexOf('data-tile="interview" href="/interview/"') !== -1);
+assert.ok(html.indexOf('href="/interview/"><span class="row-emoji" aria-hidden="true">🧠</span>Interview</a>') !== -1);
+assert.ok(html.indexOf("assets/art/interview.svg") !== -1);
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/interview.svg")));
+assert.ok(html.indexOf('data-tile="people" href="/people/"') !== -1);
+assert.ok(html.indexOf('href="/people/"><span class="row-emoji" aria-hidden="true">🤝</span>People</a>') !== -1);
+assert.ok(html.indexOf("assets/art/people.svg") !== -1);
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/people.svg")));
 var reviewStrip = Hub.yearReviewStrip({
   weeks: [{ n: 1, mark: "+" }, { n: 2, mark: "-" }, { n: 3, mark: "x" }],
 }, "2026-01-08");
