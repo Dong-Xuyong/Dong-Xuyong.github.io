@@ -59,10 +59,16 @@
     return slot ? slot.next : i + 1;
   }
 
+  function isWordChar(ch) {
+    return !!ch && /[A-Za-z0-9]/.test(ch);
+  }
+
   function readWrapped(src, i, marker) {
     var n = marker.length;
+    var isUnderscore = marker.charAt(0) === "_";
     if (src.substr(i, n) !== marker) return null;
     if (i + n >= src.length) return null;
+    if (isUnderscore && i > 0 && isWordChar(src.charAt(i - 1))) return null;
     if (src.charAt(i + n) === " " || src.charAt(i + n) === "\n") return null;
     var j = i + n;
     while (j < src.length) {
@@ -73,6 +79,14 @@
       if (src.substr(j, n) === marker) {
         if (marker === "*" && (src.charAt(j - 1) === "*" || src.charAt(j + 1) === "*")) {
           j += 1;
+          continue;
+        }
+        if (marker === "_" && (src.charAt(j - 1) === "_" || src.charAt(j + 1) === "_")) {
+          j += 1;
+          continue;
+        }
+        if (isUnderscore && isWordChar(src.charAt(j + n))) {
+          j += n;
           continue;
         }
         if (src.charAt(j - 1) === " ") {
@@ -181,6 +195,14 @@
           continue;
         }
       }
+      if (src.substr(i, 3) === "***") {
+        wrapped = readWrapped(src, i, "***");
+        if (wrapped) {
+          out += "<strong><em>" + scanInline(wrapped.inner, slots, allowLinks) + "</em></strong>";
+          i = wrapped.next;
+          continue;
+        }
+      }
       if (src.substr(i, 2) === "**") {
         wrapped = readWrapped(src, i, "**");
         if (wrapped) {
@@ -189,8 +211,24 @@
           continue;
         }
       }
+      if (src.substr(i, 2) === "__") {
+        wrapped = readWrapped(src, i, "__");
+        if (wrapped) {
+          out += "<strong>" + scanInline(wrapped.inner, slots, allowLinks) + "</strong>";
+          i = wrapped.next;
+          continue;
+        }
+      }
       if (src.charAt(i) === "*") {
         wrapped = readWrapped(src, i, "*");
+        if (wrapped) {
+          out += "<em>" + scanInline(wrapped.inner, slots, allowLinks) + "</em>";
+          i = wrapped.next;
+          continue;
+        }
+      }
+      if (src.charAt(i) === "_") {
+        wrapped = readWrapped(src, i, "_");
         if (wrapped) {
           out += "<em>" + scanInline(wrapped.inner, slots, allowLinks) + "</em>";
           i = wrapped.next;
@@ -246,6 +284,14 @@
     cells = splitCells(line);
     if (!cells.length) return false;
     return cells.every(function (cell) { return /^:?-{3,}:?$/.test(cell); });
+  }
+
+  function cellAlignment(cell) {
+    var left = cell.charAt(0) === ":";
+    var right = cell.charAt(cell.length - 1) === ":";
+    if (left && right) return "center";
+    if (right) return "right";
+    return "left";
   }
 
   function isTable(lines, index) {
@@ -312,31 +358,37 @@
       j += 1;
     }
     if (j < lines.length) j += 1;
+    var pre = "<pre><code" + (lang ? ' class="language-' + lang + '"' : "") + ">" + escapeHtml(body.join("\n")) + "</code></pre>";
     return {
-      html: "<pre><code" + (lang ? ' class="language-' + lang + '"' : "") + ">" + escapeHtml(body.join("\n")) + "</code></pre>",
+      html: lang ? '<div class="md-code-wrap" data-lang="' + escapeHtml(lang) + '">' + pre + "</div>" : pre,
       next: j,
     };
   }
 
   function readTable(lines, index) {
     var header = splitCells(lines[index]);
+    var aligns = splitCells(lines[index + 1]).map(cellAlignment);
     var rows = [];
     var j = index + 2;
-    var html = "<table><thead><tr>";
+    var html = '<div class="md-table-wrap"><table><thead><tr>';
     while (j < lines.length && !isBlank(lines[j]) && lines[j].indexOf("|") !== -1 && !isSeparator(lines[j])) {
       rows.push(splitCells(lines[j]));
       j += 1;
     }
-    header.forEach(function (cell) { html += "<th>" + renderInline(cell) + "</th>"; });
+    header.forEach(function (cell, col) {
+      var align = aligns[col] && aligns[col] !== "left" ? ' class="align-' + aligns[col] + '"' : "";
+      html += "<th" + align + ">" + renderInline(cell) + "</th>";
+    });
     html += "</tr></thead><tbody>";
     rows.forEach(function (row) {
       html += "<tr>";
-      header.forEach(function (_, cell) {
-        html += "<td>" + renderInline(row[cell] || "") + "</td>";
+      header.forEach(function (_, col) {
+        var align = aligns[col] && aligns[col] !== "left" ? ' class="align-' + aligns[col] + '"' : "";
+        html += "<td" + align + ">" + renderInline(row[col] || "") + "</td>";
       });
       html += "</tr>";
     });
-    html += "</tbody></table>";
+    html += "</tbody></table></div>";
     return { html: html, next: j };
   }
 
@@ -504,7 +556,43 @@
     return renderLines(lines, { checks: checks, task: 0 });
   }
 
-  var api = { render: render, escapeHtml: escapeHtml, sanitizeUrl: sanitizeUrl };
+  function toPlainText(source) {
+    var lines = linesOf(source);
+    var out = [];
+    var inFence = false;
+    lines.forEach(function (line) {
+      var trimmed = line.trim();
+      if (/^(`{3,}|~{3,})/.test(trimmed)) {
+        inFence = !inFence;
+        return;
+      }
+      if (!trimmed || isHr(trimmed) || isSeparator(trimmed)) return;
+      if (inFence) {
+        out.push(trimmed);
+        return;
+      }
+      var clean = trimmed
+        .replace(/^#{1,6}\s+/, "")
+        .replace(/^>\s?/, "")
+        .replace(/^([*+-]|\d+[.)])\s+(\[[ xX]\]\s+)?/, "")
+        .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/(\*\*\*|\*\*|__|~~|\*|_)(.*?)\1/g, "$2")
+        .replace(/\|/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (clean) out.push(clean);
+    });
+    return out.join(" · ");
+  }
+
+  var api = {
+    render: render,
+    escapeHtml: escapeHtml,
+    sanitizeUrl: sanitizeUrl,
+    toPlainText: toPlainText,
+  };
 
   root.NotesMarkdown = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
