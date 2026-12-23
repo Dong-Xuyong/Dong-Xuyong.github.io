@@ -145,11 +145,44 @@ assert.ok(appHtml.indexOf('data-mode="cards"') !== -1);
 assert.ok(appHtml.indexOf('data-mode="speaking"') !== -1);
 assert.ok(appHtml.indexOf('id="speaking-root"') !== -1);
 assert.ok(appHtml.indexOf('id="karaoke-btn"') !== -1);
+assert.ok(appHtml.indexOf('dong-topbar nav-glass') !== -1);
+assert.ok(appHtml.indexOf('href="/"') !== -1);
+assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1, "theme toggle lives only in the Hub");
 assert.ok(appJs.indexOf("deckFromLocation") !== -1);
 assert.ok(appJs.indexOf('data-mode') !== -1);
 assert.ok(appJs.indexOf("KaraokeView") !== -1);
+assert.ok(appJs.indexOf("dong-ui-theme") !== -1);
 assert.strictEqual(appJs.indexOf("Math.random"), -1);
 assert.strictEqual(fs.readFileSync(path.join(__dirname, "karaoke.js"), "utf8").indexOf("Math.random"), -1);
+
+assert.strictEqual(Karaoke.formatClock(0), "0:00");
+assert.strictEqual(Karaoke.formatClock(65), "1:05");
+assert.strictEqual(Karaoke.fillerRatePer100(3, 60), 5);
+assert.strictEqual(Karaoke.fillerRatePer100(0, 0), null);
+
+var m1Audio = Karaoke.filmMuteState(0, true);
+assert.strictEqual(m1Audio.muted, false);
+assert.strictEqual(m1Audio.audioMuted, false);
+assert.strictEqual(m1Audio.videoMuted, true);
+var m1NoAudio = Karaoke.filmMuteState(0, false);
+assert.strictEqual(m1NoAudio.muted, false);
+assert.strictEqual(m1NoAudio.videoMuted, false);
+var m2 = Karaoke.filmMuteState(1, true);
+assert.strictEqual(m2.muted, true);
+assert.strictEqual(m2.audioMuted, true);
+assert.strictEqual(m2.videoMuted, true);
+var m3 = Karaoke.filmMuteState(2, true);
+assert.strictEqual(m3.muted, false);
+assert.strictEqual(m3.audioMuted, false);
+assert.strictEqual(m3.videoVisible, false);
+
+var prog = Karaoke.reviewProgress(review);
+assert.strictEqual(prog.vocalRated, 5);
+assert.strictEqual(prog.vocalTotal, 5);
+assert.strictEqual(prog.vocalAvg, 3.6);
+assert.strictEqual(prog.visualRated, 2);
+assert.strictEqual(prog.visualTotal, 4);
+assert.strictEqual(prog.visualAvg, 4.5);
 
 var hubHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 assert.strictEqual(hubHtml.indexOf('data-tile="audio"'), -1);

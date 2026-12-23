@@ -620,6 +620,75 @@
     return Math.round(score * 10) / 10;
   }
 
+  function fillerRatePer100(fillerCount, words) {
+    if (!(words > 0)) return null;
+    return Math.round(((Math.max(0, fillerCount || 0) / words) * 100) * 10) / 10;
+  }
+
+  function formatClock(sec) {
+    var s = typeof sec === "number" && isFinite(sec) && sec > 0 ? Math.floor(sec) : 0;
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function filmMuteState(step, hasAudio) {
+    var idx = Math.max(0, Math.min(3, Number(step) || 0));
+    var audioOn = !!hasAudio;
+    if (idx === 0) {
+      return {
+        muted: false,
+        audioMuted: false,
+        audioPlay: audioOn,
+        videoMuted: audioOn,
+        videoPlay: true,
+        videoVisible: true,
+      };
+    }
+    if (idx === 1) {
+      return {
+        muted: true,
+        audioMuted: true,
+        audioPlay: false,
+        videoMuted: true,
+        videoPlay: true,
+        videoVisible: true,
+      };
+    }
+    if (idx === 2) {
+      return {
+        muted: false,
+        audioMuted: false,
+        audioPlay: audioOn,
+        videoMuted: audioOn,
+        videoPlay: !audioOn,
+        videoVisible: false,
+      };
+    }
+    return {
+      muted: false,
+      audioMuted: false,
+      audioPlay: false,
+      videoMuted: true,
+      videoPlay: false,
+      videoVisible: false,
+    };
+  }
+
+  function reviewProgress(review) {
+    var row = normalizeReview(review || {});
+    var vocalVals = dimIds(VOCAL_DIMS).map(function (id) { return row.vocal[id]; });
+    var visualVals = dimIds(VISUAL_DIMS).map(function (id) { return row.visual[id]; });
+    return {
+      vocalRated: vocalVals.filter(function (v) { return v > 0; }).length,
+      vocalTotal: VOCAL_DIMS.length,
+      vocalAvg: meanScore(vocalVals),
+      visualRated: visualVals.filter(function (v) { return v > 0; }).length,
+      visualTotal: VISUAL_DIMS.length,
+      visualAvg: meanScore(visualVals),
+    };
+  }
+
   function dimIds(dims) {
     return dims.map(function (d) { return d.id; });
   }
@@ -832,11 +901,17 @@
         }),
       },
       reps: [{
-        date: "2026-12-16",
+        date: "2026-12-17",
         title: "One-breath open",
         focus: "Land the ending",
         audio: "audio/demo.mp3",
         transcript: "data/reps/demo.txt",
+        reflectionQuestion: "Where did you rush a key transition today, and what pause would have made it land?",
+        compassQuestion: {
+          id: "compass-north-star",
+          text: "In 45 seconds, what is the one bottleneck blocking your top Q1 goal right now?",
+          category: "Weekly Focus",
+        },
         done: false,
       }],
       sessions: { "demo-standup": standup, "demo-retro": retro },
@@ -874,6 +949,10 @@
     wavBytes: wavBytes,
     meanScore: meanScore,
     verbalScore: verbalScore,
+    fillerRatePer100: fillerRatePer100,
+    formatClock: formatClock,
+    filmMuteState: filmMuteState,
+    reviewProgress: reviewProgress,
     emptyReview: emptyReview,
     normalizeReview: normalizeReview,
     loadFilm: loadFilm,
