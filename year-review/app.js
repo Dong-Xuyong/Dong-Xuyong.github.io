@@ -5,6 +5,8 @@
   var WEEK_COUNT = 52;
   var GOALS = ["thesis", "training", "applications", "mood"];
   var GOAL_LABELS = { thesis: "Thesis", training: "Training", applications: "Applications", mood: "Mood" };
+  var PILLARS = ["people", "places", "learning"];
+  var PILLAR_LABELS = { people: "People", places: "Places", learning: "Learning" };
   var GROWTH_KEYS = ["people", "places", "learned"];
   var GROWTH_LABELS = { people: "People met", places: "Places visited", learned: "Things learned" };
   var GROWTH_EMPTY = {
@@ -13,8 +15,20 @@
     learned: "No confirmed new things logged yet — add a line in your evening journal to track people, places & things learned",
   };
   var GROWTH_DRAFT = "Draft / unconfirmed";
+  var QUARTERS = [
+    { q: 1, label: "Q1", range: "Jan–Mar", start: 1, end: 13 },
+    { q: 2, label: "Q2", range: "Apr–Jun", start: 14, end: 26 },
+    { q: 3, label: "Q3", range: "Jul–Sep", start: 27, end: 39 },
+    { q: 4, label: "Q4", range: "Oct–Dec", start: 40, end: 52 },
+  ];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var CACHE_KEY = "year-review-v2-cache";
+
+  var PILLAR_PATTERNS = {
+    people: /\b(met|meet|meeting|friend|friends|dinner|coffee|lunch|chat|conversation|conversations|mentor|family|date|community|networking|colleague|colleagues|peer|peers|panel|host|party|gala|hangout|call with|talked with|spoke with|people|person|jantar|caf[eé]|amigo|amigos|conversa|conversas|conheci|fam[ií]lia|pessoas|almo[cç]o)\b/i,
+    places: /\b(visit|visited|visiting|trip|travel|travelled|traveled|explored|explore|city|town|hike|hiked|trail|beach|museum|library|restaurant|concert|festival|event|stadium|park|flight|train|roadtrip|weekend in|hall|porto|lisbon|lisboa|braga|famalic[aã]o|s[aã]o mamede|ger[eê]s|guimar[aã]es|coimbra|madrid|london|paris|viajei|visitei|cidade|praia|trilho|passeio|lugar|lugares)\b/i,
+    learning: /\b(learn|learned|learning|book|books|read|reading|course|paper|thesis|skill|skills|study|studied|studying|mandarin|chinese|piano|aws|coding|code|research|podcast|breakthrough|insight|insights|workshop|practice|speaking|eval|evals|architecture|harness|shipped|built|experiment|aprendi|aprender|livro|livros|curso|tese|estudo|estudei|pr[aá]tica)\b/i,
+  };
 
   function isRecord(value) {
     return !!value && typeof value === "object" && !Array.isArray(value);
@@ -112,6 +126,17 @@
     return { n: n, start: startText, end: endText, label: label };
   }
 
+  function quarterOf(n) {
+    if (n <= 13) return QUARTERS[0];
+    if (n <= 26) return QUARTERS[1];
+    if (n <= 39) return QUARTERS[2];
+    return QUARTERS[3];
+  }
+
+  function weekCode(n) {
+    return YEAR + "-W" + (n < 10 ? "0" : "") + n;
+  }
+
   function currentWeek(day) {
     var value = typeof day === "string" ? day : lisbonDay();
     var n;
@@ -149,16 +174,48 @@
     return value === "+" || value === "-" ? value : "";
   }
 
-  function emptyWeek(n, stamp) {
-    return {
-      n: n,
-      mark: "",
-      note: "",
-      source: "auto",
-      updatedAt: stamp || lisbonNow(),
-      signals: emptySignals(),
-      goalChecks: emptyGoalChecks(),
-    };
+  function sanitizePillars(raw) {
+    var out = {};
+    var hasAny = false;
+    if (!isRecord(raw)) return null;
+    PILLARS.forEach(function (key) {
+      var val = raw[key];
+      if (typeof val === "boolean") {
+        if (val) {
+          out[key] = true;
+          hasAny = true;
+        }
+      } else if (typeof val === "string") {
+        var clean = noteText(val).slice(0, 280);
+        if (clean) {
+          out[key] = clean;
+          hasAny = true;
+        }
+      } else if (Array.isArray(val)) {
+        var list = cleanList(val).slice(0, 10);
+        if (list.length) {
+          out[key] = list;
+          hasAny = true;
+        }
+      }
+    });
+    return hasAny ? out : null;
+  }
+
+  function sanitizeMoments(raw) {
+    var out = [];
+    if (!Array.isArray(raw)) return null;
+    raw.forEach(function (entry) {
+      var pillar;
+      var text;
+      if (!isRecord(entry)) return;
+      pillar = entry.pillar === "learned" ? "learning" : entry.pillar;
+      if (PILLARS.indexOf(pillar) === -1) return;
+      text = typeof entry.text === "string" ? noteText(entry.text).slice(0, 280) : "";
+      if (!text) return;
+      out.push({ pillar: pillar, text: text });
+    });
+    return out.length ? out : null;
   }
 
   function normalizeWeek(raw, n, fallbackStamp, isV2) {
@@ -176,6 +233,16 @@
       : (validTimestamp(fallbackStamp) ? fallbackStamp : lisbonNow());
     row.signals = emptySignals(raw && raw.signals);
     row.goalChecks = emptyGoalChecks(raw && raw.goalChecks);
+    if (own(row, "pillars")) {
+      var cleanP = sanitizePillars(row.pillars);
+      if (cleanP) row.pillars = cleanP;
+      else delete row.pillars;
+    }
+    if (own(row, "moments")) {
+      var cleanM = sanitizeMoments(row.moments);
+      if (cleanM) row.moments = cleanM;
+      else delete row.moments;
+    }
     return row;
   }
 
@@ -271,7 +338,7 @@
     return state;
   }
 
-  function overrideWeek(state, n, mark, note, stamp) {
+  function overrideWeek(state, n, mark, note, stamp, extras) {
     var next;
     var row;
     if (!weekSpan(n)) return state;
@@ -281,6 +348,18 @@
     row.note = typeof note === "string" ? note.slice(0, 4000) : "";
     row.source = "dong";
     row.updatedAt = validTimestamp(stamp) ? stamp : lisbonNow();
+    if (isRecord(extras)) {
+      if (own(extras, "pillars")) {
+        var cleanP = sanitizePillars(extras.pillars);
+        if (cleanP) row.pillars = cleanP;
+        else delete row.pillars;
+      }
+      if (own(extras, "moments")) {
+        var cleanM = sanitizeMoments(extras.moments);
+        if (cleanM) row.moments = cleanM;
+        else delete row.moments;
+      }
+    }
     next._dirtyWeeks[n] = true;
     return refreshDerived(next);
   }
@@ -407,6 +486,16 @@
       row.updatedAt = validTimestamp(row.updatedAt) ? row.updatedAt : now;
       row.signals = emptySignals(row.signals);
       row.goalChecks = emptyGoalChecks(row.goalChecks);
+      if (own(row, "pillars")) {
+        var cleanP = sanitizePillars(row.pillars);
+        if (cleanP) row.pillars = cleanP;
+        else delete row.pillars;
+      }
+      if (own(row, "moments")) {
+        var cleanM = sanitizeMoments(row.moments);
+        if (cleanM) row.moments = cleanM;
+        else delete row.moments;
+      }
       return row;
     });
     out.doMore = state.doMoreStored.slice();
@@ -616,6 +705,321 @@
     };
   }
 
+  function growthByWeek(growthRaw) {
+    var byWeek = Object.create(null);
+    var model = growthModel(growthRaw);
+    var mapKey = { people: "people", places: "places", learned: "learning" };
+    if (model.missing) return byWeek;
+    model.categories.forEach(function (cat) {
+      var pillar = mapKey[cat.key];
+      cat.groups.forEach(function (group) {
+        var key = weekSortKey(group.week);
+        if (key == null) return;
+        var num = key % 100;
+        if (!byWeek[num]) byWeek[num] = { people: [], places: [], learning: [] };
+        group.items.forEach(function (item) {
+          byWeek[num][pillar].push({
+            pillar: pillar,
+            text: item.name + (item.note ? " — " + item.note : ""),
+            fromGrowth: true,
+          });
+        });
+      });
+    });
+    model.weekly.forEach(function (row) {
+      var key = weekSortKey(row.week);
+      if (key == null) return;
+      var num = key % 100;
+      if (!byWeek[num]) byWeek[num] = { people: [], places: [], learning: [] };
+      if (row.people > 0 && !byWeek[num].people.length) byWeek[num].peopleCount = row.people;
+      if (row.places > 0 && !byWeek[num].places.length) byWeek[num].placesCount = row.places;
+      if (row.learned > 0 && !byWeek[num].learning.length) byWeek[num].learningCount = row.learned;
+    });
+    return byWeek;
+  }
+
+  function classifyWeekPillars(week, growthRaw) {
+    var flags = { people: false, places: false, learning: false };
+    var moments = [];
+    var seenMoment = {};
+    var text = week && typeof week.note === "string" ? noteText(week.note) : "";
+    var weekGrowth = growthRaw ? growthByWeek(growthRaw)[week && week.n] : null;
+
+    function pushMoment(pillar, label) {
+      var clean = noteText(label);
+      var key = pillar + ":" + clean.toLocaleLowerCase();
+      if (!clean || seenMoment[key]) return;
+      seenMoment[key] = true;
+      moments.push({ pillar: pillar, text: clean });
+    }
+
+    if (week && isRecord(week.pillars)) {
+      PILLARS.forEach(function (pillar) {
+        var val = week.pillars[pillar];
+        if (val === true) flags[pillar] = true;
+        else if (typeof val === "string" && noteText(val)) {
+          flags[pillar] = true;
+          pushMoment(pillar, val);
+        } else if (Array.isArray(val) && val.length) {
+          flags[pillar] = true;
+          val.forEach(function (item) { pushMoment(pillar, item); });
+        }
+      });
+    }
+
+    if (week && Array.isArray(week.moments)) {
+      week.moments.forEach(function (entry) {
+        if (!isRecord(entry)) return;
+        var pillar = entry.pillar === "learned" ? "learning" : entry.pillar;
+        if (PILLARS.indexOf(pillar) === -1) return;
+        flags[pillar] = true;
+        if (typeof entry.text === "string") pushMoment(pillar, entry.text);
+      });
+    }
+
+    if (weekGrowth) {
+      PILLARS.forEach(function (pillar) {
+        if (weekGrowth[pillar] && weekGrowth[pillar].length) {
+          flags[pillar] = true;
+          weekGrowth[pillar].forEach(function (item) { pushMoment(pillar, item.text); });
+        } else if (weekGrowth[pillar + "Count"] > 0) {
+          flags[pillar] = true;
+        }
+      });
+    }
+
+    if (text) {
+      PILLARS.forEach(function (pillar) {
+        if (!flags[pillar] && PILLAR_PATTERNS[pillar].test(text)) flags[pillar] = true;
+      });
+    }
+
+    var tags = PILLARS.filter(function (pillar) { return flags[pillar]; });
+    return {
+      people: flags.people,
+      places: flags.places,
+      learning: flags.learning,
+      tags: tags,
+      moments: moments,
+    };
+  }
+
+  function weekMatchesFilter(week, filter, growthRaw) {
+    if (!filter || filter === "all") return true;
+    if (filter === "+" || filter === "-") return week.mark === filter;
+    if (PILLARS.indexOf(filter) !== -1) {
+      return !!classifyWeekPillars(week, growthRaw)[filter];
+    }
+    return true;
+  }
+
+  function filterWeeks(weeks, filter, growthRaw) {
+    return (weeks || []).filter(function (week) {
+      return weekMatchesFilter(week, filter, growthRaw);
+    });
+  }
+
+  function growthStory(state, nowWeek) {
+    var cur = nowWeek || currentWeek();
+    var q = quarterOf(cur);
+    var stats = summary(state);
+    var gModel = growthModel(state.growth);
+    var confirmed = {
+      people: gModel.categories[0].confirmedCount,
+      places: gModel.categories[1].confirmedCount,
+      learning: gModel.categories[2].confirmedCount,
+    };
+    var weekCounts = { people: 0, places: 0, learning: 0 };
+    var momentCounts = { people: 0, places: 0, learning: 0 };
+    var qPlus = 0;
+    var qReviewed = 0;
+    var qPillars = { people: 0, places: 0, learning: 0 };
+    var latestQuarterHighlight = null;
+    var reviewed = 0;
+
+    state.weeks.forEach(function (week) {
+      var info = classifyWeekPillars(week, state.growth);
+      var hasContent = !!(week.mark || noteText(week.note) || info.tags.length);
+      if (week.mark || noteText(week.note)) reviewed += 1;
+      PILLARS.forEach(function (pillar) {
+        if (info[pillar]) weekCounts[pillar] += 1;
+      });
+      info.moments.forEach(function (m) {
+        momentCounts[m.pillar] += 1;
+      });
+      if (week.n >= q.start && week.n <= q.end) {
+        if (week.mark || noteText(week.note)) qReviewed += 1;
+        if (week.mark === "+") qPlus += 1;
+        PILLARS.forEach(function (pillar) {
+          if (info[pillar]) qPillars[pillar] += 1;
+        });
+        if (hasContent && (noteText(week.note) || info.moments.length)) {
+          latestQuarterHighlight = {
+            n: week.n,
+            span: weekSpan(week.n).label,
+            note: noteText(week.note) || info.moments[0].text,
+            tags: info.tags,
+          };
+        }
+      }
+    });
+
+    var totals = {
+      people: Math.max(confirmed.people, momentCounts.people, weekCounts.people),
+      places: Math.max(confirmed.places, momentCounts.places, weekCounts.places),
+      learning: Math.max(confirmed.learning, momentCounts.learning, weekCounts.learning),
+    };
+
+    var reflection;
+    if (latestQuarterHighlight) {
+      reflection = "Latest in " + q.label + " (W" + latestQuarterHighlight.n + ", " + latestQuarterHighlight.span + "): " + latestQuarterHighlight.note;
+    } else {
+      reflection = q.label + " (" + q.range + ") is open — log who you met, somewhere new you visited, or something you learned this week.";
+    }
+
+    return {
+      plus: stats.plus,
+      minus: stats.minus,
+      reviewed: reviewed,
+      totals: totals,
+      weekCounts: weekCounts,
+      confirmed: confirmed,
+      quarter: {
+        q: q.q,
+        label: q.label,
+        range: q.range,
+        start: q.start,
+        end: q.end,
+        plus: qPlus,
+        reviewed: qReviewed,
+        pillars: qPillars,
+        reflection: reflection,
+      },
+    };
+  }
+
+  function demoDocument() {
+    var stamp = "2026-12-20T18:30:00+00:00";
+    return {
+      app: "year-review",
+      version: 2,
+      year: YEAR,
+      updatedAt: stamp,
+      weeks: [
+        {
+          n: 6,
+          mark: "+",
+          note: "Dinner with two new engineering friends in Porto and finished reading a systems book.",
+          source: "dong",
+          updatedAt: stamp,
+          pillars: { people: "Dinner with Tomás & Inês", places: "Ribeira bookshop", learning: "Distributed eval design" },
+          signals: { moodAvg: 4.3, energyAvg: 4.0, trainingSessions: 3, thesisHours: 14, thesisCommits: 6, appsSubmitted: 2, crewJobs: [] },
+          goalChecks: { thesis: "pass", training: "pass", applications: "pass", mood: "pass" },
+        },
+        {
+          n: 17,
+          mark: "+",
+          note: "First visit to the Braga city library — deep focus on thesis architecture.",
+          source: "auto",
+          updatedAt: stamp,
+          signals: { moodAvg: 4.1, energyAvg: 3.9, trainingSessions: 2, thesisHours: 18, thesisCommits: 8, appsSubmitted: 1, crewJobs: [] },
+          goalChecks: { thesis: "pass", training: "pass", applications: null, mood: "pass" },
+        },
+        {
+          n: 30,
+          mark: "+",
+          note: "Started structured Mandarin tone practice and spoke with a mentor about career paths.",
+          source: "auto",
+          updatedAt: stamp,
+          signals: { moodAvg: 4.0, energyAvg: 3.8, trainingSessions: 3, thesisHours: 12, thesisCommits: 4, appsSubmitted: 3, crewJobs: [] },
+          goalChecks: { thesis: "pass", training: "pass", applications: "pass", mood: "pass" },
+        },
+        {
+          n: 41,
+          mark: "+",
+          note: "Explored São Mamede trail and refereed an evening match in Famalicão.",
+          source: "auto",
+          updatedAt: stamp,
+          signals: { moodAvg: 4.5, energyAvg: 4.2, trainingSessions: 3, thesisHours: 10, thesisCommits: 3, appsSubmitted: 1, crewJobs: [] },
+          goalChecks: { thesis: "pass", training: "pass", applications: null, mood: "pass" },
+        },
+        {
+          n: 46,
+          mark: "-",
+          note: "Stayed indoors all week catching up on admin; low energy and skipped social plans.",
+          source: "dong",
+          updatedAt: stamp,
+          signals: { moodAvg: 2.8, energyAvg: 2.6, trainingSessions: 1, thesisHours: 6, thesisCommits: 1, appsSubmitted: 0, crewJobs: [] },
+          goalChecks: { thesis: "fail", training: "fail", applications: "fail", mood: "fail" },
+        },
+        {
+          n: 51,
+          mark: "+",
+          note: "Met two alumni founders for coffee in Lisbon and learned practical agent eval workflows.",
+          source: "dong",
+          updatedAt: stamp,
+          pillars: { people: "Coffee with two alumni founders", places: "Príncipe Real, Lisbon", learning: "Agent eval workflows" },
+          signals: { moodAvg: 4.6, energyAvg: 4.3, trainingSessions: 3, thesisHours: 15, thesisCommits: 7, appsSubmitted: 2, crewJobs: [] },
+          goalChecks: { thesis: "pass", training: "pass", applications: "pass", mood: "pass" },
+        },
+      ],
+      doMore: [
+        "Say yes to coffee or dinner with someone new each week",
+        "Explore one new neighbourhood, trail, or library",
+        "Write one concrete takeaway from what I studied",
+      ],
+      doLess: [
+        "Staying indoors all week without seeing friends",
+        "Late-night scrolling before sleep",
+      ],
+      experiment: {
+        item: "Reach out to one new person every Wednesday",
+        start: "2026-12-09",
+        verdict: null,
+        goal: "mood",
+      },
+      growth: {
+        updatedAt: stamp,
+        source: "auto",
+        notes: "Only confirmed items are counted.",
+        categories: {
+          people: {
+            label: "New people met",
+            items: [
+              { date: "2026-02-07", week: "2026-W06", name: "Tomás & Inês", note: "Dinner in Porto", confirmed: true },
+              { date: "2026-07-22", week: "2026-W30", name: "Miguel (mentor)", note: "Career conversation", confirmed: true },
+              { date: "2026-12-18", week: "2026-W51", name: "Sofia & Rui", note: "Alumni founders coffee in Lisbon", confirmed: true },
+            ],
+          },
+          places: {
+            label: "New places visited",
+            items: [
+              { date: "2026-04-22", week: "2026-W17", name: "Braga City Library", note: "First study session", confirmed: true },
+              { date: "2026-10-05", week: "2026-W41", name: "São Mamede", note: "10 km trail loop", confirmed: true },
+              { date: "2026-10-10", week: "2026-W41", name: "Famalicão", note: "Evening match", confirmed: true },
+              { date: "2026-12-18", week: "2026-W51", name: "Príncipe Real", note: "Quiet afternoon walk", confirmed: true },
+            ],
+          },
+          learned: {
+            label: "New things learned",
+            items: [
+              { date: "2026-02-08", week: "2026-W06", name: "Distributed eval design", note: "Notes from systems reading", confirmed: true },
+              { date: "2026-07-20", week: "2026-W30", name: "Mandarin tone pairs", note: "Daily speaking reps", confirmed: true },
+              { date: "2026-12-19", week: "2026-W51", name: "Agent eval workflows", note: "Applied to side project", confirmed: true },
+            ],
+          },
+        },
+        weekly: {
+          "2026-W06": { people: 1, places: 0, learned: 1 },
+          "2026-W17": { people: 0, places: 1, learned: 0 },
+          "2026-W30": { people: 1, places: 0, learned: 1 },
+          "2026-W41": { people: 0, places: 2, learned: 0 },
+          "2026-W51": { people: 1, places: 1, learned: 1 },
+        },
+      },
+    };
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -629,22 +1033,36 @@
     } catch (ignore) {}
   }
 
+  function isDemoSearch(search) {
+    try {
+      return new URLSearchParams(String(search || "")).get("demo") === "1";
+    } catch (ignore) {
+      return false;
+    }
+  }
+
   function boot() {
     var review = document.getElementById("review");
     var grid = document.getElementById("weeks");
     var state = normalize(null);
     var selected = currentWeek();
+    var activeFilter = "all";
     var saving = false;
+    var demoMode = isDemoSearch(root.location ? root.location.search : "");
     var view = root.location && (root.location.hash === "#growth" || /(?:^|[?&])view=growth(?:&|$)/.test(root.location.search || ""))
       ? "growth" : "weeks";
     var showUnconfirmed = false;
-    var openCats = { people: true, places: true, learned: false };
+    var openCats = { people: true, places: true, learned: true };
     if (!review || !grid || review.getAttribute("data-ready") === "1") return;
     review.setAttribute("data-ready", "1");
 
     function status(text) {
       var node = document.getElementById("sync-status");
       if (node) node.textContent = text;
+    }
+
+    function isDesktopLayout() {
+      return !!(root.matchMedia && root.matchMedia("(min-width: 960px)").matches);
     }
 
     function renderDots(host, checks) {
@@ -661,28 +1079,203 @@
       });
     }
 
-    function renderThisWeek() {
-      var n = currentWeek();
-      var week = state.weeks[n - 1];
-      document.getElementById("this-week-span").textContent = "Week " + n + " · " + weekSpan(n).label;
+    function renderPillarTags(host, info) {
+      if (!host) return;
+      host.textContent = "";
+      info.tags.forEach(function (pillar) {
+        var tag = el("span", "yr-pillar-tag yr-pillar-tag--" + pillar);
+        var dot = el("i", "yr-pillar-dot yr-pillar-dot--" + pillar);
+        dot.setAttribute("aria-hidden", "true");
+        tag.appendChild(dot);
+        tag.appendChild(document.createTextNode(PILLAR_LABELS[pillar]));
+        host.appendChild(tag);
+      });
+    }
+
+    function renderMomentsList(host, moments) {
+      if (!host) return;
+      host.textContent = "";
+      host.hidden = !moments.length;
+      moments.forEach(function (item) {
+        var li = el("li", "yr-moment-item");
+        li.appendChild(el("span", "yr-moment-badge yr-moment-badge--" + item.pillar, PILLAR_LABELS[item.pillar]));
+        li.appendChild(el("span", "", item.text));
+        host.appendChild(li);
+      });
+    }
+
+    function renderStory() {
+      var story = growthStory(state, currentWeek());
+      document.getElementById("story-plus-count").textContent = String(story.plus);
+      document.getElementById("story-reviewed-meta").textContent = story.reviewed + " of " + WEEK_COUNT + " reviewed";
+      document.getElementById("story-people-count").textContent = String(story.totals.people);
+      document.getElementById("story-people-sub").textContent = growthPhrase(story.weekCounts.people, "week", "weeks");
+      document.getElementById("story-places-count").textContent = String(story.totals.places);
+      document.getElementById("story-places-sub").textContent = growthPhrase(story.weekCounts.places, "week", "weeks");
+      document.getElementById("story-learning-count").textContent = String(story.totals.learning);
+      document.getElementById("story-learning-sub").textContent = growthPhrase(story.weekCounts.learning, "week", "weeks");
+
+      document.getElementById("quarter-badge").textContent = story.quarter.label + " · " + story.quarter.range;
+      document.getElementById("quarter-label").textContent = story.quarter.label + " reflection · Weeks " + story.quarter.start + "–" + story.quarter.end;
+      document.getElementById("quarter-summary").textContent =
+        story.quarter.plus + " good · " +
+        story.quarter.pillars.people + " people · " +
+        story.quarter.pillars.places + " places · " +
+        story.quarter.pillars.learning + " learning";
+      document.getElementById("quarter-reflection").textContent = story.quarter.reflection;
+
+      document.querySelectorAll("[data-story-filter]").forEach(function (btn) {
+        btn.classList.toggle("is-active", btn.getAttribute("data-story-filter") === activeFilter);
+      });
+    }
+
+    function renderFilters() {
+      var counts = {
+        all: WEEK_COUNT,
+        people: filterWeeks(state.weeks, "people", state.growth).length,
+        places: filterWeeks(state.weeks, "places", state.growth).length,
+        learning: filterWeeks(state.weeks, "learning", state.growth).length,
+        "+": filterWeeks(state.weeks, "+", state.growth).length,
+        "-": filterWeeks(state.weeks, "-", state.growth).length,
+      };
+      var labels = {
+        all: "All",
+        people: "People",
+        places: "Places",
+        learning: "Learning",
+        "+": "+ Good",
+        "-": "− Hard",
+      };
+      document.querySelectorAll("#pillar-filters [data-filter]").forEach(function (btn) {
+        var key = btn.getAttribute("data-filter");
+        var on = key === activeFilter;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = "";
+        btn.appendChild(document.createTextNode(labels[key] || key));
+        if (key !== "all") {
+          btn.appendChild(document.createTextNode(" "));
+          btn.appendChild(el("span", "yr-chip-count tnum", String(counts[key])));
+        }
+      });
+    }
+
+    function renderSelectedDetail() {
+      var now = currentWeek();
+      var week = state.weeks[selected - 1];
+      var span = weekSpan(selected);
+      var q = quarterOf(selected);
+      var info = classifyWeekPillars(week, state.growth);
+      var jobs = document.getElementById("detail-jobs");
+      document.getElementById("detail-context-pill").textContent = selected === now ? "This week" : "Selected week";
+      document.getElementById("detail-current").hidden = selected === now;
+      document.getElementById("detail-prev").disabled = selected <= 1;
+      document.getElementById("detail-next").disabled = selected >= WEEK_COUNT;
+      document.getElementById("detail-quarter").textContent = q.label + " · " + q.range;
+      document.getElementById("this-week-span").textContent = "Week " + selected + " · " + span.label;
       document.getElementById("this-week-mark").textContent = week.mark || "·";
       document.getElementById("this-week-mark").setAttribute("data-mark", week.mark || "blank");
-      document.getElementById("this-week-note").textContent = noteText(week.note) || "Not reviewed yet";
+      document.getElementById("this-week-note").textContent = noteText(week.note) || "Not reviewed yet — tap Edit to add a note or personal development moment.";
+      renderPillarTags(document.getElementById("detail-pillars"), info);
+      renderMomentsList(document.getElementById("detail-moments"), info.moments);
       renderDots(document.getElementById("this-week-goals"), week.goalChecks);
+      document.getElementById("detail-signals").textContent = signalText(week.signals);
+      jobs.textContent = "";
+      week.signals.crewJobs.forEach(function (job) { jobs.appendChild(el("li", "", job.title)); });
+      jobs.hidden = !week.signals.crewJobs.length;
+      document.getElementById("detail-source").textContent = week.source === "dong" ? "edited by you" : "auto";
     }
 
     function renderGrid() {
       var now = currentWeek();
       grid.textContent = "";
-      state.weeks.forEach(function (week) {
-        var button = el("button", "yr-week-cell", week.mark || "·");
-        button.type = "button";
-        button.setAttribute("data-week", week.n);
-        button.setAttribute("data-mark", week.mark || "blank");
-        button.setAttribute("aria-label", "Week " + week.n + ", " + weekSpan(week.n).label + ", " +
-          (week.mark === "+" ? "plus" : week.mark === "-" ? "minus" : "not reviewed"));
-        if (week.n === now) button.classList.add("is-current");
-        grid.appendChild(button);
+      QUARTERS.forEach(function (q) {
+        var block = el("div", "yr-quarter-block");
+        var head = el("div", "yr-quarter-row-head");
+        var row = el("div", "yr-week-grid");
+        var n;
+        head.appendChild(el("span", "yr-quarter-title", q.label + " · " + q.range));
+        head.appendChild(el("span", "yr-quarter-range tnum", "W" + q.start + "–W" + q.end));
+        block.appendChild(head);
+        for (n = q.start; n <= q.end; n++) {
+          var week = state.weeks[n - 1];
+          var info = classifyWeekPillars(week, state.growth);
+          var matches = weekMatchesFilter(week, activeFilter, state.growth);
+          var button = el("button", "yr-week-cell");
+          var markEl = el("span", "", week.mark || "·");
+          var dots = el("span", "yr-cell-dots");
+          button.type = "button";
+          button.setAttribute("data-week", week.n);
+          button.setAttribute("data-mark", week.mark || "blank");
+          button.setAttribute("aria-label", "Week " + week.n + ", " + weekSpan(week.n).label + ", " +
+            (week.mark === "+" ? "plus" : week.mark === "-" ? "minus" : "not reviewed") +
+            (info.tags.length ? ", " + info.tags.join(", ") : ""));
+          if (week.n === now) button.classList.add("is-current");
+          if (week.n === selected) button.classList.add("is-selected");
+          if (activeFilter !== "all" && !matches) button.classList.add("is-dimmed");
+          info.tags.forEach(function (pillar) {
+            dots.appendChild(el("i", "yr-cell-dot yr-cell-dot--" + pillar));
+          });
+          button.appendChild(markEl);
+          button.appendChild(dots);
+          row.appendChild(button);
+        }
+        block.appendChild(row);
+        grid.appendChild(block);
+      });
+    }
+
+    function renderHighlights() {
+      var host = document.getElementById("week-highlights");
+      var badge = document.getElementById("highlights-count");
+      var matches;
+      if (!host) return;
+      matches = state.weeks.filter(function (week) {
+        var info = classifyWeekPillars(week, state.growth);
+        var hasData = !!(week.mark || noteText(week.note) || info.tags.length);
+        if (!hasData) return false;
+        return weekMatchesFilter(week, activeFilter, state.growth);
+      }).reverse();
+
+      if (badge) badge.textContent = String(matches.length);
+      host.textContent = "";
+
+      if (!matches.length) {
+        var empty = el("div", "yr-highlights-empty");
+        empty.appendChild(el("p", "", activeFilter === "all"
+          ? "No weekly notes logged yet. Tap any week on the map to add a note or log people, places, and learning."
+          : "No weeks match this filter yet."));
+        if (activeFilter !== "all") {
+          var clearBtn = el("button", "ui-btn ui-btn-ghost", "Show all weeks");
+          clearBtn.type = "button";
+          clearBtn.setAttribute("data-filter", "all");
+          empty.appendChild(clearBtn);
+        }
+        host.appendChild(empty);
+        return;
+      }
+
+      matches.forEach(function (week) {
+        var info = classifyWeekPillars(week, state.growth);
+        var row = el("button", "yr-highlight-row" + (week.n === selected ? " is-selected" : ""));
+        var mark = el("span", "yr-highlight-mark", week.mark || "·");
+        var body = el("div", "yr-highlight-body");
+        var meta = el("div", "yr-highlight-meta tnum");
+        var note = noteText(week.note) || (info.moments[0] ? info.moments[0].text : "Reviewed week");
+        row.type = "button";
+        row.setAttribute("data-highlight-week", week.n);
+        mark.setAttribute("data-mark", week.mark || "blank");
+        meta.appendChild(el("span", "", "W" + week.n + " · " + weekSpan(week.n).label));
+        body.appendChild(meta);
+        body.appendChild(el("p", "yr-highlight-note", note));
+        if (info.tags.length) {
+          var tags = el("div", "yr-pillar-tags");
+          renderPillarTags(tags, info);
+          body.appendChild(tags);
+        }
+        row.appendChild(mark);
+        row.appendChild(body);
+        host.appendChild(row);
       });
     }
 
@@ -747,11 +1340,11 @@
       if (!host) return;
       host.textContent = "";
       model.categories.forEach(function (cat) {
-        var section = el("section", "dx-card yr-card yr-growth-cat");
+        var section = el("section", "ui-card yr-card yr-growth-cat");
         var head = el("div", "yr-section-head");
         var visible = 0;
         var details;
-        var summary;
+        var summaryEl;
         section.id = "growth-cat-" + cat.key;
         head.appendChild(el("h2", "", cat.label));
         head.appendChild(el("span", "yr-growth-total", String(cat.confirmedCount)));
@@ -766,9 +1359,9 @@
         details.className = "yr-growth-details";
         details.setAttribute("data-cat", cat.key);
         if (openCats[cat.key]) details.open = true;
-        summary = document.createElement("summary");
-        summary.textContent = visible === 1 ? "1 entry" : visible + " entries";
-        details.appendChild(summary);
+        summaryEl = document.createElement("summary");
+        summaryEl.textContent = visible === 1 ? "1 entry" : visible + " entries";
+        details.appendChild(summaryEl);
         cat.groups.forEach(function (group) {
           var list = el("ul", "yr-growth-items");
           details.appendChild(el("h3", "yr-growth-week", group.week));
@@ -865,24 +1458,33 @@
     }
 
     function paint() {
-      renderThisWeek();
+      renderStory();
+      renderFilters();
       renderGrid();
+      renderHighlights();
+      renderSelectedDetail();
       renderLists();
       renderExperiment();
       renderGrowth();
       applyView();
     }
 
-    function openSheet(n) {
+    function openSheet(n, openFormImmediately) {
       var week = state.weeks[n - 1];
       var sheet = document.getElementById("week-sheet");
       var jobs = document.getElementById("sheet-jobs");
+      var info = classifyWeekPillars(week, state.growth);
       selected = n;
+      renderGrid();
+      renderHighlights();
+      renderSelectedDetail();
       document.getElementById("sheet-title").textContent = "Week " + n;
-      document.getElementById("sheet-span").textContent = weekSpan(n).label;
+      document.getElementById("sheet-span").textContent = quarterOf(n).label + " · " + weekSpan(n).label;
       document.getElementById("sheet-mark").textContent = week.mark || "·";
       document.getElementById("sheet-mark").setAttribute("data-mark", week.mark || "blank");
       document.getElementById("sheet-note").textContent = noteText(week.note) || "Not reviewed yet";
+      renderPillarTags(document.getElementById("sheet-pillars"), info);
+      renderMomentsList(document.getElementById("sheet-moments"), info.moments);
       document.getElementById("sheet-source").textContent = week.source === "dong" ? "edited by you" : "auto";
       document.getElementById("sheet-signals").textContent = signalText(week.signals);
       renderDots(document.getElementById("sheet-goals"), week.goalChecks);
@@ -894,7 +1496,8 @@
       sheet.hidden = false;
       sheet.setAttribute("aria-hidden", "false");
       document.body.classList.add("yr-sheet-open");
-      document.getElementById("sheet-close").focus();
+      if (openFormImmediately) showOverride();
+      else document.getElementById("sheet-close").focus();
     }
 
     function closeSheet() {
@@ -907,20 +1510,53 @@
     function showOverride() {
       var week = state.weeks[selected - 1];
       var form = document.getElementById("override-form");
+      var pillars = isRecord(week.pillars) ? week.pillars : {};
       form.hidden = false;
       document.getElementById("override-note").value = week.note;
       document.querySelectorAll("[data-override-mark]").forEach(function (button) {
         button.setAttribute("aria-pressed", button.getAttribute("data-override-mark") === week.mark ? "true" : "false");
       });
       form.setAttribute("data-mark", week.mark);
+      PILLARS.forEach(function (pillar) {
+        var btn = document.querySelector('[data-override-pillar="' + pillar + '"]');
+        var input = document.getElementById("override-" + pillar);
+        var val = pillars[pillar];
+        var pressed = !!val;
+        if (btn) btn.setAttribute("aria-pressed", pressed ? "true" : "false");
+        if (input) input.value = typeof val === "string" ? val : (Array.isArray(val) ? val.join("; ") : "");
+      });
       document.getElementById("override-note").focus();
+    }
+
+    function collectOverrideExtras() {
+      var pillars = {};
+      var hasAny = false;
+      PILLARS.forEach(function (pillar) {
+        var btn = document.querySelector('[data-override-pillar="' + pillar + '"]');
+        var input = document.getElementById("override-" + pillar);
+        var text = input ? noteText(input.value).slice(0, 280) : "";
+        var pressed = btn && btn.getAttribute("aria-pressed") === "true";
+        if (text) {
+          pillars[pillar] = text;
+          hasAny = true;
+        } else if (pressed) {
+          pillars[pillar] = true;
+          hasAny = true;
+        }
+      });
+      return { pillars: hasAny ? pillars : null };
     }
 
     function save(done) {
       var cfg = root.GhSync && root.GhSync.readConfig ? root.GhSync.readConfig() : null;
       var stamp = lisbonNow();
+      if (demoMode) {
+        status("Preview mode");
+        if (done) done(false);
+        return;
+      }
       if (saving || !cfg || !root.GhSync || typeof root.GhSync.updateJson !== "function") {
-        status(cfg ? "Saving…" : "Saved on this device only.");
+        status(cfg ? "Saving…" : "Saved locally");
         cache(serialize(state, stamp));
         if (done) done(false);
         return;
@@ -938,13 +1574,25 @@
         if (done) done(true);
       }).catch(function () {
         saving = false;
-        status("Couldn’t save. Try again.");
+        status("Couldn’t save");
         if (done) done(false);
       });
     }
 
+    function selectWeek(n, preferSheetOnMobile) {
+      if (!weekSpan(n)) return;
+      selected = n;
+      if (preferSheetOnMobile && !isDesktopLayout()) {
+        openSheet(n, false);
+        return;
+      }
+      renderGrid();
+      renderHighlights();
+      renderSelectedDetail();
+    }
+
     document.addEventListener("click", function (event) {
-      var target = event.target.closest && event.target.closest("button, [data-week], [data-edit-list]");
+      var target = event.target.closest && event.target.closest("button, [data-week], [data-highlight-week], [data-edit-list], [data-filter], [data-story-filter]");
       var catKey;
       var catNode;
       if (!target) return;
@@ -965,7 +1613,41 @@
         if (catNode && catNode.scrollIntoView) catNode.scrollIntoView({ block: "start" });
         return;
       }
-      if (target.hasAttribute("data-week")) return openSheet(+target.getAttribute("data-week"));
+      if (target.hasAttribute("data-story-filter")) {
+        var nextStoryFilter = target.getAttribute("data-story-filter");
+        activeFilter = activeFilter === nextStoryFilter ? "all" : nextStoryFilter;
+        paint();
+        return;
+      }
+      if (target.hasAttribute("data-filter")) {
+        activeFilter = target.getAttribute("data-filter") || "all";
+        paint();
+        return;
+      }
+      if (target.hasAttribute("data-week")) {
+        selectWeek(+target.getAttribute("data-week"), true);
+        return;
+      }
+      if (target.hasAttribute("data-highlight-week")) {
+        selectWeek(+target.getAttribute("data-highlight-week"), true);
+        return;
+      }
+      if (target.id === "detail-prev") {
+        selectWeek(Math.max(1, selected - 1), false);
+        return;
+      }
+      if (target.id === "detail-next") {
+        selectWeek(Math.min(WEEK_COUNT, selected + 1), false);
+        return;
+      }
+      if (target.id === "detail-current") {
+        selectWeek(currentWeek(), false);
+        return;
+      }
+      if (target.id === "detail-edit") {
+        openSheet(selected, true);
+        return;
+      }
       if (target.id === "sheet-close" || target.id === "sheet-backdrop") return closeSheet();
       if (target.id === "sheet-override") return showOverride();
       if (target.hasAttribute("data-override-mark")) {
@@ -975,17 +1657,28 @@
         });
         return;
       }
+      if (target.hasAttribute("data-override-pillar")) {
+        var isOn = target.getAttribute("aria-pressed") === "true";
+        target.setAttribute("aria-pressed", isOn ? "false" : "true");
+        return;
+      }
       if (target.id === "override-save") {
-        state = overrideWeek(state, selected, document.getElementById("override-form").getAttribute("data-mark"),
-          document.getElementById("override-note").value);
+        state = overrideWeek(
+          state,
+          selected,
+          document.getElementById("override-form").getAttribute("data-mark"),
+          document.getElementById("override-note").value,
+          null,
+          collectOverrideExtras()
+        );
         paint();
-        openSheet(selected);
+        openSheet(selected, false);
         return save();
       }
       if (target.id === "sheet-reset") {
         state = resetWeek(state, selected);
         paint();
-        openSheet(selected);
+        openSheet(selected, false);
         return save();
       }
       if (target.hasAttribute("data-edit-list")) {
@@ -1032,7 +1725,10 @@
     });
 
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && !document.getElementById("week-sheet").hidden) closeSheet();
+      if (event.key === "Escape") {
+        if (!document.getElementById("week-sheet").hidden) closeSheet();
+        if (!document.getElementById("list-editor").hidden) document.getElementById("list-editor").hidden = true;
+      }
     });
 
     var growthLists = document.getElementById("growth-lists");
@@ -1049,6 +1745,14 @@
       });
     }
 
+    if (demoMode) {
+      state = normalize(demoDocument());
+      selected = 51;
+      status("Preview");
+      paint();
+      return;
+    }
+
     paint();
     if (view === "growth" && root.scrollTo) {
       root.scrollTo(0, 0);
@@ -1056,7 +1760,7 @@
     }
     var cfg = root.GhSync && root.GhSync.readConfig ? root.GhSync.readConfig() : null;
     if (!cfg || !root.GhSync || typeof root.GhSync.fetchJson !== "function") {
-      status("Sync is off on this device");
+      status("Sync off");
       try {
         var cached = root.localStorage && root.localStorage.getItem(CACHE_KEY);
         if (cached) state = normalize(JSON.parse(cached));
@@ -1079,8 +1783,12 @@
     YEAR: YEAR,
     WEEK_COUNT: WEEK_COUNT,
     GOALS: GOALS,
+    PILLARS: PILLARS,
+    QUARTERS: QUARTERS,
     CACHE_KEY: CACHE_KEY,
     weekSpan: weekSpan,
+    weekCode: weekCode,
+    quarterOf: quarterOf,
     currentWeek: currentWeek,
     lisbonDay: lisbonDay,
     lisbonNow: lisbonNow,
@@ -1102,6 +1810,11 @@
     signalText: signalText,
     summary: summary,
     growthModel: growthModel,
+    classifyWeekPillars: classifyWeekPillars,
+    weekMatchesFilter: weekMatchesFilter,
+    filterWeeks: filterWeeks,
+    growthStory: growthStory,
+    demoDocument: demoDocument,
   };
 
   root.YearReview = api;

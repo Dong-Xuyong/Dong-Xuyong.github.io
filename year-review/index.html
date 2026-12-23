@@ -5,100 +5,207 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f4ef" />
   <title>Year Review</title>
-  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="icon" href="../icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
-  <link rel="stylesheet" href="/ui/shell.css?v=3" />
-  <link rel="stylesheet" href="app.css?v=3" />
-  <script src="/dong-ui/theme.js?v=6"></script>
+  <link rel="stylesheet" href="../dong-ui/theme.css?v=6" />
+  <link rel="stylesheet" href="app.css?v=4" />
+  <script src="../dong-ui/theme.js?v=7"></script>
 </head>
-<body class="dx">
-  <header class="dx-header yr-header">
-    <div>
-      <h1 class="dx-title"><a class="dx-title-link" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Year Review</a></h1>
-      <p class="yr-kicker">2026 · written by your crew</p>
+<body>
+  <header class="dong-topbar nav-glass">
+    <a class="dong-topbar__back" href="../" aria-label="Back to Hub">← Hub</a>
+    <h1 class="dong-topbar__title">Year Review</h1>
+    <div class="dong-topbar__actions">
+      <span id="sync-status" class="ui-pill yr-sync-pill" role="status">Loading…</span>
     </div>
-    <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
   </header>
 
-  <main class="dx-main yr-main">
-    <div class="dx-tabs yr-switch" role="tablist" aria-label="Year review views">
-      <button type="button" id="view-weeks" role="tab" aria-selected="true" aria-controls="review">Weeks</button>
-      <button type="button" id="view-growth" role="tab" aria-selected="false" aria-controls="growth">Growth</button>
-    </div>
-    <p id="sync-status" class="yr-status" role="status">Loading…</p>
-    <div id="review" role="tabpanel" aria-labelledby="view-weeks" hidden>
-      <section class="dx-card yr-card yr-now" aria-labelledby="this-week-title">
-        <div class="yr-section-head">
-          <div>
-            <p class="yr-eyebrow">This week</p>
-            <h2 id="this-week-title"><span id="this-week-span"></span></h2>
-          </div>
-          <span id="this-week-mark" class="yr-big-mark" data-mark="blank">·</span>
-        </div>
-        <p id="this-week-note" class="yr-now-note">Not reviewed yet</p>
-        <div id="this-week-goals" class="yr-goals" aria-label="This week goals"></div>
-      </section>
-
-      <section class="dx-card yr-card" aria-labelledby="year-title">
-        <div class="yr-section-head">
-          <div>
-            <p class="yr-eyebrow">At a glance</p>
-            <h2 id="year-title">52 weeks</h2>
-          </div>
-          <p class="yr-grid-key"><span>+</span> good <span>−</span> hard</p>
-        </div>
-        <div id="weeks" class="yr-week-grid" aria-label="2026 weeks"></div>
-      </section>
-
-      <div class="yr-pair">
-        <section class="dx-card yr-card yr-list-card" aria-labelledby="more-title">
-          <div class="yr-section-head">
-            <h2 id="more-title">Do more</h2>
-            <button type="button" class="yr-text-button" data-edit-list="doMore">Edit</button>
-          </div>
-          <ul id="do-more" class="yr-list"></ul>
-        </section>
-        <section class="dx-card yr-card yr-list-card" aria-labelledby="less-title">
-          <div class="yr-section-head">
-            <h2 id="less-title">Do less</h2>
-            <button type="button" class="yr-text-button" data-edit-list="doLess">Edit</button>
-          </div>
-          <ul id="do-less" class="yr-list"></ul>
-        </section>
+  <main class="yr-main">
+    <div class="yr-toolbar">
+      <div class="yr-switch" role="tablist" aria-label="Year review views">
+        <button type="button" id="view-weeks" class="yr-tab" role="tab" aria-selected="true" aria-controls="review">Weeks</button>
+        <button type="button" id="view-growth" class="yr-tab" role="tab" aria-selected="false" aria-controls="growth">Growth</button>
       </div>
-      <button type="button" class="yr-use-notes" id="use-week-notes">Use week notes for both lists</button>
-
-      <section class="dx-card yr-card yr-experiment" aria-labelledby="exp-title">
-        <p class="yr-eyebrow">Small bet</p>
-        <h2 id="exp-title">2-week experiment</h2>
-        <p id="exp-item" class="yr-exp-item"></p>
-        <p id="exp-meta" class="yr-muted"></p>
-        <div class="yr-goal-choices" role="group" aria-label="Goal served by experiment">
-          <button type="button" data-exp-goal="thesis" aria-pressed="false">Thesis</button>
-          <button type="button" data-exp-goal="training" aria-pressed="false">Training</button>
-          <button type="button" data-exp-goal="applications" aria-pressed="false">Applications</button>
-          <button type="button" data-exp-goal="mood" aria-pressed="false">Mood</button>
-        </div>
-        <button type="button" class="dx-btn yr-primary" id="exp-start">Start</button>
-        <div id="exp-verdicts" class="yr-verdicts" role="group" aria-label="Experiment verdict" hidden>
-          <button type="button" data-verdict="keep" aria-pressed="false">Keep</button>
-          <button type="button" data-verdict="tweak" aria-pressed="false">Tweak</button>
-          <button type="button" data-verdict="drop" aria-pressed="false">Drop</button>
-        </div>
-      </section>
+      <p class="yr-year-meta tnum">2026 · Growth</p>
     </div>
-    <div id="growth" role="tabpanel" aria-labelledby="view-growth" hidden>
-      <section class="dx-card yr-card yr-growth-hero" aria-labelledby="growth-title">
-        <p class="yr-eyebrow">This year</p>
-        <h2 id="growth-title">Growth</h2>
-        <p class="yr-growth-lead">People you met, places you went, and things you learned.</p>
-        <div id="growth-cards" class="yr-growth-cards"></div>
-        <button type="button" id="growth-unconfirmed" class="yr-unconfirmed" hidden aria-pressed="false">Show unconfirmed</button>
-        <div id="growth-weekly" class="yr-growth-weekly"></div>
-        <p id="growth-notes" class="yr-muted yr-growth-notes" hidden></p>
+
+    <div id="review" role="tabpanel" aria-labelledby="view-weeks">
+      <section class="ui-card yr-card yr-story" aria-labelledby="story-title">
+        <div class="yr-story-head">
+          <div>
+            <p class="yr-eyebrow">Year Highlights &amp; Growth Story</p>
+            <h2 id="story-title">People, places &amp; learning</h2>
+            <p class="yr-story-lead">Track the weeks that expanded your world — new people met, new places explored, and new things learned.</p>
+          </div>
+          <span id="quarter-badge" class="ui-pill ui-pill--accent tnum">Q1</span>
+        </div>
+
+        <div class="yr-metrics" aria-label="2026 personal development totals">
+          <button type="button" class="yr-metric-tile yr-metric-tile--plus" data-story-filter="+" aria-label="Filter by good weeks">
+            <span class="yr-metric-label">Good weeks</span>
+            <strong id="story-plus-count" class="yr-metric-val tnum">0</strong>
+            <span id="story-reviewed-meta" class="yr-metric-sub tnum">0 of 52 reviewed</span>
+          </button>
+          <button type="button" class="yr-metric-tile yr-metric-tile--people" data-story-filter="people" aria-label="Filter by People">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--people" aria-hidden="true"></i>People</span>
+            <strong id="story-people-count" class="yr-metric-val tnum">0</strong>
+            <span id="story-people-sub" class="yr-metric-sub tnum">0 weeks</span>
+          </button>
+          <button type="button" class="yr-metric-tile yr-metric-tile--places" data-story-filter="places" aria-label="Filter by Places">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--places" aria-hidden="true"></i>Places</span>
+            <strong id="story-places-count" class="yr-metric-val tnum">0</strong>
+            <span id="story-places-sub" class="yr-metric-sub tnum">0 weeks</span>
+          </button>
+          <button type="button" class="yr-metric-tile yr-metric-tile--learning" data-story-filter="learning" aria-label="Filter by Learning">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--learning" aria-hidden="true"></i>Learning</span>
+            <strong id="story-learning-count" class="yr-metric-val tnum">0</strong>
+            <span id="story-learning-sub" class="yr-metric-sub tnum">0 weeks</span>
+          </button>
+        </div>
+
+        <div class="yr-quarter-box" aria-live="polite">
+          <div class="yr-quarter-head">
+            <span id="quarter-label" class="yr-eyebrow">Current quarter reflection</span>
+            <span id="quarter-summary" class="yr-quarter-stats tnum"></span>
+          </div>
+          <p id="quarter-reflection" class="yr-quarter-copy"></p>
+        </div>
       </section>
-      <div id="growth-lists"></div>
+
+      <div id="pillar-filters" class="yr-filters" role="group" aria-label="Filter weeks by pillar or mark">
+        <button type="button" class="ui-chip is-active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="ui-chip" data-filter="people" aria-pressed="false">People</button>
+        <button type="button" class="ui-chip" data-filter="places" aria-pressed="false">Places</button>
+        <button type="button" class="ui-chip" data-filter="learning" aria-pressed="false">Learning</button>
+        <button type="button" class="ui-chip" data-filter="+" aria-pressed="false">+ Good</button>
+        <button type="button" class="ui-chip" data-filter="-" aria-pressed="false">− Hard</button>
+      </div>
+
+      <div class="yr-layout">
+        <div class="yr-col-primary">
+          <section class="ui-card yr-card" aria-labelledby="year-title">
+            <div class="yr-section-head">
+              <div>
+                <p class="yr-eyebrow">4 quarters · 52 weeks</p>
+                <h2 id="year-title">Year map</h2>
+              </div>
+              <div class="yr-grid-legend" aria-label="Grid legend">
+                <span class="yr-key-item"><strong class="yr-key-plus">+</strong> good</span>
+                <span class="yr-key-item"><strong class="yr-key-minus">−</strong> hard</span>
+                <span class="yr-key-dots" title="People, Places, Learning dots">
+                  <i class="yr-pillar-dot yr-pillar-dot--people" aria-hidden="true"></i>
+                  <i class="yr-pillar-dot yr-pillar-dot--places" aria-hidden="true"></i>
+                  <i class="yr-pillar-dot yr-pillar-dot--learning" aria-hidden="true"></i>
+                </span>
+              </div>
+            </div>
+            <div id="weeks" class="yr-quarters" aria-label="2026 weeks by quarter"></div>
+          </section>
+
+          <section class="ui-card yr-card yr-highlights-card" aria-labelledby="highlights-title">
+            <div class="yr-section-head">
+              <div>
+                <p class="yr-eyebrow">Personal Growth Lens</p>
+                <h2 id="highlights-title">Weekly highlights</h2>
+              </div>
+              <span id="highlights-count" class="ui-pill tnum">0</span>
+            </div>
+            <div id="week-highlights" class="yr-highlights"></div>
+          </section>
+        </div>
+
+        <aside class="yr-col-secondary" aria-label="Selected week details and reflection">
+          <section id="detail-card" class="ui-card yr-card yr-detail-card" aria-labelledby="this-week-title">
+            <div class="yr-detail-nav">
+              <span id="detail-context-pill" class="ui-pill ui-pill--accent">This week</span>
+              <div class="yr-detail-steppers">
+                <button type="button" id="detail-prev" class="yr-icon-btn" aria-label="Previous week">←</button>
+                <button type="button" id="detail-current" class="yr-text-button" hidden>Today</button>
+                <button type="button" id="detail-next" class="yr-icon-btn" aria-label="Next week">→</button>
+              </div>
+            </div>
+
+            <div class="yr-section-head yr-detail-head">
+              <div>
+                <p id="detail-quarter" class="yr-eyebrow tnum">Q1</p>
+                <h2 id="this-week-title"><span id="this-week-span" class="tnum"></span></h2>
+              </div>
+              <span id="this-week-mark" class="yr-big-mark" data-mark="blank">·</span>
+            </div>
+
+            <p id="this-week-note" class="yr-now-note">Not reviewed yet</p>
+
+            <div id="detail-pillars" class="yr-pillar-tags" aria-label="Personal development pillars"></div>
+            <ul id="detail-moments" class="yr-moments-list" hidden></ul>
+
+            <details class="yr-secondary-details">
+              <summary>Weekly signals &amp; habits</summary>
+              <div id="this-week-goals" class="yr-goals" aria-label="This week goals"></div>
+              <p id="detail-signals" class="yr-signals"></p>
+              <ul id="detail-jobs" class="yr-jobs" hidden></ul>
+            </details>
+
+            <div class="yr-detail-foot">
+              <span id="detail-source" class="yr-source">auto</span>
+              <button type="button" class="ui-btn ui-btn-ghost yr-detail-edit-btn" id="detail-edit">Edit week &amp; moments</button>
+            </div>
+          </section>
+
+          <div class="yr-pair">
+            <section class="ui-card yr-card yr-list-card" aria-labelledby="more-title">
+              <div class="yr-section-head">
+                <h2 id="more-title">Do more</h2>
+                <button type="button" class="yr-text-button" data-edit-list="doMore">Edit</button>
+              </div>
+              <ul id="do-more" class="yr-list"></ul>
+            </section>
+            <section class="ui-card yr-card yr-list-card" aria-labelledby="less-title">
+              <div class="yr-section-head">
+                <h2 id="less-title">Do less</h2>
+                <button type="button" class="yr-text-button" data-edit-list="doLess">Edit</button>
+              </div>
+              <ul id="do-less" class="yr-list"></ul>
+            </section>
+          </div>
+          <button type="button" class="yr-use-notes" id="use-week-notes">Use week notes for both lists</button>
+
+          <section class="ui-card yr-card yr-experiment" aria-labelledby="exp-title">
+            <p class="yr-eyebrow">Small bet</p>
+            <h2 id="exp-title">2-week experiment</h2>
+            <p id="exp-item" class="yr-exp-item"></p>
+            <p id="exp-meta" class="yr-muted tnum"></p>
+            <div class="yr-goal-choices" role="group" aria-label="Goal served by experiment">
+              <button type="button" class="ui-chip" data-exp-goal="thesis" aria-pressed="false">Thesis</button>
+              <button type="button" class="ui-chip" data-exp-goal="training" aria-pressed="false">Training</button>
+              <button type="button" class="ui-chip" data-exp-goal="applications" aria-pressed="false">Applications</button>
+              <button type="button" class="ui-chip" data-exp-goal="mood" aria-pressed="false">Mood</button>
+            </div>
+            <button type="button" class="ui-btn yr-primary" id="exp-start">Start experiment</button>
+            <div id="exp-verdicts" class="yr-verdicts" role="group" aria-label="Experiment verdict" hidden>
+              <button type="button" class="ui-chip" data-verdict="keep" aria-pressed="false">Keep</button>
+              <button type="button" class="ui-chip" data-verdict="tweak" aria-pressed="false">Tweak</button>
+              <button type="button" class="ui-chip" data-verdict="drop" aria-pressed="false">Drop</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div id="growth" role="tabpanel" aria-labelledby="view-growth" hidden>
+      <div class="yr-growth-layout">
+        <section class="ui-card yr-card yr-growth-hero" aria-labelledby="growth-title">
+          <p class="yr-eyebrow">Confirmed personal development log</p>
+          <h2 id="growth-title">Growth</h2>
+          <p class="yr-growth-lead">People you met, places you went, and things you learned.</p>
+          <div id="growth-cards" class="yr-growth-cards"></div>
+          <button type="button" id="growth-unconfirmed" class="yr-unconfirmed" hidden aria-pressed="false">Show unconfirmed</button>
+          <div id="growth-weekly" class="yr-growth-weekly"></div>
+          <p id="growth-notes" class="yr-muted yr-growth-notes" hidden></p>
+        </section>
+        <div id="growth-lists" class="yr-growth-lists"></div>
+      </div>
     </div>
   </main>
 
@@ -108,8 +215,8 @@
       <div class="yr-sheet-handle" aria-hidden="true"></div>
       <div class="yr-section-head">
         <div>
-          <p id="sheet-span" class="yr-eyebrow"></p>
-          <h2 id="sheet-title">Week</h2>
+          <p id="sheet-span" class="yr-eyebrow tnum"></p>
+          <h2 id="sheet-title" class="tnum">Week</h2>
         </div>
         <button type="button" id="sheet-close" class="yr-close" aria-label="Close">×</button>
       </div>
@@ -117,42 +224,67 @@
         <span id="sheet-mark" class="yr-big-mark" data-mark="blank">·</span>
         <p id="sheet-note">Not reviewed yet</p>
       </div>
-      <div id="sheet-goals" class="yr-goals"></div>
-      <p id="sheet-signals" class="yr-signals"></p>
-      <ul id="sheet-jobs" class="yr-jobs"></ul>
+      <div id="sheet-pillars" class="yr-pillar-tags" aria-label="Week personal development pillars"></div>
+      <ul id="sheet-moments" class="yr-moments-list" hidden></ul>
+
+      <details class="yr-secondary-details yr-sheet-secondary">
+        <summary>Weekly signals &amp; habits</summary>
+        <div id="sheet-goals" class="yr-goals"></div>
+        <p id="sheet-signals" class="yr-signals"></p>
+        <ul id="sheet-jobs" class="yr-jobs"></ul>
+      </details>
+
       <p id="sheet-source" class="yr-source">auto</p>
 
       <div id="override-form" class="yr-override" hidden>
         <p class="yr-field-label">Your mark</p>
         <div class="yr-override-marks" role="group" aria-label="Override mark">
-          <button type="button" data-override-mark="+" aria-pressed="false">+</button>
-          <button type="button" data-override-mark="" aria-pressed="false">·</button>
-          <button type="button" data-override-mark="-" aria-pressed="false">−</button>
+          <button type="button" class="ui-chip" data-override-mark="+" aria-pressed="false">+ Good</button>
+          <button type="button" class="ui-chip" data-override-mark="" aria-pressed="false">· Neutral</button>
+          <button type="button" class="ui-chip" data-override-mark="-" aria-pressed="false">− Hard</button>
         </div>
-        <label class="yr-field-label" for="override-note">Your note</label>
+
+        <label class="yr-field-label" for="override-note">Weekly reflection</label>
         <textarea id="override-note" maxlength="4000" rows="3"></textarea>
-        <button type="button" class="dx-btn yr-primary" id="override-save">Save override</button>
+
+        <p class="yr-field-label">Personal development pillars (optional)</p>
+        <div class="yr-override-pillars" role="group" aria-label="Tag personal development pillars">
+          <button type="button" class="ui-chip" data-override-pillar="people" aria-pressed="false">People</button>
+          <button type="button" class="ui-chip" data-override-pillar="places" aria-pressed="false">Places</button>
+          <button type="button" class="ui-chip" data-override-pillar="learning" aria-pressed="false">Learning</button>
+        </div>
+
+        <div class="yr-pillar-inputs">
+          <label class="yr-field-label" for="override-people">People met / conversations</label>
+          <input type="text" id="override-people" maxlength="280" placeholder="e.g. Coffee with Ana, met two lab peers" />
+          <label class="yr-field-label" for="override-places">Places explored / events</label>
+          <input type="text" id="override-places" maxlength="280" placeholder="e.g. New trail in Gerês, Braga library" />
+          <label class="yr-field-label" for="override-learning">Things learned / breakthroughs</label>
+          <input type="text" id="override-learning" maxlength="280" placeholder="e.g. Eval harnesses, Mandarin tones" />
+        </div>
+
+        <button type="button" class="ui-btn yr-primary" id="override-save">Save week</button>
       </div>
       <div class="yr-sheet-actions">
-        <button type="button" class="dx-btn yr-primary" id="sheet-override">Override</button>
+        <button type="button" class="ui-btn yr-primary" id="sheet-override">Edit week &amp; moments</button>
         <button type="button" class="yr-reset" id="sheet-reset" hidden>Reset to auto</button>
       </div>
     </section>
   </div>
 
   <div id="list-editor" class="yr-list-editor" data-list="doMore" hidden>
-    <section class="dx-card" role="dialog" aria-modal="true" aria-labelledby="list-editor-title">
+    <section class="ui-card" role="dialog" aria-modal="true" aria-labelledby="list-editor-title">
       <h2 id="list-editor-title">Edit list</h2>
       <p class="yr-muted">One item per line</p>
       <textarea id="list-editor-value" maxlength="12000" rows="6"></textarea>
       <div class="yr-list-editor-actions">
-        <button type="button" class="yr-text-button" id="list-editor-cancel">Cancel</button>
-        <button type="button" class="dx-btn" id="list-editor-save">Save list</button>
+        <button type="button" class="ui-btn ui-btn-ghost" id="list-editor-cancel">Cancel</button>
+        <button type="button" class="ui-btn" id="list-editor-save">Save list</button>
       </div>
     </section>
   </div>
 
-  <script src="/dong-ui/gh-sync.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="../dong-ui/gh-sync.js?v=3"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
