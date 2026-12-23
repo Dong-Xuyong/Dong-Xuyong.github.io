@@ -1,5 +1,6 @@
 /* Accents from assets/art/palette.json. Ink is the same hue, shifted so
-   header, pill, and tile-label text stays at least AA on both themes. */
+   header, pill, and tile-label text stays at least AA on both themes.
+   Surface, border, ink, and radius tokens come from dong-ui/theme.css. */
 :root {
   --area-journal: #F2A93B;
   --area-study: #4C6EF5;
@@ -28,7 +29,10 @@
   --area-year-review-ink: #9A3412;
   --area-music-ink: #86198F;
   --area-notes-ink: #854D0E;
-  --soon-ink: #c02626;
+  --soon-ink: #b91c1c;
+
+  --hub-done-ink: #156f3b;
+  --hub-done-bg: hsl(146 60% 42% / 0.13);
 }
 
 html.dark {
@@ -45,83 +49,101 @@ html.dark {
   --area-year-review-ink: #FB923C;
   --area-music-ink: #E879F9;
   --area-notes-ink: #F5C16C;
-  --soon-ink: #f87171;
+  --soon-ink: #fca5a5;
+
+  --hub-done-ink: #4ade80;
+  --hub-done-bg: hsl(146 65% 48% / 0.18);
 }
 
 [data-area="journal"] {
   --area: var(--area-journal);
   --area-ink: var(--area-journal-ink);
+  --app-accent: var(--area-journal);
 }
 
 [data-area="study"] {
   --area: var(--area-study);
   --area-ink: var(--area-study-ink);
+  --app-accent: var(--area-study);
 }
 
 [data-area="health"] {
   --area: var(--area-health);
   --area-ink: var(--area-health-ink);
+  --app-accent: var(--area-health);
 }
 
 [data-area="career"] {
   --area: var(--area-career);
   --area-ink: var(--area-career-ink);
+  --app-accent: var(--area-career);
 }
 
 [data-area="mandarin"] {
   --area: var(--area-mandarin);
   --area-ink: var(--area-mandarin-ink);
+  --app-accent: var(--area-mandarin);
 }
 
 [data-area="referee"] {
   --area: var(--area-referee);
   --area-ink: var(--area-referee-ink);
+  --app-accent: var(--area-referee);
 }
 
 [data-area="wiki-insights"] {
   --area: var(--area-wiki-insights);
   --area-ink: var(--area-wiki-insights-ink);
+  --app-accent: var(--area-wiki-insights);
 }
 
 [data-area="speaking"] {
   --area: var(--area-speaking);
   --area-ink: var(--area-speaking-ink);
+  --app-accent: var(--area-speaking);
 }
 
 [data-area="compass"] {
   --area: var(--area-compass);
   --area-ink: var(--area-compass-ink);
+  --app-accent: var(--area-compass);
 }
 
 [data-area="skills"] {
   --area: var(--area-skills);
   --area-ink: var(--area-skills-ink);
+  --app-accent: var(--area-skills);
 }
 
 [data-area="year-review"] {
   --area: var(--area-year-review);
   --area-ink: var(--area-year-review-ink);
+  --app-accent: var(--area-year-review);
 }
 
 [data-area="music"] {
   --area: var(--area-music);
   --area-ink: var(--area-music-ink);
+  --app-accent: var(--area-music);
 }
 
 [data-area="notes"] {
   --area: var(--area-notes);
   --area-ink: var(--area-notes-ink);
+  --app-accent: var(--area-notes);
 }
 
 /* Full-page art. position:fixed on a pseudo-element, not
    background-attachment:fixed, which iOS Safari ignores or jitters. */
 html {
   background-color: hsl(var(--background));
+  overflow-x: clip;
 }
 
 body {
   background-color: transparent;
   isolation: isolate;
+  overflow-x: clip;
 }
 
 body::before,
@@ -144,25 +166,25 @@ body::after {
   z-index: -1;
   background: linear-gradient(
     180deg,
-    hsl(230 42% 6% / 0.5) 0%,
-    hsl(230 36% 8% / 0.28) 20%,
-    hsl(18 45% 8% / 0.22) 50%,
-    hsl(230 36% 6% / 0.4) 100%
+    hsl(230 44% 8% / 0.44) 0%,
+    hsl(230 36% 10% / 0.22) 28%,
+    hsl(22 38% 10% / 0.16) 56%,
+    hsl(230 40% 8% / 0.42) 100%
   );
 }
 
 html.dark body::after {
   background: linear-gradient(
     180deg,
-    hsl(230 42% 3% / 0.62) 0%,
-    hsl(230 36% 3% / 0.4) 22%,
-    hsl(18 32% 3% / 0.32) 54%,
-    hsl(230 36% 2% / 0.52) 100%
+    hsl(0 0% 5% / 0.7) 0%,
+    hsl(0 0% 7% / 0.5) 30%,
+    hsl(20 20% 6% / 0.42) 58%,
+    hsl(0 0% 4% / 0.68) 100%
   );
 }
 
 main {
-  width: min(440px, calc(100% - 32px));
+  width: min(460px, calc(100% - 28px));
   margin: 0 auto;
   padding: calc(16px + env(safe-area-inset-top)) 0 calc(32px + env(safe-area-inset-bottom));
 }
@@ -179,9 +201,10 @@ p {
   margin: 0;
 }
 
+/* Hero greeting + Quote of the Day */
 .greet {
   position: relative;
-  border-radius: 18px;
+  border-radius: 20px;
   background: transparent;
 }
 
@@ -201,12 +224,18 @@ p {
   inset: 0;
   z-index: 1;
   border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    hsl(0 0% 0% / 0.18) 0%,
-    hsl(0 0% 0% / 0.55) 36%,
-    hsl(0 0% 0% / 0.9) 100%
-  );
+  background:
+    radial-gradient(
+      115% 95% at 0% 100%,
+      hsl(36 86% 52% / 0.14) 0%,
+      transparent 58%
+    ),
+    linear-gradient(
+      180deg,
+      hsl(0 0% 8% / 0.6) 0%,
+      hsl(0 0% 8% / 0.8) 48%,
+      hsl(0 0% 6% / 0.92) 100%
+    );
 }
 
 .greet-text {
@@ -217,10 +246,10 @@ p {
 }
 
 .greet h1 {
-  font-size: 1.35rem;
-  font-weight: 600;
+  font-size: clamp(1.3rem, 4.4vw, 1.58rem);
+  font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.2;
+  line-height: 1.18;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -228,9 +257,10 @@ p {
 }
 
 .greet p {
-  margin-top: 2px;
-  color: #fff;
+  margin-top: 4px;
+  color: hsl(40 8% 93% / 0.86);
   font-size: 0.84rem;
+  font-weight: 500;
 }
 
 .greet-meta {
@@ -238,7 +268,8 @@ p {
   align-items: baseline;
   gap: 0.4rem;
   min-width: 0;
-  margin-top: 2px;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 #today-date {
@@ -254,7 +285,7 @@ p {
   color: #b8b8b8;
   font-size: 0.84rem;
   font-weight: 400;
-  line-height: 1.2;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -266,29 +297,53 @@ p {
 
 .greet .dong-theme-toggle {
   position: absolute;
-  top: 10px;
-  right: 8px;
+  top: 12px;
+  right: 12px;
   z-index: 3;
   flex: none;
-  width: 44px;
+  width: 46px;
   height: 44px;
   background: transparent;
   border-color: transparent;
   box-shadow: none;
-  color: hsl(var(--foreground));
+  color: #fff;
 }
 
 .greet .dong-theme-toggle__track {
   position: absolute;
   left: 0;
   width: 100%;
-  height: 1.75rem;
+  height: 1.8rem;
   top: 50%;
   transform: translateY(-50%);
-  border: 1px solid hsl(var(--border) / 0.7);
-  border-radius: 999px;
-  background: hsl(var(--card) / 0.85);
-  box-shadow: 0 1px 8px hsl(0 0% 0% / 0.08);
+  border: 1px solid hsl(0 0% 100% / 0.24);
+  border-radius: var(--pill-radius);
+  background: hsl(0 0% 12% / 0.75);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.14), 0 4px 12px hsl(0 0% 0% / 0.35);
+  padding: 0 0.38rem;
+}
+
+.greet .dong-theme-toggle__icon {
+  color: hsl(0 0% 100% / 0.72);
+  opacity: 0.65;
+}
+
+.greet .dong-theme-toggle__icon.is-active {
+  color: #fde68a;
+  opacity: 1;
+}
+
+.greet .dong-theme-toggle__knob {
+  top: 2px;
+  left: 2px;
+  width: calc(1.8rem - 6px);
+  height: calc(1.8rem - 6px);
+  background: hsl(var(--primary));
+  box-shadow: 0 1px 4px hsl(0 0% 0% / 0.45);
+}
+
+html.dark .greet .dong-theme-toggle__knob {
+  transform: translateX(calc(46px - 1.8rem));
 }
 
 .journal-card {
@@ -296,45 +351,59 @@ p {
   z-index: 2;
   display: block;
   min-height: 44px;
-  padding: 12px 58px 12px 14px;
-  border-radius: 18px;
+  padding: 15px 66px 15px 17px;
+  border-radius: 20px;
   overflow: hidden;
-  border: 1px solid hsl(0 0% 100% / 0.28);
+  border: 1px solid hsl(0 0% 100% / 0.18);
+  box-shadow:
+    inset 0 1px 0 hsl(0 0% 100% / 0.16),
+    0 14px 36px -10px hsl(0 0% 0% / 0.56),
+    0 2px 8px hsl(0 0% 0% / 0.28);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  backdrop-filter: blur(20px) saturate(1.35);
   color: #fff;
   min-width: 0;
   cursor: pointer;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
 }
 
 .journal-row {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  margin-top: 8px;
+  gap: 10px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid hsl(0 0% 100% / 0.12);
   min-width: 0;
   background: transparent;
   color: #f2c98a;
 }
 
 .journal-art {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex: none;
-  object-fit: contain;
+  border-radius: 9px;
+  object-fit: cover;
+  box-shadow: 0 3px 10px hsl(0 0% 0% / 0.35);
 }
 
 .journal-line {
   flex: 1 1 auto;
   min-width: 0;
   color: inherit;
-  font-size: 0.92rem;
-  font-weight: 600;
-  line-height: 1.35;
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.42;
   white-space: pre-wrap;
   overflow-wrap: break-word;
 }
 
+/* Shared row & badge primitives */
 .row-label {
-  font-size: 0.98rem;
+  font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.25;
@@ -342,7 +411,7 @@ p {
 
 .row-emoji {
   display: inline-block;
-  margin-right: 0.35em;
+  margin-right: 0.4em;
   font-style: normal;
   line-height: 1;
 }
@@ -360,34 +429,37 @@ summary .row-label {
 .badge {
   flex: none;
   min-width: 2.6rem;
-  padding: 3px 8px;
-  border-radius: 999px;
+  padding: 4px 9px;
+  border-radius: var(--pill-radius);
   background: hsl(var(--primary) / 0.12);
-  color: #1558ea;
+  color: var(--primary-hex);
   font-size: 0.72rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   text-align: center;
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
 
 html.dark .badge {
-  color: #6da2f8;
+  color: #93c5fd;
+  background: hsl(var(--primary) / 0.18);
 }
 
 .badge[data-area] {
-  color: var(--area-ink, #1558ea);
-  background: color-mix(in srgb, var(--area, hsl(var(--primary))) 10%, transparent);
+  color: var(--area-ink, var(--primary-hex));
+  background: color-mix(in srgb, var(--area, hsl(var(--primary))) 12%, transparent);
 }
 
 html.dark .badge[data-area] {
-  color: var(--area-ink, #6da2f8);
+  color: var(--area-ink, #93c5fd);
+  background: color-mix(in srgb, var(--area, hsl(var(--primary))) 18%, transparent);
 }
 
 .badge-soon,
 .badge.badge-soon,
 html.dark .badge.badge-soon {
-  background: hsl(var(--destructive) / 0.12);
+  background: hsl(0 78% 55% / 0.15);
   color: var(--soon-ink);
 }
 
@@ -405,6 +477,7 @@ html.dark .badge.badge-soon {
   gap: 8px;
 }
 
+/* Pendentes disclosure */
 .missions {
   margin-top: 12px;
 }
@@ -423,11 +496,13 @@ html.dark .badge.badge-soon {
 }
 
 .sheet {
-  background: hsl(var(--card) / 0.94);
-  border: 1px solid hsl(var(--border) / 0.85);
-  border-radius: 14px;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--card-radius);
+  box-shadow: inset 0 1px 0 var(--surface-specular), var(--shadow-md);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  overflow: hidden;
 }
 
 .alert-group summary,
@@ -436,11 +511,13 @@ html.dark .badge.badge-soon {
 .all-apps summary {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-height: 44px;
-  padding: 0 12px;
+  padding: 2px 16px;
   cursor: pointer;
   list-style: none;
+  user-select: none;
+  transition: background-color 150ms ease;
 }
 
 .alert-group summary::-webkit-details-marker,
@@ -463,17 +540,40 @@ html.dark .badge.badge-soon {
 .all-apps summary::after {
   content: "›";
   flex: none;
-  color: var(--muted-text);
+  color: hsl(var(--muted-foreground));
   font-size: 1.25rem;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms ease;
 }
 
 .alert-group[open] > summary::after,
 .missions-details[open] > summary::after,
 .bundle[open] > summary::after,
 .all-apps[open] > summary::after {
-  content: "˅";
+  transform: rotate(90deg);
+}
+
+.missions-details summary.is-soon {
+  color: var(--soon-ink);
+  background: linear-gradient(
+    90deg,
+    hsl(0 78% 55% / 0.1) 0%,
+    hsl(0 78% 55% / 0.02) 55%,
+    transparent 100%
+  );
+}
+
+.missions-details summary.is-soon .row-label::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: var(--pill-radius);
+  background: currentColor;
+  vertical-align: 1px;
+  box-shadow: 0 0 0 3px hsl(0 78% 55% / 0.2);
 }
 
 summary.is-soon,
@@ -484,12 +584,12 @@ summary.is-soon::after {
 .area-label,
 .all-apps h2 {
   margin: 0;
-  padding: 10px 12px 2px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  padding: 12px 16px 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--area-ink, var(--muted-text));
+  color: var(--area-ink, hsl(var(--muted-foreground)));
 }
 
 .alert-group[data-area] > summary .row-label {
@@ -501,155 +601,327 @@ summary.is-soon::after {
 .all-apps :is([data-area="journal"], [data-area="study"], [data-area="health"], [data-area="career"], [data-area="mandarin"], [data-area="referee"], [data-area="wiki-insights"]) > h2::before {
   content: "";
   display: inline-block;
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.4rem;
-  border-radius: 999px;
+  width: 0.48rem;
+  height: 0.48rem;
+  margin-right: 0.45rem;
+  border-radius: var(--pill-radius);
   background: var(--area);
-  box-shadow: inset 0 0 0 1px var(--area-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--area) 22%, transparent);
   vertical-align: 0;
+}
+
+.missions-details .area-block {
+  border-top: 1px solid var(--surface-border);
 }
 
 .line-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 0 0 6px;
 }
 
-.line,
-.all-apps a {
+.line {
   display: flex;
   align-items: center;
   gap: 10px;
   min-height: 44px;
-  padding: 0 12px;
-  border-top: 1px solid hsl(var(--border) / 0.75);
-  font-size: 0.95rem;
-  font-weight: 600;
+  padding: 4px 16px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 140ms ease;
 }
 
-.all-apps {
-  margin-top: 16px;
+.line-list li + li .line {
+  border-top: 1px solid hsl(var(--border) / 0.55);
 }
 
-.all-apps a {
-  display: block;
-  line-height: 44px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
+/* Primary 12-tile app launcher grid */
 .tiles {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
-/* Icon and label share the first row. Count and the year strip sit on the next. */
+/* Uniform card height across all 12 tiles: icon left, title + status/strip right. */
 .tile {
+  position: relative;
   container-type: inline-size;
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  column-gap: 8px;
-  row-gap: 8px;
-  align-content: start;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 3px;
+  align-content: center;
   align-items: center;
-  min-height: 72px;
-  padding: 12px;
-  border-radius: 16px;
-  background: hsl(var(--card) / 0.94);
-  border: 1px solid hsl(var(--border) / 0.85);
+  min-height: 70px;
+  padding: 11px 12px;
+  border-radius: var(--card-radius);
+  background: var(--surface-glass);
+  border: 1px solid var(--surface-border);
+  box-shadow: inset 0 1px 0 var(--surface-specular), var(--shadow-md);
   min-width: 0;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(18px) saturate(1.45);
+  backdrop-filter: blur(18px) saturate(1.45);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    80% 90% at 0% 0%,
+    color-mix(in srgb, var(--app-accent, transparent) 11%, transparent) 0%,
+    transparent 68%
+  );
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+html.dark .tile::before {
+  opacity: 0.85;
 }
 
 .tile[data-area] {
-  border-color: var(--area-ink);
-  background: color-mix(in srgb, var(--area) 10%, hsl(var(--card) / 0.94));
+  border-color: color-mix(in srgb, var(--app-accent) 22%, var(--surface-border));
+  background: color-mix(in srgb, var(--app-accent) 4%, var(--surface-glass));
+}
+
+html.dark .tile[data-area] {
+  border-color: color-mix(in srgb, var(--app-accent) 24%, var(--surface-border));
+  background: color-mix(in srgb, var(--app-accent) 8%, var(--surface-glass));
 }
 
 .tile-art {
+  position: relative;
+  z-index: 1;
   grid-column: 1;
-  grid-row: 1;
-  width: 52px;
-  height: 52px;
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   justify-self: start;
   align-self: center;
-  object-fit: contain;
+  object-fit: cover;
+  box-shadow: 0 3px 10px -2px hsl(36 25% 4% / 0.22);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tile-copy {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  min-width: 0;
-  width: 100%;
+html.dark .tile-art {
+  box-shadow: 0 4px 12px -2px hsl(0 0% 0% / 0.55);
 }
 
 .tile-name {
+  position: relative;
+  z-index: 1;
   grid-column: 2;
   grid-row: 1;
-  align-self: center;
+  align-self: end;
   justify-self: stretch;
   min-width: 0;
   display: block;
-  /* Full size until the column beside the icon is narrower than the longest word. */
-  font-size: 0.72rem;
-  font-size: clamp(0.52rem, (100cqi - 60px) / 6.25, 0.72rem);
+  font-size: clamp(0.84rem, 9.2cqi, 0.95rem);
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  letter-spacing: -0.015em;
   text-align: left;
-  color: var(--muted-text);
-  line-height: 1.25;
-  overflow-wrap: break-word;
-}
-
-/* A touch tighter than the app list so a long one-word label stays with its emoji. */
-.tile-name .row-emoji {
-  margin-right: 0.2em;
-}
-
-.tile[data-area] .tile-name {
-  color: var(--area-ink);
-}
-
-.tile-count {
-  font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  color: hsl(var(--foreground));
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Each tile already renders its illustrated app icon beside the label. */
+.tile-name .row-emoji {
+  display: none;
+}
+
+/* Tiles without a second-row status (Speaking) center the label beside the icon. */
+.tile:not(:has(.tile-copy)) .tile-name {
+  grid-row: 1 / span 2;
+  align-self: center;
+}
+
+.tile-copy {
+  position: relative;
+  z-index: 1;
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tile-count {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+  color: hsl(var(--muted-foreground));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tile-count[data-count-state="active"] {
+  padding: 1px 7px;
+  border-radius: var(--pill-radius);
+  color: var(--area-ink, var(--primary-hex));
+  background: color-mix(in srgb, var(--app-accent, hsl(var(--primary))) 12%, transparent);
+}
+
+html.dark .tile-count[data-count-state="active"] {
+  background: color-mix(in srgb, var(--app-accent, hsl(var(--primary))) 20%, transparent);
+}
+
+.tile-count[data-count-state="done"] {
+  padding: 1px 7px;
+  border-radius: var(--pill-radius);
+  color: var(--hub-done-ink);
+  background: var(--hub-done-bg);
+}
+
+/* Year Review renders its 52-week 4-quarter strip beside the icon so every
+   tile row keeps identical balanced height on both mobile and desktop. */
+.tile[data-tile="year-review"] {
+  row-gap: 4px;
+}
+
+.tile[data-tile="year-review"] .tile-copy {
+  width: 100%;
 }
 
 .year-review-strip {
   display: grid;
   grid-template-columns: repeat(13, minmax(0, 1fr));
-  gap: 2px;
+  gap: 1.5px;
   width: 100%;
   margin-top: 0;
 }
 
 .year-cell {
-  aspect-ratio: 1;
-  border-radius: 2px;
-  background: hsl(var(--muted-foreground) / 0.2);
+  height: 4.5px;
+  border-radius: 1.5px;
+  background: hsl(var(--muted-foreground) / 0.22);
 }
 
-.year-cell[data-mark="+"] {
-  background: #2fb872;
+html.dark .year-cell[data-mark="blank"] {
+  background: hsl(0 0% 100% / 0.16);
 }
 
-.year-cell[data-mark="-"] {
-  background: #c2675f;
+.year-cell[data-mark="+"],
+html.dark .year-cell[data-mark="+"] {
+  background: #22c55e;
+}
+
+.year-cell[data-mark="-"],
+html.dark .year-cell[data-mark="-"] {
+  background: #dc6860;
 }
 
 .year-cell.is-current {
   outline: 1.5px solid var(--area-year-review-ink);
-  outline-offset: 1px;
+  outline-offset: 0.5px;
+  position: relative;
+  z-index: 1;
+}
+
+/* All apps expandable directory */
+.all-apps {
+  margin-top: 12px;
+}
+
+.all-apps > nav {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  padding: 4px 12px 14px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.all-apps section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.all-apps h2 {
+  grid-column: 1 / -1;
+  padding: 10px 4px 2px;
+}
+
+.all-apps a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: var(--btn-radius);
+  border: 1px solid hsl(var(--border) / 0.75);
+  background: hsl(var(--card) / 0.65);
+  font-size: 0.87rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+html.dark .all-apps a {
+  background: hsl(0 0% 100% / 0.04);
+  border-color: hsl(0 0% 100% / 0.09);
+}
+
+/* Hover, press, and focus polish */
+@media (hover: hover) {
+  .journal-card:hover {
+    transform: translateY(-1px);
+    border-color: hsl(0 0% 100% / 0.34);
+    box-shadow:
+      inset 0 1px 0 hsl(0 0% 100% / 0.22),
+      0 18px 42px -10px hsl(0 0% 0% / 0.64),
+      0 4px 12px hsl(0 0% 0% / 0.32);
+  }
+
+  .tile:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--app-accent, hsl(var(--primary))) 46%, var(--surface-border));
+    box-shadow: inset 0 1px 0 var(--surface-specular), var(--shadow-hover);
+  }
+
+  .tile:hover::before {
+    opacity: 1;
+  }
+
+  .tile:hover .tile-art {
+    transform: scale(1.045);
+  }
+
+  .alert-group summary:hover,
+  .missions-details summary:hover,
+  .bundle > summary:hover,
+  .all-apps summary:hover,
+  .line:hover {
+    background: var(--row-hover);
+  }
+
+  .all-apps a:hover {
+    background: color-mix(in srgb, var(--app-accent, hsl(var(--primary))) 9%, var(--surface-glass-strong));
+    border-color: color-mix(in srgb, var(--app-accent, hsl(var(--primary))) 38%, var(--surface-border));
+  }
 }
 
 .journal-card:focus-visible,
@@ -658,19 +930,136 @@ summary.is-soon::after {
 .all-apps a:focus-visible,
 summary:focus-visible,
 .greet .dong-theme-toggle:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 3px;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }
 
 .journal-card:active,
 .tile:active,
 .line:active,
 .all-apps a:active {
-  transform: scale(0.99);
+  transform: scale(0.98);
 }
 
-@media (min-width: 760px) {
+@media (prefers-reduced-motion: reduce) {
+  .journal-card,
+  .tile,
+  .tile::before,
+  .tile-art,
+  .all-apps a,
+  .missions-details summary::after,
+  .all-apps summary::after {
+    transition: none;
+  }
+
+  .journal-card:hover,
+  .tile:hover,
+  .tile:hover .tile-art,
+  .journal-card:active,
+  .tile:active,
+  .line:active,
+  .all-apps a:active {
+    transform: none;
+  }
+}
+
+/* Tablet breakpoint: 3-column balanced launcher */
+@media (min-width: 680px) {
   main {
-    width: min(440px, calc(100% - 48px));
+    width: min(720px, calc(100% - 48px));
+    padding: calc(26px + env(safe-area-inset-top)) 0 calc(44px + env(safe-area-inset-bottom));
+  }
+
+  .journal-card {
+    padding: 20px 76px 20px 22px;
+  }
+
+  .greet .dong-theme-toggle {
+    top: 16px;
+    right: 16px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .tile {
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 12px;
+    min-height: 80px;
+    padding: 13px 14px;
+  }
+
+  .tile-art {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+
+  .year-review-strip {
+    gap: 2px;
+  }
+
+  .year-cell {
+    height: 5px;
+    border-radius: 2px;
+  }
+
+  .all-apps > nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    padding: 8px 16px 18px;
+  }
+
+  .all-apps section {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Desktop breakpoint: 4x3 full-grid launcher with generous scenic framing */
+@media (min-width: 1024px) {
+  main {
+    width: min(920px, calc(100% - 64px));
+    padding: calc(36px + env(safe-area-inset-top)) 0 calc(48px + env(safe-area-inset-bottom));
+  }
+
+  .greet h1 {
+    font-size: 1.7rem;
+  }
+
+  .journal-card {
+    padding: 22px 82px 22px 26px;
+    border-radius: 22px;
+  }
+
+  .journal-line {
+    font-size: 0.96rem;
+  }
+
+  .missions {
+    margin-top: 14px;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .tile {
+    min-height: 84px;
+    padding: 14px 14px;
+  }
+
+  .all-apps {
+    margin-top: 16px;
+  }
+
+  .all-apps > nav {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px 20px;
+    padding: 10px 20px 20px;
   }
 }
