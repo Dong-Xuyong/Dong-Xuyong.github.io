@@ -387,17 +387,80 @@ test("growth view sits beside the week overview", function () {
   assert.match(css, /\.yr-growth-empty\s*\{/);
 });
 
-test("page is read-mostly and keeps sync, title link, and theme controls", function () {
+test("page uses dong-ui topbar, removes theme toggle, and keeps sync contracts", function () {
   var html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   var script = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
-  assert.match(html, /<a class="dx-title-link" href="https:\/\/dong-xuyong\.github\.io\/" aria-label="Back to apps hub">Year Review<\/a>/);
-  assert.doesNotMatch(html, /class="dx-home"/);
+  assert.match(html, /class="dong-topbar nav-glass"/);
+  assert.match(html, /class="dong-topbar__back" href="\.\.\/"/);
+  assert.match(html, /\.\.\/dong-ui\/theme\.css/);
+  assert.match(html, /\.\.\/dong-ui\/theme\.js/);
+  assert.doesNotMatch(html, /data-dong-theme-toggle/);
+  assert.doesNotMatch(html, /dong-theme-toggle/);
   assert.match(html, /id="this-week-goals"/);
   assert.match(html, /id="weeks"/);
   assert.match(html, /id="week-sheet"/);
-  assert.match(html, /data-dong-theme-toggle/);
-  assert.doesNotMatch(html, /placeholder="Note"/);
+  assert.match(html, /id="pillar-filters"/);
+  assert.match(html, /id="week-highlights"/);
   assert.doesNotMatch(script, /prompt\(/);
   assert.match(script, /fetchJson\(cfg, "year-review"\)/);
   assert.match(script, /updateJson\(cfg, "year-review"/);
+});
+
+test("classifyWeekPillars detects people, places, and learning without over-tagging gym notes", function () {
+  var gymOnly = YearReview.classifyWeekPillars(row(1, "auto", STAMP_1, { mark: "+", note: "Hit 4 heavy squats and ate protein" }));
+  assert.deepEqual(gymOnly.tags, []);
+
+  var peoplePlaces = YearReview.classifyWeekPillars(row(6, "auto", STAMP_1, { mark: "+", note: "Dinner with two new friends in Porto and explored a quiet library" }));
+  assert.equal(peoplePlaces.people, true);
+  assert.equal(peoplePlaces.places, true);
+  assert.equal(peoplePlaces.learning, false);
+
+  var ptLearning = YearReview.classifyWeekPillars(row(12, "auto", STAMP_1, { mark: "+", note: "Aprendi um novo método para a tese e conversei com amigos" }));
+  assert.equal(ptLearning.people, true);
+  assert.equal(ptLearning.learning, true);
+
+  var structured = YearReview.classifyWeekPillars(row(18, "dong", STAMP_1, {
+    mark: "+",
+    note: "Quiet week",
+    pillars: { people: "Coffee with Ana", learning: true },
+    moments: [{ pillar: "places", text: "Gerês trail" }],
+  }));
+  assert.deepEqual(structured.tags, ["people", "places", "learning"]);
+  assert.equal(structured.moments.length, 2);
+
+  var fromGrowth = YearReview.classifyWeekPillars(row(41, "auto", STAMP_1, { mark: "+", note: "Good stretch" }), growthFixture());
+  assert.equal(fromGrowth.places, true);
+  assert.equal(fromGrowth.moments.length, 2);
+});
+
+test("filterWeeks and growthStory summarize pillars and current quarter reflection", function () {
+  var state = YearReview.normalize(YearReview.demoDocument());
+  assert.equal(YearReview.filterWeeks(state.weeks, "+", state.growth).length, 5);
+  assert.equal(YearReview.filterWeeks(state.weeks, "-", state.growth).length, 1);
+  assert.equal(YearReview.filterWeeks(state.weeks, "people", state.growth).length, 3);
+  assert.equal(YearReview.filterWeeks(state.weeks, "places", state.growth).length, 4);
+  assert.equal(YearReview.filterWeeks(state.weeks, "learning", state.growth).length, 4);
+
+  var story = YearReview.growthStory(state, 51);
+  assert.equal(story.plus, 5);
+  assert.equal(story.minus, 1);
+  assert.equal(story.reviewed, 6);
+  assert.equal(story.quarter.label, "Q4");
+  assert.equal(story.quarter.plus, 2);
+  assert.ok(story.totals.people >= 3);
+  assert.ok(story.totals.places >= 4);
+  assert.ok(story.totals.learning >= 3);
+  assert.match(story.quarter.reflection, /W51/);
+});
+
+test("additive pillars override preserves full v2 schema compatibility", function () {
+  var base = YearReview.normalize(file([row(14, "auto", STAMP_1, { mark: "", note: "" })]));
+  var updated = YearReview.overrideWeek(base, 14, "+", "Great conversation in Coimbra", STAMP_2, {
+    pillars: { people: "Met João", places: "Coimbra", learning: "" },
+  });
+  var saved = YearReview.prepareSave(updated, file([]), STAMP_2);
+  assert.equal(saved.weeks[13].mark, "+");
+  assert.equal(saved.weeks[13].source, "dong");
+  assert.deepEqual(saved.weeks[13].pillars, { people: "Met João", places: "Coimbra" });
+  assert.equal(Object.hasOwn(saved.weeks[0], "pillars"), false);
 });

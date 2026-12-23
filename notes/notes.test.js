@@ -172,4 +172,41 @@ assert.ok(appSrc.indexOf('"notes"') !== -1);
 assert.ok(page.indexOf("/dong-ui/gh-sync.js") !== -1);
 assert.ok(page.indexOf("markdown.js") !== -1);
 
+// Enhanced Markdown: h4, horizontal-scroll tables with alignment, underscore emphasis, plain text excerpt.
+assert.ok(Markdown.render("#### Section Four\n").indexOf("<h4>Section Four</h4>") !== -1);
+var richTable = Markdown.render("| Col A | Col B |\n| :---: | ---: |\n| 1 | 2 |\n");
+assert.ok(richTable.indexOf('<div class="md-table-wrap"><table>') !== -1);
+assert.ok(richTable.indexOf('class="align-center"') !== -1);
+assert.ok(richTable.indexOf('class="align-right"') !== -1);
+var under = Markdown.render("keep snake_case_name and _italic_ and __bold__ and ***both***");
+assert.ok(under.indexOf("snake_case_name") !== -1);
+assert.ok(under.indexOf("<em>italic</em>") !== -1);
+assert.ok(under.indexOf("<strong>bold</strong>") !== -1);
+assert.ok(under.indexOf("<strong><em>both</em></strong>") !== -1);
+assert.ok(Markdown.toPlainText("## Title\n\n- [x] **Done** item with [link](https://example.com)").indexOf("Title · Done item with link") !== -1);
+
+// Categories, instant search, and checklist progress.
+var normalizedDemo = Notes.normalizeNotes(demo);
+var cats = Notes.extractCategories(normalizedDemo);
+assert.strictEqual(cats.length, 6);
+assert.strictEqual(cats[0].id, "daily");
+assert.strictEqual(Notes.filterNotes(normalizedDemo, "", "habits").length, 1);
+assert.strictEqual(Notes.filterNotes(normalizedDemo, "proteína", "all").length, 2);
+assert.strictEqual(Notes.filterNotes(normalizedDemo, "harness", "reading").length, 1);
+assert.strictEqual(Notes.filterNotes(normalizedDemo, "harness", "habits").length, 0);
+assert.deepStrictEqual(Notes.taskStats(normalizedDemo[0], {}), { done: 1, total: 3 });
+assert.deepStrictEqual(Notes.taskStats(normalizedDemo[0], { 0: true }), { done: 2, total: 3 });
+assert.ok(Notes.excerptOf(normalizedDemo[0].markdown, 40).length <= 40);
+
+// Shared dong-ui chrome and Hub-only theme toggle invariant.
+assert.ok(page.indexOf('class="dong-topbar nav-glass') !== -1);
+assert.ok(page.indexOf('href="../"') !== -1);
+assert.ok(page.indexOf("../dong-ui/theme.css") !== -1);
+assert.ok(page.indexOf("../dong-ui/theme.js") !== -1);
+assert.strictEqual(page.indexOf("data-dong-theme-toggle"), -1);
+assert.strictEqual(page.indexOf("dong-theme-toggle"), -1);
+assert.ok(page.indexOf('id="mode-feed"') !== -1);
+assert.ok(page.indexOf('id="mode-list"') !== -1);
+assert.ok(page.indexOf('id="search-input"') !== -1);
+
 console.log("notes.test.js: ok");
