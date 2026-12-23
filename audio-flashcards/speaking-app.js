@@ -850,17 +850,24 @@
       latestHtml = `<section class="ui-card home-card dx-card">
           <h2 class="mini-head">Latest video</h2>
           ${media}
-          <p class="latest-title"><a href="#speak/session/${encodeURIComponent(latest.slug)}">${escapeHtml(latest.title || latest.slug)}</a> <span class="report-card-meta">${escapeHtml(shortDate(latest.date))}</span></p>
+          <div class="latest-row">
+            <p class="latest-title"><a href="#speak/session/${encodeURIComponent(latest.slug)}">${escapeHtml(latest.title || latest.slug)}</a></p>
+            <span class="report-card-meta">${escapeHtml(shortDate(latest.date))}</span>
+          </div>
+          <div class="speak-launch">
+            <button type="button" class="mini-btn mini-btn--primary" data-film-open="${escapeHtml(latest.slug)}">Film study</button>
+            <button type="button" class="mini-btn mini-btn--ghost" data-karaoke-open="${escapeHtml(latest.slug)}">Karaoke</button>
+          </div>
           <details class="fold rate-fold"${avg == null ? " open" : ""}><summary data-rated-badge="${escapeHtml(latest.slug)}">${avg != null ? `Rated ✓ avg ${avg.toFixed(1)}` : "Rate this"}</summary>
             ${renderRatingPanel(latest.slug, derived)}
           </details>
         </section>`;
     }
     const list = older.length
-      ? `<section class="home-list dx-card"><h2 class="mini-head">Older sessions</h2><ul class="compact-list">${older
+      ? `<section class="ui-card home-list dx-card"><h2 class="mini-head">Older sessions</h2><ul class="compact-list">${older
           .map((s) => {
             const a = ratingAvg(loadRating(s.slug));
-            return `<li><a href="#speak/session/${encodeURIComponent(s.slug)}"><span class="report-card-meta">${escapeHtml(shortDate(s.date))}</span> ${escapeHtml(s.title || s.slug)}${a != null ? ` <span class="rate-coach">✓ ${a.toFixed(1)}</span>` : ""}</a></li>`;
+            return `<li><a href="#speak/session/${encodeURIComponent(s.slug)}"><span class="report-card-meta">${escapeHtml(shortDate(s.date))}</span><span class="compact-list-title">${escapeHtml(s.title || s.slug)}</span>${a != null ? `<span class="rate-coach">✓ ${a.toFixed(1)}</span>` : ""}</a></li>`;
           })
           .join("")}</ul></section>`
       : "";
@@ -935,12 +942,12 @@
     root.innerHTML = `
       <a class="back-link dx-on-bg" href="#speak">← All sessions</a>
       <article class="report-view clean-session">
-        <header class="clean-head dx-card">
+        <header class="clean-head ui-card dx-card">
           <span class="report-card-meta">${escapeHtml(formatDate(session.date))}</span>
           <h1>${escapeHtml(session.title || session.slug)}</h1>
           <div class="speak-launch">
-            <button type="button" class="mini-btn" id="open-karaoke">Karaoke</button>
-            <button type="button" class="mini-btn" id="open-film">Film study</button>
+            <button type="button" class="mini-btn mini-btn--primary" id="open-film">Film study</button>
+            <button type="button" class="mini-btn mini-btn--ghost" id="open-karaoke">Karaoke</button>
           </div>
         </header>
         ${renderRatingPanel(session.slug, derived)}
@@ -1380,6 +1387,10 @@
       const r = parseRoute();
       if (r.name !== "session") return null;
       return detailCache.get(r.slug) || null;
+    },
+    sessionBySlug: function (slug) {
+      if (!slug) return null;
+      return detailCache.get(slug) || loadedSessions.find((x) => x && x.slug === slug) || null;
     },
   };
 

@@ -513,6 +513,7 @@
     show("study-idle", true);
     paintHome();
     fillDeckSelect();
+    renderDeckList();
   }
 
   function finishGoal() {
@@ -647,8 +648,16 @@
     library.index.decks.forEach(function (row) {
       var li = document.createElement("li");
       var btn = document.createElement("button");
+      var deck = library.decks[row.slug];
+      var ids = deck && Array.isArray(deck.cards) ? deck.cards.map(function (c) { return c.id; }) : [];
+      var due = ids.length && window.SRS && window.SRS.dueCards ? window.SRS.dueCards(ids).length : row.cardCount;
+      var pillClass = due === 0 ? "deck-due-pill is-done" : "deck-due-pill";
+      var pillText = due === 0 ? "Done ✓" : due + " due";
       btn.type = "button";
-      btn.innerHTML = "<strong>" + esc(row.title) + "</strong><span>" + esc(String(row.cardCount)) + " cards</span>";
+      btn.innerHTML =
+        '<div class="deck-item-copy"><strong>' + esc(row.title) + "</strong><span>" +
+        esc(String(row.cardCount)) + ' cards</span></div><span class="' + pillClass + '">' +
+        esc(pillText) + "</span>";
       btn.addEventListener("click", function () {
         session.deckSlug = row.slug;
         var select = $("deck-select");
@@ -783,7 +792,7 @@
     var btn = $("fullscreen-btn");
     document.documentElement.classList.toggle("study-fullscreen", fullscreenOn);
     if (!btn) return;
-    btn.textContent = fullscreenOn ? "Exit full screen" : "Full screen";
+    btn.textContent = fullscreenOn ? "Exit" : "Full";
     btn.setAttribute("aria-pressed", fullscreenOn ? "true" : "false");
     btn.setAttribute("aria-label", fullscreenOn ? "Exit full screen" : "Full screen");
   }
@@ -1085,6 +1094,17 @@
     $("session-exit").addEventListener("click", leaveSession);
     document.querySelectorAll("[data-tab]").forEach(function (btn) {
       btn.addEventListener("click", function () { showTab(btn.getAttribute("data-tab")); });
+    });
+    window.addEventListener("storage", function (e) {
+      if (e && e.key === "dong-ui-theme") {
+        if (window.DongUI && typeof window.DongUI.initTheme === "function") {
+          window.DongUI.initTheme();
+        } else {
+          var v = e.newValue;
+          var dark = v === "dark" || (v !== "light" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          document.documentElement.classList.toggle("dark", dark);
+        }
+      }
     });
     boot();
   });

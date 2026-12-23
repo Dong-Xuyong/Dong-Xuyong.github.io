@@ -7,35 +7,42 @@
   <meta name="description" content="Speaking practice: audio cards and speaking coach, with karaoke and film study." />
   <title>Speaking</title>
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
   <link rel="stylesheet" href="/ui/shell.css?v=2" />
-  <link rel="stylesheet" href="app.css?v=5" />
-  <link rel="stylesheet" href="speaking.css?v=1" />
-  <link rel="stylesheet" href="karaoke.css?v=1" />
+  <link rel="stylesheet" href="app.css?v=6" />
+  <link rel="stylesheet" href="speaking.css?v=2" />
+  <link rel="stylesheet" href="karaoke.css?v=2" />
   <script src="/dong-ui/theme.js?v=6"></script>
 </head>
 <body class="dx">
-  <header class="dx-header">
-    <a class="dx-title" id="app-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Cards</a>
-    <span id="header-meta" class="header-meta"></span>
-    <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
+  <header class="dong-topbar nav-glass af-topbar">
+    <div class="af-topbar-inner">
+      <a class="af-hub-link" href="/" aria-label="Back to apps hub">← Hub</a>
+      <span class="af-topbar-title" id="app-title">Cards</span>
+      <span id="header-meta" class="header-meta"></span>
+    </div>
   </header>
+
   <nav class="af-modes" aria-label="Cards and speaking">
-    <button type="button" data-mode="cards" aria-current="page">Cards</button>
-    <button type="button" data-mode="speaking">Speaking</button>
+    <button type="button" class="ui-chip" data-mode="cards" aria-current="page">Cards</button>
+    <button type="button" class="ui-chip" data-mode="speaking">Speaking</button>
   </nav>
 
   <main class="af-main" id="cards-main">
-    <p id="sync-status" class="af-status" role="status">Loading…</p>
-    <div class="af-tabs" role="tablist" aria-label="Audio cards">
-      <button type="button" data-tab="practice" aria-current="page">Practice</button>
-      <button type="button" data-tab="decks">Decks</button>
+    <div class="af-subbar">
+      <div class="af-tabs" role="tablist" aria-label="Audio cards">
+        <button type="button" class="ui-chip" data-tab="practice" aria-current="page">Practice</button>
+        <button type="button" class="ui-chip" data-tab="decks">Decks</button>
+      </div>
+      <p id="sync-status" class="af-status" role="status">Loading…</p>
     </div>
 
     <div id="view-practice">
       <section id="study-idle" aria-label="Practice">
-        <div class="dx-card practice-goal">
+        <div class="ui-card dx-card practice-goal">
           <div class="goal-ring" id="goal-ring" role="img" aria-label="0 of 20 cards reviewed today">
             <svg viewBox="0 0 120 120" aria-hidden="true">
               <circle class="goal-ring-track" cx="60" cy="60" r="46"></circle>
@@ -48,22 +55,22 @@
             </div>
           </div>
           <h2 class="study-title" id="study-title">Cards</h2>
-          <p class="practice-streak" id="practice-streak">🔥 Streak starts when you finish 20</p>
+          <p class="practice-streak ui-chip" id="practice-streak">🔥 Streak starts when you finish 20</p>
           <p class="study-lead" id="study-lead">20 cards today. Due cards are waiting.</p>
           <label class="af-field" id="deck-field">
-            Deck
+            <span class="af-field-label">Deck</span>
             <select id="deck-select">
               <option value="">All decks</option>
             </select>
           </label>
-          <button type="button" id="study-more-card" class="af-primary" data-study-more hidden>Study more</button>
+          <button type="button" id="study-more-card" class="ui-btn af-primary" data-study-more hidden>Study more</button>
         </div>
-        <button type="button" id="study-start" class="af-primary">
+        <button type="button" id="study-start" class="ui-btn af-primary af-start-btn">
           <span id="study-start-meta">0/20 today</span> · Start
         </button>
-        <div id="practice-done" class="dx-card practice-goal" hidden>
+        <div id="practice-done" class="ui-card dx-card practice-goal practice-done-card" hidden>
           <p id="practice-done-text">Daily goal complete. 20/20.</p>
-          <button type="button" id="study-more" class="af-primary" data-study-more>Study more</button>
+          <button type="button" id="study-more" class="ui-btn af-primary" data-study-more>Study more</button>
         </div>
       </section>
 
@@ -71,23 +78,28 @@
         <div class="study-bar">
           <button type="button" id="session-exit" class="study-x" aria-label="Close">✕</button>
           <p id="study-progress" class="study-count">0/20</p>
-          <label class="auto-read" id="auto-read-label" hidden>
-            <input type="checkbox" id="auto-read" />
-            Auto-read
-          </label>
-          <button type="button" id="fullscreen-btn" class="study-fs" aria-pressed="false">Full screen</button>
-          <button type="button" id="karaoke-btn" class="study-fs">Karaoke</button>
+          <div class="study-tools">
+            <label class="auto-read ui-chip" id="auto-read-label" hidden>
+              <input type="checkbox" id="auto-read" />
+              <span>Auto</span>
+            </label>
+            <button type="button" id="karaoke-btn" class="ui-chip study-fs study-fs--accent">Karaoke</button>
+            <button type="button" id="fullscreen-btn" class="ui-chip study-fs" aria-pressed="false" aria-label="Full screen">Full</button>
+          </div>
         </div>
-        <div id="study-widen" class="dx-card practice-goal" hidden>
+        <div class="progress-track" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+          <div class="progress-fill" id="study-progress-fill"></div>
+        </div>
+        <div id="study-widen" class="ui-card dx-card practice-goal" hidden>
           <p id="study-widen-text"></p>
-          <button type="button" id="study-widen-yes" class="af-primary">Continue with all decks</button>
-          <button type="button" id="study-widen-no" class="af-ghost">Stop here</button>
+          <button type="button" id="study-widen-yes" class="ui-btn af-primary">Continue with all decks</button>
+          <button type="button" id="study-widen-no" class="ui-btn ui-btn-ghost af-ghost">Stop here</button>
         </div>
-        <div id="flashcard" class="dx-card flashcard" role="button" tabindex="0" aria-label="Flashcard, tap to reveal"></div>
-        <button type="button" id="btn-reveal" class="af-ghost">Reveal answer</button>
+        <div id="flashcard" class="ui-card dx-card flashcard" role="button" tabindex="0" aria-label="Flashcard, tap to reveal"></div>
+        <button type="button" id="btn-reveal" class="ui-btn af-primary af-reveal-btn">Reveal answer</button>
         <div id="study-actions" class="rate-row" hidden>
-          <button type="button" class="good" data-rate="good">Good</button>
-          <button type="button" id="btn-known" class="known">Mark as known</button>
+          <button type="button" class="ui-btn good" data-rate="good">Good</button>
+          <button type="button" id="btn-known" class="ui-btn known">Mark as known</button>
         </div>
       </section>
     </div>
@@ -96,6 +108,7 @@
       <ul id="deck-list" class="deck-list"></ul>
     </section>
   </main>
+
   <div id="speaking-root" hidden></div>
 
   <script src="/dong-ui/gh-sync.js?v=1"></script>
@@ -103,12 +116,12 @@
   <script src="daily.js?v=2"></script>
   <script src="session.js?v=1"></script>
   <script src="overlay.js?v=1"></script>
-  <script src="karaoke.js?v=1"></script>
+  <script src="karaoke.js?v=2"></script>
   <script src="private-data.js?v=pd1"></script>
   <script src="coach.js?v=coach5"></script>
-  <script src="speaking-app.js?v=1"></script>
-  <script src="karaoke-view.js?v=1"></script>
-  <script src="film.js?v=1"></script>
-  <script src="app.js?v=5"></script>
+  <script src="speaking-app.js?v=2"></script>
+  <script src="karaoke-view.js?v=2"></script>
+  <script src="film.js?v=2"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>
