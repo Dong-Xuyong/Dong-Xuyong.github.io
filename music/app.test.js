@@ -190,8 +190,13 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=16") !== -1, "app.js cache version bumped to v=16");
-assert.ok(htmlSrc.indexOf("styles.css?v=9") !== -1, "styles.css cache version bumped to v=9");
+assert.ok(htmlSrc.indexOf("app.js?v=17") !== -1, "app.js cache version bumped to v=17");
+assert.ok(htmlSrc.indexOf("styles.css?v=10") !== -1, "styles.css cache version bumped to v=10");
+assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=6") !== -1, "loads canonical dong-ui theme.css?v=6");
+assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
+assert.ok(htmlSrc.indexOf('class="dong-topbar nav-glass"') !== -1, "uses shared dong-topbar nav-glass header");
+assert.ok(htmlSrc.indexOf('href="/"') !== -1 && htmlSrc.indexOf("← Hub") !== -1, "topbar links back to Hub");
+assert.ok(htmlSrc.indexOf("data-dong-theme-toggle") === -1 && htmlSrc.indexOf("dong-theme-toggle") === -1, "no theme toggle button in Music topbar");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue
 // as an anonymous YouTube playlist, starting at the current song.
@@ -797,4 +802,16 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   assert.ok(appSrc.indexOf("music-plays") !== -1);
   assert.ok(appSrc.indexOf("music-favorites") !== -1);
   console.log("play count tests ok");
+})();
+
+// Canonical dong-ui alignment: never clobber dong-ui HSL tokens; use tabular-nums on counts/stats.
+(function () {
+  ["--background:", "--foreground:", "--card:", "--border:", "--accent:", "--secondary:", "--muted:"].forEach(function (tok) {
+    assert.strictEqual(cssSrc.indexOf(tok), -1, "styles.css must not clobber dong-ui HSL token " + tok);
+  });
+  assert.ok(/\.card-plays \{[^}]*font-variant-numeric:\s*tabular-nums/.test(cssSrc), "card play counts use tabular-nums");
+  assert.ok(/\.stats-cell strong \{[^}]*font-variant-numeric:\s*tabular-nums/.test(cssSrc), "stats metrics use tabular-nums");
+  assert.ok(appSrc.indexOf('card.className = "card ui-card"') !== -1, "song cards use .ui-card");
+  assert.ok(appSrc.indexOf('btn.className = "chip ui-chip"') !== -1, "filter chips use .ui-chip");
+  console.log("dong-ui alignment tests ok");
 })();
