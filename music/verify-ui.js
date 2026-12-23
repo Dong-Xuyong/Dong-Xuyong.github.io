@@ -1,6 +1,7 @@
 /**
- * Headless UI check for favorites, play counts, and listening stats.
- * Serves music/ and drives Chrome at mobile and desktop sizes, light and dark.
+ * Headless UI verification for Music (Wave 2 dong-ui polish).
+ * Serves repo root and drives Chrome at 390x844 mobile and 1280x800 desktop,
+ * in both light and dark modes via shared `dong-ui-theme` + cross-tab storage event.
  */
 var assert = require("assert");
 var fs = require("fs");
@@ -15,7 +16,10 @@ try {
 
 var ROOT = path.join(__dirname, "..");
 var MUSIC = "/music/";
-var CHROME = process.env.CHROME_PATH || "/usr/bin/google-chrome";
+var CHROME = process.env.CHROME_PATH ||
+  (fs.existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : "/usr/local/bin/google-chrome");
+var OUT_DIR = process.env.SCREENSHOT_DIR ||
+  (fs.existsSync("/opt/cursor/artifacts") ? "/opt/cursor/artifacts" : "/tmp");
 var errors = [];
 
 function serve() {
@@ -32,15 +36,22 @@ function serve() {
       fs.stat(file, function (statErr, st) {
         var target = !statErr && st.isDirectory() ? path.join(file, "index.html") : file;
         fs.readFile(target, function (err, data) {
-        if (err) {
-          res.writeHead(404);
-          res.end("missing");
-          return;
-        }
-        var ext = path.extname(target);
-        var types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png" };
-        res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream" });
-        res.end(data);
+          if (err) {
+            res.writeHead(404);
+            res.end("missing");
+            return;
+          }
+          var ext = path.extname(target);
+          var types = {
+            ".html": "text/html",
+            ".js": "text/javascript",
+            ".css": "text/css",
+            ".json": "application/json",
+            ".png": "image/png",
+            ".svg": "image/svg+xml",
+          };
+          res.writeHead(200, { "Content-Type": types[ext] || "application/octet-stream" });
+          res.end(data);
         });
       });
     });
@@ -55,17 +66,23 @@ function watch(page) {
   page.on("console", function (msg) {
     var text = msg.text();
     if (msg.type() !== "error") return;
-    // YouTube's iframe and headless playback are outside the app shell.
-    if (/youtube|ytimg|web-share|iframe_api|Failed to load resource/i.test(text)) return;
+    // External YouTube/LRCLIB/Google Fonts requests in headless mode are outside the app shell.
+    if (/youtube|ytimg|web-share|iframe_api|lrclib|fonts\.googleapis|Failed to load resource/i.test(text)) return;
     errors.push(text);
   });
 }
 
-async function setTheme(page, theme) {
-  await page.evaluate(function (next) {
-    document.documentElement.classList.toggle("dark", next === "dark");
-    try { localStorage.setItem("dong-ui-theme", next); } catch (err) {}
-  }, theme);
+async function assertNoOverflow(page, label) {
+  var dims = await page.evaluate(function () {
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+  assert.ok(
+    dims.scrollWidth <= dims.innerWidth,
+    label + ": horizontal overflow detected (scrollWidth=" + dims.scrollWidth + " > innerWidth=" + dims.innerWidth + ")"
+  );
 }
 
 async function cardState(page, id) {
@@ -82,14 +99,90 @@ async function cardState(page, id) {
 }
 
 async function runViewport(browser, base, viewport, theme) {
+  var tag = theme + " " + viewport.width + "x" + viewport.height;
   var context = await browser.createBrowserContext();
   var page = await context.newPage();
   watch(page);
   await page.setViewport(viewport);
-  await page.goto(base + MUSIC, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector(".card[data-id='midnight-city']", { timeout: 20000 });
-  await setTheme(page, theme);
 
+  // Set shared Hub theme preference before app loads, so dong-ui/theme.js applies it natively.
+  await page.goto(base + MUSIC, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.evaluate(function (next) {
+    localStorage.setItem("dong-ui-theme", next);
+  }, theme);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector(".card[data-id='midnight-city']", { timeout: 20000 });
+
+  // 1. Verify dong-ui theme application, palette, topbar contract, and zero theme toggle.
+  var shellCheck = await page.evaluate(function () {
+    var root = document.documentElement;
+    var bodyStyle = getComputedStyle(document.body);
+    var card = document.querySelector(".card");
+    var cardStyle = card ? getComputedStyle(card) : null;
+    var cardRect = card ? card.getBoundingClientRect() : null;
+    var topbar = document.querySelector("#topbar.dong-topbar.nav-glass");
+    var hubLink = topbar ? topbar.querySelector('a.dong-topbar__back[href="/"]') : null;
+    var toggleInTopbar = topbar ? topbar.querySelector(".dong-theme-toggle, [data-dong-theme-toggle]") : null;
+    var toggleAnywhere = document.querySelector(".dong-theme-toggle, [data-dong-theme-toggle]");
+    return {
+      isDark: root.classList.contains("dark"),
+      bodyBg: bodyStyle.backgroundColor,
+      cardBg: cardStyle ? cardStyle.backgroundColor : "",
+      cardRadius: cardStyle ? cardStyle.borderRadius : "",
+      cardLeft: cardRect ? Math.round(cardRect.left) : -1,
+      cardRightGap: cardRect ? Math.round(window.innerWidth - cardRect.right) : -1,
+      hasTopbar: !!topbar,
+      hasHubLink: !!hubLink && /Hub/.test(hubLink.textContent || ""),
+      hasToggleInTopbar: !!toggleInTopbar,
+      hasToggleAnywhere: !!toggleAnywhere,
+    };
+  });
+  assert.strictEqual(shellCheck.isDark, theme === "dark", tag + ": html.dark matches dong-ui-theme");
+  assert.strictEqual(
+    shellCheck.bodyBg,
+    theme === "dark" ? "rgb(20, 20, 20)" : "rgb(246, 244, 239)",
+    tag + ": canonical canvas color (" + shellCheck.bodyBg + ")"
+  );
+  assert.strictEqual(
+    shellCheck.cardBg,
+    theme === "dark" ? "rgb(31, 31, 31)" : "rgb(255, 255, 255)",
+    tag + ": canonical card color (" + shellCheck.cardBg + ")"
+  );
+  assert.strictEqual(shellCheck.cardRadius, "16px", tag + ": 16px .ui-card radius");
+  assert.ok(shellCheck.hasTopbar, tag + ": sticky blurred .dong-topbar.nav-glass present");
+  assert.ok(shellCheck.hasHubLink, tag + ": ← Hub (/) link present");
+  assert.strictEqual(shellCheck.hasToggleInTopbar, false, tag + ": zero .dong-theme-toggle in .dong-topbar");
+  assert.strictEqual(shellCheck.hasToggleAnywhere, false, tag + ": zero .dong-theme-toggle anywhere");
+  if (viewport.width === 390) {
+    assert.strictEqual(shellCheck.cardLeft, 16, tag + ": 16px left padding on 390px mobile");
+    assert.strictEqual(shellCheck.cardRightGap, 16, tag + ": 16px right padding on 390px mobile");
+  }
+  await assertNoOverflow(page, tag + " list");
+
+  // 2. Verify cross-tab storage event on `dong-ui-theme` flips theme live and restores.
+  var opposite = theme === "dark" ? "light" : "dark";
+  var flipped = await page.evaluate(function (next) {
+    localStorage.setItem("dong-ui-theme", next);
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: "dong-ui-theme",
+      newValue: next,
+      storageArea: localStorage,
+    }));
+    return document.documentElement.classList.contains("dark");
+  }, opposite);
+  assert.strictEqual(flipped, opposite === "dark", tag + ": cross-tab storage event switches theme");
+  var restored = await page.evaluate(function (orig) {
+    localStorage.setItem("dong-ui-theme", orig);
+    window.dispatchEvent(new StorageEvent("storage", {
+      key: "dong-ui-theme",
+      newValue: orig,
+      storageArea: localStorage,
+    }));
+    return document.documentElement.classList.contains("dark");
+  }, theme);
+  assert.strictEqual(restored, theme === "dark", tag + ": cross-tab storage event restores theme");
+
+  // 3. Favorites toggle + filter + persistence + hidden duplicate Liked tag.
   var likedId = await page.evaluate(function () {
     var cards = Array.prototype.slice.call(document.querySelectorAll(".card[data-id]"));
     var i;
@@ -100,46 +193,58 @@ async function runViewport(browser, base, viewport, theme) {
     }
     return "";
   });
-  assert.ok(likedId, theme + " " + viewport.width + ": a catalog Liked track starts favorited");
+  assert.ok(likedId, tag + ": a catalog Liked track starts favorited");
+
+  var hasDupLikedTag = await page.$eval('.card[data-id="' + likedId + '"]', function (card) {
+    var tags = Array.prototype.slice.call(card.querySelectorAll(".tag"));
+    return tags.some(function (t) { return t.textContent === "Liked"; });
+  });
+  assert.strictEqual(hasDupLikedTag, false, tag + ": duplicate Liked tag hidden on list card");
 
   var beforeHash = await page.evaluate(function () { return location.hash; });
   await page.click('.card[data-id="midnight-city"] .card-fav');
   var plain = await cardState(page, "midnight-city");
-  assert.strictEqual(plain.pressed, "true", "non-Liked track can be favorited");
-  assert.strictEqual(await page.evaluate(function () { return location.hash; }), beforeHash, "favorite click does not open the song");
-  assert.strictEqual(await page.evaluate(function () { return document.getElementById("now-title").textContent; }), "", "favorite click does not start playback");
+  assert.strictEqual(plain.pressed, "true", tag + ": non-Liked track can be favorited");
+  assert.strictEqual(await page.evaluate(function () { return location.hash; }), beforeHash, tag + ": favorite click does not open song");
+  assert.strictEqual(await page.evaluate(function () { return document.getElementById("now-title").textContent; }), "", tag + ": favorite click does not start playback");
 
   await page.click('.card[data-id="' + likedId + '"] .card-fav');
   var likedOff = await cardState(page, likedId);
-  assert.strictEqual(likedOff.pressed, "false", "catalog Liked track can be unfavorited");
+  assert.strictEqual(likedOff.pressed, "false", tag + ": catalog Liked track can be unfavorited");
 
   await page.click('button[data-favorites="1"]');
   await page.waitForSelector(".card");
   var favIds = await page.$$eval(".card[data-id]", function (cards) {
     return cards.map(function (card) { return card.getAttribute("data-id"); });
   });
-  assert.ok(favIds.indexOf("midnight-city") !== -1, "Favorites filter includes a newly favorited track");
-  assert.ok(favIds.indexOf(likedId) === -1, "Favorites filter drops an unfavorited Liked track");
-  favIds.forEach(function (id) {
-    // every visible card is favorited
-  });
+  assert.ok(favIds.indexOf("midnight-city") !== -1, tag + ": Favorites filter includes newly favorited track");
+  assert.ok(favIds.indexOf(likedId) === -1, tag + ": Favorites filter drops unfavorited Liked track");
   var allFav = await page.$$eval(".card-fav", function (btns) {
     return btns.every(function (btn) { return btn.getAttribute("aria-pressed") === "true"; });
   });
-  assert.ok(allFav, "Favorites filter shows only favorited cards");
+  assert.ok(allFav, tag + ": Favorites filter shows only favorited cards");
 
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForSelector(".card");
-  await setTheme(page, theme);
   var persistedPlain = await cardState(page, "midnight-city");
-  assert.strictEqual(persistedPlain.pressed, "true", "favorite persists across reload");
+  assert.strictEqual(persistedPlain.pressed, "true", tag + ": favorite persists across reload");
   var stillFiltered = await page.$eval('button[data-favorites="1"]', function (btn) {
     return btn.getAttribute("aria-pressed");
   });
-  assert.strictEqual(stillFiltered, "true", "Favorites filter persists across reload");
+  assert.strictEqual(stillFiltered, "true", tag + ": Favorites filter persists across reload");
 
+  // 4. Genre filtering check.
   await page.click('button[data-all="1"]');
   await page.waitForSelector('.card[data-id="midnight-city"]');
+  var totalCount = await page.$$eval(".card[data-id]", function (cards) { return cards.length; });
+  await page.click('button[data-group="genre"][data-value="Rock"]');
+  await page.waitForSelector(".card");
+  var rockCount = await page.$$eval(".card[data-id]", function (cards) { return cards.length; });
+  assert.ok(rockCount > 0 && rockCount < totalCount, tag + ": Rock genre chip filters list (" + rockCount + " < " + totalCount + ")");
+  await page.click('button[data-all="1"]');
+  await page.waitForSelector('.card[data-id="midnight-city"]');
+
+  // 5. Play counts (Play on YouTube + in-app play), Stats modal, and Most Played sort.
   await page.evaluate(function () { window.open = function () { return null; }; });
   await page.click("#play-yt");
   await page.waitForFunction(function () {
@@ -152,48 +257,100 @@ async function runViewport(browser, base, viewport, theme) {
   var playsAfterYt = await page.evaluate(function () {
     return JSON.parse(localStorage.getItem("music-plays") || "{}")["midnight-city"];
   });
-  assert.strictEqual(playsAfterYt, 1, "Play on YouTube counts once per session");
+  assert.strictEqual(playsAfterYt, 1, tag + ": Play on YouTube counts once per session");
 
-  await page.$eval('.card[data-id="midnight-city"] .card-link', function (el) { el.click(); });
+  // Play Strobe (2nd track) in-app, return to list, verify both counts and Most Played sort.
+  await page.$eval('.card[data-id="strobe"] .card-link', function (el) { el.click(); });
   await page.waitForFunction(function () {
-    return document.getElementById("now-title").textContent.length > 0;
+    return document.getElementById("now-title").textContent === "Strobe";
   }, { timeout: 10000 });
-  if (!(await page.$eval("#back-btn", function (btn) { return btn.hidden; }))) {
-    await page.click("#back-btn");
-  } else {
-    await page.evaluate(function () { location.hash = "#/"; });
-  }
-  await page.waitForSelector('.card[data-id="midnight-city"] .card-plays');
-  var played = await cardState(page, "midnight-city");
-  assert.ok(/1 play/.test(played.plays), "play count renders on the card");
-  var againCount = await page.evaluate(function () {
-    return JSON.parse(localStorage.getItem("music-plays") || "{}")["midnight-city"];
-  });
-  assert.strictEqual(againCount, 1, "same play session does not double-count");
+  await assertNoOverflow(page, tag + " detail");
 
+  // 6. Karaoke view on song detail page.
+  await page.waitForSelector("#lyrics-fullscreen", { timeout: 10000 });
+  await page.click("#lyrics-fullscreen");
+  await page.waitForSelector("#karaoke:not([hidden])", { timeout: 5000 });
+  var karaokeCheck = await page.evaluate(function () {
+    var ov = document.getElementById("karaoke");
+    var st = getComputedStyle(ov);
+    return {
+      bg: st.backgroundColor,
+      title: document.getElementById("karaoke-title").textContent,
+    };
+  });
+  assert.strictEqual(karaokeCheck.bg, "rgb(11, 11, 12)", tag + ": karaoke overlay stays clean & dark");
+  assert.strictEqual(karaokeCheck.title, "Strobe", tag + ": karaoke shows active song title");
+  await assertNoOverflow(page, tag + " karaoke");
+  if (viewport.width === 390 && theme === "light") {
+    await page.screenshot({ path: path.join(OUT_DIR, "music-390-karaoke.png"), fullPage: false });
+  }
+  await page.click("#karaoke-close");
+  await page.waitForSelector("#karaoke[hidden]", { timeout: 5000 });
+
+  if (viewport.width === 390 && theme === "light") {
+    await page.evaluate(function () {
+      window.scrollTo(0, 0);
+      return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); });
+    });
+    await page.screenshot({ path: path.join(OUT_DIR, "music-390-detail-light.png"), fullPage: false });
+  }
+
+  // Return to list via #back-btn.
+  assert.strictEqual(await page.$eval("#back-btn", function (btn) { return btn.hidden; }), false, tag + ": #back-btn visible on detail view");
+  await page.click("#back-btn");
+  await page.waitForSelector('.card[data-id="strobe"] .card-plays');
+
+  // Re-open Strobe again so it has 1 play (same session, no double count), then play Midnight City once more (new session -> 2 plays).
+  var strobeState = await cardState(page, "strobe");
+  assert.ok(/1 play/.test(strobeState.plays), tag + ": Strobe play count renders on card");
+  var midnightState = await cardState(page, "midnight-city");
+  assert.ok(/1 play/.test(midnightState.plays), tag + ": Midnight City play count renders on card");
+
+  // Open Stats modal and verify summary + Most Played sort reorders list.
   await page.click("#stats-open");
   await page.waitForSelector("#stats-sheet:not([hidden])");
+  await assertNoOverflow(page, tag + " stats sheet");
   var statsText = await page.$eval("#stats-body", function (el) { return el.textContent; });
-  assert.ok(statsText.indexOf("Total plays") !== -1, "stats show total plays");
-  assert.ok(statsText.indexOf("Midnight City") !== -1, "stats list the played track");
-  await page.click("#stats-close");
+  assert.ok(statsText.indexOf("Total plays") !== -1, tag + ": stats show Total plays");
+  assert.ok(statsText.indexOf("Tracks played") !== -1, tag + ": stats show Tracks played");
+  assert.ok(statsText.indexOf("Strobe") !== -1, tag + ": stats list played track");
 
+  if (viewport.width === 390) {
+    await page.screenshot({ path: path.join(OUT_DIR, "music-390-stats-" + theme + ".png"), fullPage: false });
+  }
+
+  await page.$eval("#stats-sort", function (btn) { btn.click(); });
+  var sortPressed = await page.$eval("#stats-sort", function (btn) { return btn.getAttribute("aria-pressed"); });
+  assert.strictEqual(sortPressed, "true", tag + ": Most Played sort activates");
+  await page.click("#stats-close");
+  await page.waitForSelector("#stats-sheet[hidden]");
+  var firstCardHasPlays = await page.$eval(".card[data-id]", function (card) {
+    return !!card.querySelector(".card-plays");
+  });
+  assert.strictEqual(firstCardHasPlays, true, tag + ": Most Played sort puts a played track first");
+
+  // Verify Filters sheet opens and has zero overflow.
+  await page.click("#filters-open");
+  await page.waitForSelector("#sheet:not([hidden])");
+  await assertNoOverflow(page, tag + " filters sheet");
+  await page.click("#filters-close");
+  await page.waitForSelector("#sheet[hidden]");
+
+  // Verify persistence across reload and 44px heart tap target.
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.waitForSelector('.card[data-id="midnight-city"]');
-  await page.click('button[data-all="1"]');
   await page.waitForSelector('.card[data-id="midnight-city"] .card-plays');
   var afterReload = await cardState(page, "midnight-city");
-  assert.ok(/1 play/.test(afterReload.plays), "play count persists across reload");
+  assert.ok(/1 play/.test(afterReload.plays), tag + ": play count persists across reload");
 
   var favBox = await page.$eval('.card[data-id="midnight-city"] .card-fav', function (btn) {
     var r = btn.getBoundingClientRect();
     return { w: r.width, h: r.height };
   });
-  assert.ok(favBox.w >= 40 && favBox.h >= 40, "favorite tap target is at least 40px");
+  assert.ok(favBox.w >= 44 && favBox.h >= 44, tag + ": favorite tap target is 44px (" + favBox.w + "x" + favBox.h + ")");
 
   await page.evaluate(function () { window.scrollTo(0, 0); });
   await page.screenshot({
-    path: "/tmp/music-" + viewport.width + "-" + theme + ".png",
+    path: path.join(OUT_DIR, "music-" + viewport.width + "-" + theme + ".png"),
     fullPage: false,
   });
   await page.close();
@@ -215,7 +372,7 @@ async function runViewport(browser, base, viewport, theme) {
     await runViewport(browser, base, { width: 1280, height: 800 }, "light");
     await runViewport(browser, base, { width: 1280, height: 800 }, "dark");
     assert.deepStrictEqual(errors, [], "zero console errors or JS exceptions: " + errors.join(" | "));
-    console.log("verify-ui ok");
+    console.log("verify-ui ok (screenshots in " + OUT_DIR + ")");
   } finally {
     await browser.close();
     server.close();

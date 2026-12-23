@@ -3,30 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#f6f4ef" />
   <title>Music</title>
   <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script src="/dong-ui/theme.js?v=6"></script>
-  <link rel="stylesheet" href="/dong-ui/theme.css?v=5" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <script src="/dong-ui/theme.js?v=7"></script>
 </head>
 <body>
   <a class="skip-link" href="#view">Skip to content</a>
+  <header id="topbar" class="dong-topbar nav-glass">
+    <div class="music-topbar-inner">
+      <a id="hub-link" class="dong-topbar__back" href="/" aria-label="Back to apps hub">← Hub</a>
+      <button id="back-btn" class="dong-topbar__back" type="button" hidden aria-label="Back">← Back</button>
+      <h1 class="dong-topbar__title">Music</h1>
+      <div class="dong-topbar__actions">
+        <button id="stats-open" class="ui-chip stats-btn" type="button" aria-label="Listening stats">Stats</button>
+      </div>
+    </div>
+  </header>
   <div id="app">
-    <header id="topbar">
-      <button id="back-btn" class="icon-btn" type="button" hidden aria-label="Back">&#8592;</button>
-      <h1 class="topbar-heading"><a id="topbar-title" href="https://dong-xuyong.github.io/" aria-label="Back to apps hub">Music</a></h1>
-      <button id="stats-open" class="icon-btn stats-btn" type="button" aria-label="Listening stats">Stats</button>
-      <button type="button" data-dong-theme-toggle aria-label="Toggle color theme"></button>
-    </header>
     <div id="tools" class="tools">
       <div class="search-row">
         <input id="search" type="search" placeholder="Search" aria-label="Search" autocomplete="off" enterkeyhint="search" />
-        <button id="bpm-sort" type="button" aria-pressed="false">BPM</button>
-        <button id="filters-open" type="button">Filters</button>
+        <button id="bpm-sort" class="ui-btn ui-btn-ghost" type="button" aria-pressed="false">BPM</button>
+        <button id="filters-open" class="ui-btn ui-btn-ghost" type="button">Filters</button>
       </div>
       <div id="chip-row" class="chip-row" role="toolbar" aria-label="Filters"></div>
     </div>
@@ -36,7 +40,7 @@
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
       <div class="sheet-head">
         <h2 id="sheet-title">Filters</h2>
-        <button id="filters-close" type="button">Close</button>
+        <button id="filters-close" class="ui-btn ui-btn-ghost sheet-close" type="button">Close</button>
       </div>
       <div id="sheet-body"></div>
     </div>
@@ -45,12 +49,12 @@
     <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="stats-title">
       <div class="sheet-head">
         <h2 id="stats-title">Listening stats</h2>
-        <button id="stats-close" type="button">Close</button>
+        <button id="stats-close" class="ui-btn ui-btn-ghost sheet-close" type="button">Close</button>
       </div>
       <div id="stats-body"></div>
     </div>
   </div>
-  <div class="mini" role="region" aria-label="Player">
+  <div class="mini nav-glass" role="region" aria-label="Player">
     <div class="mini-top">
       <div id="mini-player">
         <div id="player-wrap" class="player-wrap">
@@ -64,12 +68,12 @@
       </div>
     </div>
     <div class="mini-controls">
-      <button id="play-all" type="button">Play all</button>
-      <button id="play-yt" type="button" title="Open this queue on YouTube">Play on YouTube</button>
-      <button id="prev" type="button">Prev</button>
-      <button id="next" type="button">Next</button>
+      <button id="play-all" class="ui-btn" type="button">Play all</button>
+      <button id="play-yt" class="ui-btn ui-btn-ghost" type="button" title="Open this queue on YouTube">Play on YouTube</button>
+      <button id="prev" class="ui-btn ui-btn-ghost" type="button">Prev</button>
+      <button id="next" class="ui-btn ui-btn-ghost" type="button">Next</button>
     </div>
   </div>
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 </html>

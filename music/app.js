@@ -1263,7 +1263,7 @@
     var cached;
     stopLyricsSync();
     lyricsState = null;
-    section.className = "lyrics";
+    section.className = "lyrics ui-card";
     section.id = "lyrics";
     heading.className = "lyrics-title";
     heading.textContent = "Lyrics";
@@ -1630,7 +1630,7 @@
     row.className = "lyrics-head";
     btn.type = "button";
     btn.id = "lyrics-fullscreen";
-    btn.className = "lyrics-fs-btn";
+    btn.className = "lyrics-fs-btn ui-chip";
     btn.textContent = "Full screen";
     btn.addEventListener("click", function () { openKaraoke(entry); });
     if (head && head.parentNode === section) {
@@ -1966,7 +1966,7 @@
   function chipButton(label, attrs, on) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "chip" + (on ? " is-on" : "");
+    btn.className = "chip ui-chip" + (on ? " is-on is-active" : "");
     btn.textContent = label;
     btn.setAttribute("aria-pressed", on ? "true" : "false");
     Object.keys(attrs).forEach(function (key) {
@@ -2074,7 +2074,7 @@
     var tags = document.createElement("div");
     var n = playCountOf(plays, entry.id);
     var badge;
-    card.className = "card" + (entry.id === currentId ? " is-playing" : "");
+    card.className = "card ui-card" + (entry.id === currentId ? " is-playing" : "");
     card.setAttribute("data-id", entry.id);
     if (entry.id === currentId) card.setAttribute("aria-current", "true");
     link.className = "card-link";
@@ -2139,7 +2139,7 @@
     if (!wrap || !slot) return;
     wrap.classList.toggle("is-large", !!detail);
     wrap.classList.toggle("is-live", !!currentId);
-    document.getElementById("mini-player").classList.toggle("is-live", !!currentId);
+    document.getElementById("mini-player").classList.toggle("is-live", !!currentId && !detail);
     if (!detail && !currentId) {
       wrap.classList.remove("is-placed");
       return;
@@ -2246,6 +2246,8 @@
     var wrap = parkPlayer();
     if (wrap) wrap.classList.toggle("is-live", !!currentId);
     document.getElementById("back-btn").hidden = !entry;
+    var hubLink = document.getElementById("hub-link");
+    if (hubLink) hubLink.hidden = !!entry;
     document.getElementById("tools").hidden = !!entry;
     document.getElementById("view").textContent = "";
     if (entry) renderDetail(entry);
@@ -2661,7 +2663,7 @@
     sortBtn = document.createElement("button");
     sortBtn.type = "button";
     sortBtn.id = "stats-sort";
-    sortBtn.className = "stats-sort" + (playsSort ? " is-on" : "");
+    sortBtn.className = "stats-sort ui-btn" + (playsSort ? " is-on" : " ui-btn-ghost");
     sortBtn.setAttribute("aria-pressed", playsSort ? "true" : "false");
     sortBtn.textContent = playsSort ? "Sorted by most played" : "Sort by most played";
     body.appendChild(sortBtn);
