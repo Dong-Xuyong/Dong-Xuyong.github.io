@@ -198,6 +198,7 @@ flush().then(function () {
   assert.strictEqual(classes.filter(function (name) { return name.indexOf("focus-card") !== -1 || name === "go"; }).length, 0);
   assert.strictEqual(missions.textContent.indexOf("Go"), -1);
   assert.ok(mandarinTile.textContent.indexOf("left") !== -1, mandarinTile.textContent);
+  assert.strictEqual(mandarinTile.children[0].getAttribute("data-count-state"), "active");
   assert.strictEqual(Hub.missionHeadline([{ days: -1 }]), "Pendentes · 1 · overdue");
   console.log("hub.render.test.js: ok");
 }).catch(function (err) {

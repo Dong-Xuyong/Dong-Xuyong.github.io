@@ -477,14 +477,14 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=30") !== -1);
+assert.ok(html.indexOf("styles.css?v=31") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=24") !== -1);
+assert.ok(html.indexOf("hub.js?v=25") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
@@ -841,6 +841,105 @@ assert.strictEqual(Hub.todayKey(new Date("2026-12-10T23:30:00Z")), "2026-12-10")
 // WEST (UTC+1): 00:30 in Lisbon is still the previous UTC calendar day.
 assert.strictEqual(Hub.todayKey(new Date("2026-07-14T23:30:00Z")), "2026-07-15");
 assert.strictEqual(new Date("2026-07-14T23:30:00Z").toISOString().slice(0, 10), "2026-07-14");
+
+// 25. Tile count visual state classification and canonical dong-ui tokens.
+assert.strictEqual(Hub.tileCountState(""), "muted");
+assert.strictEqual(Hub.tileCountState(null), "muted");
+assert.strictEqual(Hub.tileCountState("—"), "muted");
+assert.strictEqual(Hub.tileCountState("Open"), "muted");
+assert.strictEqual(Hub.tileCountState("✓"), "done");
+assert.strictEqual(Hub.tileCountState("3 today"), "active");
+assert.strictEqual(Hub.tileCountState("8 left"), "active");
+assert.strictEqual(Hub.tileCountState("1420 kcal"), "active");
+assert.strictEqual(Hub.tileCountState("2d"), "active");
+assert.strictEqual(Hub.tileCountState("open"), "active");
+
+assert.ok(html.indexOf("dong-ui/theme.css?v=6") !== -1);
+assert.ok(html.indexOf("dong-ui/theme.js?v=7") !== -1);
+assert.ok(html.indexOf("Encode+Sans:wght@400;500;600;700") !== -1);
+assert.strictEqual((html.match(/data-dong-theme-toggle/g) || []).length, 1);
+
+var themeCss = fs.readFileSync(require("path").join(__dirname, "dong-ui/theme.css"), "utf8");
+[
+  "#f6f4ef",
+  "#ffffff",
+  "#ebeae5",
+  "#0d0b08",
+  "#5c574f",
+  "#e2e0d9",
+  "#2563eb",
+  "#141414",
+  "#1f1f1f",
+  "#2b2b2b",
+  "#efeeec",
+  "#b8b8b8",
+  "#3b82f6",
+  "--app-accent",
+  "tabular-nums",
+  ".dong-topbar",
+  ".nav-glass",
+  ".ui-card",
+  ".ui-chip",
+  ".ui-pill",
+  ".ui-btn",
+  ".ui-btn-ghost",
+].forEach(function (token) {
+  assert.ok(themeCss.indexOf(token) !== -1, "dong-ui/theme.css missing " + token);
+});
+
+// 26. dong-ui/theme.js persists theme in localStorage, syncs on storage events,
+// and never auto-injects a toggle button on sub-apps without [data-dong-theme-toggle].
+(function testThemeController() {
+  var vm = require("vm");
+  var themeSrc = fs.readFileSync(require("path").join(__dirname, "dong-ui/theme.js"), "utf8");
+  var store = { "dong-ui-theme": "dark" };
+  var classes = {};
+  var createdTags = [];
+  var listeners = {};
+  var sandbox = {
+    localStorage: {
+      getItem: function (k) { return Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null; },
+      setItem: function (k, v) { store[k] = String(v); },
+      removeItem: function (k) { delete store[k]; },
+    },
+    matchMedia: function () { return { matches: false, addEventListener: function () {} }; },
+    addEventListener: function (ev, fn) { listeners[ev] = fn; },
+    CustomEvent: function (name, opts) { return { name: name, detail: opts && opts.detail }; },
+    document: {
+      readyState: "complete",
+      documentElement: {
+        style: {},
+        classList: {
+          toggle: function (name, force) { classes[name] = !!force; },
+        },
+      },
+      head: { appendChild: function () {} },
+      body: { appendChild: function () { throw new Error("theme.js must not inject into body"); } },
+      createElement: function (tag) {
+        createdTags.push(tag);
+        return { setAttribute: function () {}, removeAttribute: function () {} };
+      },
+      querySelectorAll: function (sel) {
+        if (sel === 'meta[name="theme-color"]') return [{ hasAttribute: function () { return false; }, setAttribute: function () {}, removeAttribute: function () {} }];
+        return [];
+      },
+      dispatchEvent: function () {},
+      addEventListener: function () {},
+    },
+  };
+  sandbox.window = sandbox;
+  vm.runInNewContext(themeSrc, sandbox);
+  assert.strictEqual(classes.dark, true, "sub-app applies Hub saved dark theme");
+  assert.strictEqual(createdTags.indexOf("button"), -1, "theme.js never auto-injects a button");
+  assert.strictEqual(sandbox.DongUI.getTheme(), "dark");
+  assert.strictEqual(sandbox.DongUI.toggleTheme(), "light");
+  assert.strictEqual(store["dong-ui-theme"], "light");
+  assert.strictEqual(classes.dark, false);
+  store["dong-ui-theme"] = "dark";
+  assert.strictEqual(typeof listeners.storage, "function", "listens for cross-tab storage sync");
+  listeners.storage({ key: "dong-ui-theme" });
+  assert.strictEqual(classes.dark, true, "cross-tab storage event updates theme");
+})();
 
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });

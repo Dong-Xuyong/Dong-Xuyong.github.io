@@ -1424,12 +1424,20 @@
     else card.title = line;
   }
 
+  function tileCountState(value) {
+    var text = value == null ? "" : String(value).trim();
+    if (!text || text === "—" || text === "Open") return "muted";
+    if (text === "✓") return "done";
+    return "active";
+  }
+
   function renderTiles(counts) {
     var nodes;
     var i;
     var node;
     var key;
     var slot;
+    var value;
     if (!counts || typeof document === "undefined") return;
     nodes = document.querySelectorAll("[data-tile]");
     for (i = 0; i < nodes.length; i++) {
@@ -1437,7 +1445,9 @@
       key = node.getAttribute("data-tile");
       slot = node.querySelector(".tile-count");
       if (!slot || !Object.prototype.hasOwnProperty.call(counts, key)) continue;
-      slot.textContent = counts[key];
+      value = counts[key];
+      slot.textContent = value;
+      slot.setAttribute("data-count-state", tileCountState(value));
     }
   }
 
@@ -1759,6 +1769,7 @@
     groupMissions: groupMissions,
     careerActive: careerActive,
     tileCounts: tileCounts,
+    tileCountState: tileCountState,
     alertHeadline: alertHeadline,
     missionHeadline: missionHeadline,
     missionUrgent: missionUrgent,
