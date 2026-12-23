@@ -918,9 +918,40 @@
         el.innerHTML = `<p class="rep-done-line">Today's rep done ✓ <button type="button" class="mini-btn" data-rep-undo="${escapeHtml(rep.date)}">${manual ? "Undo" : "Show"}</button></p>`;
         return;
       }
+      const q = window.CompassBridge && window.CompassBridge.normalizeRepQuestions
+        ? window.CompassBridge.normalizeRepQuestions(rep)
+        : {
+            reflectionQuestion: typeof rep.reflectionQuestion === "string" && rep.reflectionQuestion.trim() ? rep.reflectionQuestion.trim() : null,
+            compassQuestion: rep.compassQuestion && rep.compassQuestion.text ? rep.compassQuestion : null,
+          };
+      const promptBlocks = [];
+      if (q.reflectionQuestion) {
+        promptBlocks.push(
+          `<div class="rep-prompt rep-prompt--reflection" data-rep-reflection>
+            <div class="rep-prompt-head"><span class="rep-prompt-label">Reflection</span></div>
+            <p class="rep-prompt-text">${escapeHtml(q.reflectionQuestion)}</p>
+          </div>`
+        );
+      }
+      if (q.compassQuestion) {
+        const href = window.CompassBridge && window.CompassBridge.buildDeepLinkHref
+          ? window.CompassBridge.buildDeepLinkHref(q.compassQuestion)
+          : `?source=compass&promptId=${encodeURIComponent(q.compassQuestion.id || "")}&prompt=${encodeURIComponent(q.compassQuestion.text)}`;
+        promptBlocks.push(
+          `<div class="rep-prompt rep-prompt--compass" data-rep-compass="${escapeHtml(q.compassQuestion.id || "")}">
+            <div class="rep-prompt-head">
+              <span class="rep-prompt-label">Compass</span>
+              ${q.compassQuestion.category ? `<span class="rep-prompt-cat">${escapeHtml(q.compassQuestion.category)}</span>` : ""}
+            </div>
+            <p class="rep-prompt-text">${escapeHtml(q.compassQuestion.text)}</p>
+            <a class="rep-prompt-action" href="${escapeHtml(href)}">Practice prompt →</a>
+          </div>`
+        );
+      }
       el.innerHTML = `<h2 class="mini-head">Voice of the day</h2>
         <p class="latest-title">${escapeHtml(rep.title)}</p>
         <p class="rep-meta">Focus: ${escapeHtml(rep.focus)}</p>
+        ${promptBlocks.length ? `<div class="rep-prompts">${promptBlocks.join("")}</div>` : ""}
         <audio controls preload="metadata" data-private-src="${escapeHtml(rep.audio)}"></audio>
         ${text ? `<details class="fold"><summary>Transcript</summary><p class="rep-transcript">${escapeHtml(text)}</p></details>` : ""}
         ${manual || auto ? "" : `<button type="button" class="mini-btn" data-rep-done="${escapeHtml(rep.date)}">Done ✓</button>`}`;

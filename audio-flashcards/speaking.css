@@ -368,6 +368,81 @@ html.dark #speaking-root {
   white-space: pre-wrap;
 }
 
+#speaking-root .rep-prompts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+#speaking-root .rep-prompt {
+  padding: 0.75rem 0.85rem;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+}
+
+#speaking-root .rep-prompt--compass {
+  border-color: rgba(37, 99, 235, 0.28);
+}
+
+html.dark #speaking-root .rep-prompt--compass {
+  border-color: rgba(59, 130, 246, 0.36);
+}
+
+#speaking-root .rep-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+#speaking-root .rep-prompt-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-mute);
+}
+
+#speaking-root .rep-prompt-cat {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.14rem 0.5rem;
+  border-radius: 999px;
+  background: var(--af-accent-soft, rgba(37, 99, 235, 0.12));
+  color: var(--teal);
+}
+
+#speaking-root .rep-prompt-text {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  font-weight: 600;
+  color: var(--text);
+}
+
+#speaking-root .rep-prompt-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.55rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--teal);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+#speaking-root .rep-prompt-action:hover {
+  border-color: var(--teal);
+}
+
 #speaking-root .rep-done-line {
   margin: 0;
   display: flex;

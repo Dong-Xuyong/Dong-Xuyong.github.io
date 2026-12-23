@@ -151,8 +151,16 @@
           });
         }).catch(function () { return bundledIndex(); })
       : bundledIndex();
-    return indexPromise.then(function (index) {
-      var rows = index && Array.isArray(index.decks) ? index.decks : [];
+    var compassPromise = window.CompassBridge && window.CompassBridge.fetchCompass
+      ? window.CompassBridge.fetchCompass(cfg, {
+          demo: /(?:\?|&)demo=1(?:&|$)/.test(window.location.search || ""),
+          ghSync: window.GhSync || null,
+        })
+      : Promise.resolve(null);
+    return Promise.all([indexPromise, compassPromise]).then(function (pair) {
+      var index = pair[0];
+      var compassData = pair[1];
+      var rows = index && Array.isArray(index.decks) ? index.decks.slice() : [];
       return Promise.all(rows.map(function (row) {
         var path = row.path || ("audio-flashcards/decks/" + row.slug + ".json");
         var local = "data/decks/" + row.slug + ".json";
@@ -162,9 +170,28 @@
           return fetchJson(local);
         });
       })).then(function (decks) {
-        library.index = index;
+        var nextIndex = Object.assign({}, index || {}, { decks: rows.slice() });
+        library.index = nextIndex;
         library.decks = {};
         library.cards = [];
+        var compassDeck = window.CompassBridge && window.CompassBridge.buildDeck
+          ? window.CompassBridge.buildDeck(compassData)
+          : null;
+        if (compassDeck && compassDeck.cards.length) {
+          library.index.decks.unshift({
+            slug: compassDeck.slug,
+            title: compassDeck.title,
+            cardCount: compassDeck.cards.length,
+            compass: true,
+            pinned: !!compassDeck.pinnedPromptId,
+          });
+          library.decks[compassDeck.slug] = compassDeck;
+          compassDeck.cards.forEach(function (card) {
+            card.deckSlug = compassDeck.slug;
+            card.deckTitle = compassDeck.title;
+            library.cards.push(card);
+          });
+        }
         decks.forEach(function (deck) {
           if (!deck || !deck.slug) return;
           library.decks[deck.slug] = deck;
@@ -175,7 +202,9 @@
           });
         });
         library.stories = {};
-        var slugs = Object.keys(library.decks);
+        var slugs = Object.keys(library.decks).filter(function (s) {
+          return !(window.CompassBridge && s === window.CompassBridge.DECK_SLUG);
+        });
         if (!window.CardOverlay) return library;
         return Promise.all(slugs.map(function (slug) {
           return window.CardOverlay.fetchOverlay(slug, {
@@ -439,7 +468,8 @@
     session.revealed = false;
     session.picked = "";
     var row = overlayRow(card);
-    var chip = card.domain ? '<span class="domain-chip">' + esc(card.domain) + "</span>" : "";
+    var pinChip = card.pinned ? '<span class="domain-chip domain-chip--pinned">Pinned</span>' : "";
+    var chip = pinChip + (card.domain ? '<span class="domain-chip">' + esc(card.domain) + "</span>" : "");
     var emoji = row && row.emoji
       ? '<span class="card-emoji" aria-hidden="true">' + esc(row.emoji) + "</span>"
       : "";
@@ -653,9 +683,13 @@
       var due = ids.length && window.SRS && window.SRS.dueCards ? window.SRS.dueCards(ids).length : row.cardCount;
       var pillClass = due === 0 ? "deck-due-pill is-done" : "deck-due-pill";
       var pillText = due === 0 ? "Done ✓" : due + " due";
+      var badge = row.compass
+        ? '<span class="deck-badge--compass">' + (row.pinned ? "Pinned" : "Compass") + "</span>"
+        : "";
       btn.type = "button";
+      btn.setAttribute("data-deck-slug", row.slug);
       btn.innerHTML =
-        '<div class="deck-item-copy"><strong>' + esc(row.title) + "</strong><span>" +
+        '<div class="deck-item-copy"><strong>' + esc(row.title) + badge + "</strong><span>" +
         esc(String(row.cardCount)) + ' cards</span></div><span class="' + pillClass + '">' +
         esc(pillText) + "</span>";
       btn.addEventListener("click", function () {
@@ -930,6 +964,56 @@
     applyMode(currentMode());
   }
 
+  function startCompassPrompt(card) {
+    if (!card || !window.CompassBridge) return;
+    var slug = window.CompassBridge.DECK_SLUG;
+    var deck = library.decks[slug];
+    if (!deck) {
+      deck = {
+        slug: slug,
+        title: window.CompassBridge.DECK_TITLE,
+        cards: [card],
+        compass: true,
+      };
+      library.decks[slug] = deck;
+      if (library.index && Array.isArray(library.index.decks)) {
+        library.index.decks.unshift({
+          slug: slug,
+          title: deck.title,
+          cardCount: 1,
+          compass: true,
+          pinned: !!card.pinned,
+        });
+      }
+      library.cards.unshift(card);
+    } else if (!deck.cards.some(function (c) { return c.id === card.id; })) {
+      deck.cards.unshift(card);
+      library.cards.unshift(card);
+      if (library.index && Array.isArray(library.index.decks)) {
+        library.index.decks.forEach(function (row) {
+          if (row.slug === slug) row.cardCount = deck.cards.length;
+        });
+      }
+    }
+    session.deckSlug = slug;
+    var select = $("deck-select");
+    if (select) select.value = slug;
+    fillDeckSelect();
+    if (select) select.value = slug;
+    renderDeckList();
+    applyMode("cards");
+    showTab("practice");
+    session.mode = reviewedNow() >= 20 ? "extra" : "goal";
+    session.reviewsAtStart = reviewedNow();
+    session.again = {};
+    session.blocked = {};
+    session.active = true;
+    var rest = duePool(pool()).filter(function (c) { return c.id !== card.id; });
+    session.queue = [card].concat(rest);
+    session.index = 0;
+    enterSession();
+  }
+
   function boot() {
     var cfg = window.GhSync && window.GhSync.readConfig ? window.GhSync.readConfig() : null;
     setStatus(cfg ? "Loading decks…" : "Loading decks on this phone…");
@@ -961,6 +1045,14 @@
           return !session.pinned || card.deckSlug === session.deckSlug;
         }).length;
         setStatus(n + " cards");
+      }
+      var deepLink = window.CompassBridge && window.CompassBridge.parseDeepLink
+        ? window.CompassBridge.parseDeepLink(window.location.search)
+        : null;
+      if (deepLink) {
+        var compassDeck = library.decks[window.CompassBridge.DECK_SLUG] || null;
+        var target = window.CompassBridge.resolveDeepLinkCard(deepLink, compassDeck);
+        if (target) startCompassPrompt(target);
       }
     }).catch(function (err) {
       setStatus(err && err.message ? err.message : "Could not load decks");

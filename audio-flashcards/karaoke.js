@@ -901,11 +901,17 @@
         }),
       },
       reps: [{
-        date: "2026-12-16",
+        date: "2026-12-17",
         title: "One-breath open",
         focus: "Land the ending",
         audio: "audio/demo.mp3",
         transcript: "data/reps/demo.txt",
+        reflectionQuestion: "Where did you rush a key transition today, and what pause would have made it land?",
+        compassQuestion: {
+          id: "compass-north-star",
+          text: "In 45 seconds, what is the one bottleneck blocking your top Q1 goal right now?",
+          category: "Weekly Focus",
+        },
         done: false,
       }],
       sessions: { "demo-standup": standup, "demo-retro": retro },

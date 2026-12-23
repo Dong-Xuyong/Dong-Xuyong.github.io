@@ -720,6 +720,23 @@ mark.hl {
   vertical-align: middle;
 }
 
+.domain-chip--pinned {
+  background: var(--af-accent);
+  color: #ffffff;
+}
+
+.deck-badge--compass {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--af-accent-soft);
+  color: var(--af-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 .choice-list {
   display: flex;
   flex-direction: column;
@@ -870,6 +887,19 @@ html.study-fullscreen .flashcard {
   color: var(--af-text-mute);
   font-size: 0.8rem;
   font-variant-numeric: tabular-nums;
+}
+
+.deck-list .deck-badge--compass {
+  display: inline-block;
+  margin-top: 0;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--af-accent-soft);
+  color: var(--af-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  vertical-align: middle;
 }
 
 .deck-due-pill {
