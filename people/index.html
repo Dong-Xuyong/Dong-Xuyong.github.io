@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <title>People</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="/dong-ui/theme.js?v=7"></script>
+</head>
+<body>
+  <header class="dong-topbar nav-glass">
+    <div class="ppl-topbar-inner">
+      <a class="dong-topbar__back" href="/" aria-label="Back to Hub">← Hub</a>
+      <h1 class="dong-topbar__title">People</h1>
+      <div class="dong-topbar__actions">
+        <span id="sync-status" class="ui-pill ppl-sync-pill" role="status">Loading…</span>
+        <button id="sync-refresh" type="button" class="ppl-icon-btn" aria-label="Sync people" title="Refresh from progress-sync" hidden>↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ppl-main">
+    <div id="demo-banner" class="ppl-banner" role="note" hidden>
+      <span class="ppl-banner__dot" aria-hidden="true"></span>
+      <p class="ppl-banner__text">Demo preview · Connect token to sync private <code>people.json</code></p>
+      <button id="demo-banner-dismiss" type="button" class="ppl-banner__close" aria-label="Dismiss preview banner">×</button>
+    </div>
+
+    <section class="ui-card ppl-hero" aria-labelledby="hero-title">
+      <div class="ppl-hero-head">
+        <div class="ppl-hero-copy">
+          <p class="ppl-eyebrow">People Pillar · Weekly Momentum</p>
+          <h2 id="hero-title">Stay close to the people who matter</h2>
+          <p class="ppl-hero-lead">Gentle check-in nudges, birthday reminders, and a calm log of new people you meet.</p>
+        </div>
+        <div class="ppl-hero-actions">
+          <button id="btn-met-new" type="button" class="ui-btn">+ Met someone new</button>
+          <button id="btn-log-catchup" type="button" class="ui-btn ui-btn-ghost">+ Log catch-up</button>
+        </div>
+      </div>
+
+      <div class="ppl-metrics" aria-label="People momentum summary">
+        <button type="button" class="ppl-metric-tile ppl-metric-tile--nudge" data-metric-action="nudge">
+          <span class="ppl-metric-label">Check in this week</span>
+          <strong id="stat-checkin" class="ppl-metric-val tnum">0</strong>
+          <span id="stat-checkin-sub" class="ppl-metric-sub tnum">overdue &amp; birthdays</span>
+        </button>
+        <button type="button" class="ppl-metric-tile ppl-metric-tile--new" data-metric-action="new">
+          <span class="ppl-metric-label">New people met</span>
+          <strong id="stat-met" class="ppl-metric-val tnum">0</strong>
+          <span id="stat-met-sub" class="ppl-metric-sub tnum">0 this month · 2026</span>
+        </button>
+        <div class="ppl-metric-tile ppl-metric-tile--catchup">
+          <span class="ppl-metric-label">Catch-ups logged</span>
+          <strong id="stat-catchups" class="ppl-metric-val tnum">0</strong>
+          <span class="ppl-metric-sub">last 30 days</span>
+        </div>
+        <button type="button" class="ppl-metric-tile ppl-metric-tile--bday" data-metric-action="nudge">
+          <span class="ppl-metric-label">Upcoming birthdays</span>
+          <strong id="stat-birthdays" class="ppl-metric-val tnum">0</strong>
+          <span id="stat-birthdays-sub" class="ppl-metric-sub">next 14 days</span>
+        </button>
+      </div>
+    </section>
+
+    <div class="ppl-workspace">
+      <section id="nudge-section" class="ui-card ppl-nudge-panel" aria-labelledby="nudge-title">
+        <div class="ppl-section-head">
+          <div>
+            <p class="ppl-eyebrow">Nudge queue</p>
+            <h2 id="nudge-title">Check in this week</h2>
+          </div>
+          <span id="nudge-count" class="ui-pill ui-pill--accent tnum">0</span>
+        </div>
+        <div id="nudge-list" class="ppl-nudge-list" aria-live="polite"></div>
+      </section>
+
+      <section id="directory-section" class="ppl-directory" aria-labelledby="directory-title">
+        <div class="ppl-directory-head">
+          <div class="ppl-directory-title-row">
+            <div>
+              <p class="ppl-eyebrow">Directory</p>
+              <h2 id="directory-title">All people</h2>
+            </div>
+            <span id="directory-count" class="ui-pill tnum">0</span>
+          </div>
+
+          <div class="ppl-search-wrap">
+            <svg class="ppl-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <label class="sr-only" for="search-input">Search people</label>
+            <input id="search-input" type="search" placeholder="Search name, context, or where met…" autocomplete="off" enterkeyhint="search" />
+            <button id="search-clear" type="button" class="ppl-search-clear" aria-label="Clear search" hidden>×</button>
+          </div>
+
+          <div id="category-filters" class="ppl-chips" role="group" aria-label="Filter contacts by category">
+            <button type="button" class="ui-chip is-active" data-category="all" aria-pressed="true">All <span class="ppl-chip-count tnum" data-cat-count="all">0</span></button>
+            <button type="button" class="ui-chip" data-category="family" aria-pressed="false">Family <span class="ppl-chip-count tnum" data-cat-count="family">0</span></button>
+            <button type="button" class="ui-chip" data-category="friends" aria-pressed="false">Friends <span class="ppl-chip-count tnum" data-cat-count="friends">0</span></button>
+            <button type="button" class="ui-chip" data-category="new" aria-pressed="false">New <span class="ppl-chip-count tnum" data-cat-count="new">0</span></button>
+            <button type="button" class="ui-chip" data-category="career" aria-pressed="false">Career <span class="ppl-chip-count tnum" data-cat-count="career">0</span></button>
+          </div>
+        </div>
+
+        <div id="people-grid" class="ppl-grid" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Contact Detail Drawer / Modal -->
+  <div id="detail-drawer" class="ppl-modal ppl-modal--drawer" hidden aria-hidden="true">
+    <button type="button" class="ppl-backdrop" data-close-modal="detail-drawer" aria-label="Close contact details"></button>
+    <section class="ppl-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="detail-name">
+      <div class="ppl-sheet-handle" aria-hidden="true"></div>
+      <div id="detail-content"></div>
+    </section>
+  </div>
+
+  <!-- + Met someone new / Edit Person Sheet -->
+  <div id="person-sheet" class="ppl-modal" hidden aria-hidden="true">
+    <button type="button" class="ppl-backdrop" data-close-modal="person-sheet" aria-label="Close person form"></button>
+    <section class="ppl-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="person-sheet-title">
+      <div class="ppl-sheet-handle" aria-hidden="true"></div>
+      <div class="ppl-sheet-head">
+        <div>
+          <p id="person-sheet-eyebrow" class="ppl-eyebrow">New connection</p>
+          <h2 id="person-sheet-title">Met someone new</h2>
+        </div>
+        <button type="button" class="ppl-close-btn" data-close-modal="person-sheet" aria-label="Close">×</button>
+      </div>
+
+      <form id="person-form" class="ppl-form" novalidate>
+        <input type="hidden" id="person-id" />
+
+        <div class="ppl-field">
+          <label class="ppl-label" for="person-name">Name</label>
+          <input id="person-name" type="text" maxlength="120" required autocomplete="off" placeholder="e.g. Elena Lindqvist" />
+          <p id="person-name-err" class="ppl-field-error" hidden>Please enter a name.</p>
+        </div>
+
+        <div class="ppl-field">
+          <span class="ppl-label">Category</span>
+          <div id="person-category-chips" class="ppl-choice-row" role="group" aria-label="Choose category">
+            <button type="button" class="ui-chip is-active" data-person-cat="new" aria-pressed="true">New</button>
+            <button type="button" class="ui-chip" data-person-cat="friends" aria-pressed="false">Friends</button>
+            <button type="button" class="ui-chip" data-person-cat="career" aria-pressed="false">Career</button>
+            <button type="button" class="ui-chip" data-person-cat="family" aria-pressed="false">Family</button>
+          </div>
+        </div>
+
+        <div class="ppl-field">
+          <label class="ppl-label" for="person-where">Where we met</label>
+          <input id="person-where" type="text" maxlength="160" autocomplete="off" placeholder="e.g. Lisbon AI meetup, coffee shop, running club" />
+        </div>
+
+        <div class="ppl-field">
+          <label class="ppl-label" for="person-context">1-line memory / context</label>
+          <input id="person-context" type="text" maxlength="280" autocomplete="off" placeholder="What to remember for next time…" />
+        </div>
+
+        <div class="ppl-field-row">
+          <div class="ppl-field">
+            <span class="ppl-label">Birthday (optional)</span>
+            <div class="ppl-bday-inputs">
+              <label class="sr-only" for="person-bday-month">Birthday month</label>
+              <select id="person-bday-month" aria-label="Birthday month">
+                <option value="">Month</option>
+                <option value="01">Jan</option>
+                <option value="02">Feb</option>
+                <option value="03">Mar</option>
+                <option value="04">Apr</option>
+                <option value="05">May</option>
+                <option value="06">Jun</option>
+                <option value="07">Jul</option>
+                <option value="08">Aug</option>
+                <option value="09">Sep</option>
+                <option value="10">Oct</option>
+                <option value="11">Nov</option>
+                <option value="12">Dec</option>
+              </select>
+              <label class="sr-only" for="person-bday-day">Birthday day</label>
+              <select id="person-bday-day" aria-label="Birthday day">
+                <option value="">Day</option>
+              </select>
+            </div>
+            <p id="person-bday-err" class="ppl-field-error" hidden>Choose both month and a valid day.</p>
+          </div>
+
+          <div class="ppl-field">
+            <label class="ppl-label" for="person-cadence">Check-in cadence (days)</label>
+            <input id="person-cadence" type="number" min="1" max="365" inputmode="numeric" value="14" />
+          </div>
+        </div>
+
+        <div class="ppl-cadence-presets" role="group" aria-label="Cadence presets">
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="7">7d</button>
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="10">10d</button>
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="14">14d</button>
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="21">21d</button>
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="30">30d</button>
+          <button type="button" class="ui-chip ppl-mini-chip" data-cadence-preset="45">45d</button>
+        </div>
+
+        <div class="ppl-form-actions">
+          <button type="button" class="ui-btn ui-btn-ghost" data-close-modal="person-sheet">Cancel</button>
+          <button type="submit" id="person-submit-btn" class="ui-btn">Add person</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- + Log catch-up Sheet -->
+  <div id="catchup-sheet" class="ppl-modal" hidden aria-hidden="true">
+    <button type="button" class="ppl-backdrop" data-close-modal="catchup-sheet" aria-label="Close catch-up form"></button>
+    <section class="ppl-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="catchup-sheet-title">
+      <div class="ppl-sheet-handle" aria-hidden="true"></div>
+      <div class="ppl-sheet-head">
+        <div>
+          <p class="ppl-eyebrow">Quick log</p>
+          <h2 id="catchup-sheet-title">Log catch-up</h2>
+        </div>
+        <button type="button" class="ppl-close-btn" data-close-modal="catchup-sheet" aria-label="Close">×</button>
+      </div>
+
+      <form id="catchup-form" class="ppl-form" novalidate>
+        <div class="ppl-field">
+          <label class="ppl-label" for="catchup-person">Person</label>
+          <select id="catchup-person" required></select>
+          <p id="catchup-person-err" class="ppl-field-error" hidden>Add a person first to log a catch-up.</p>
+        </div>
+
+        <div class="ppl-field">
+          <span class="ppl-label">Kind</span>
+          <div id="catchup-kind-chips" class="ppl-choice-row" role="group" aria-label="Choose interaction kind">
+            <button type="button" class="ui-chip is-active" data-catchup-kind="catchup" aria-pressed="true">Catch-up</button>
+            <button type="button" class="ui-chip" data-catchup-kind="hangout" aria-pressed="false">Hangout</button>
+            <button type="button" class="ui-chip" data-catchup-kind="call" aria-pressed="false">Call</button>
+            <button type="button" class="ui-chip" data-catchup-kind="message" aria-pressed="false">Message</button>
+          </div>
+        </div>
+
+        <div class="ppl-field">
+          <label class="ppl-label" for="catchup-date">Date</label>
+          <input id="catchup-date" type="date" required />
+        </div>
+
+        <div class="ppl-field">
+          <label class="ppl-label" for="catchup-note">Short 1-line note (optional)</label>
+          <input id="catchup-note" type="text" maxlength="280" autocomplete="off" placeholder="Coffee, call highlight, or follow-up thread…" />
+        </div>
+
+        <div class="ppl-form-actions">
+          <button type="button" class="ui-btn ui-btn-ghost" data-close-modal="catchup-sheet">Cancel</button>
+          <button type="submit" id="catchup-submit-btn" class="ui-btn">Save catch-up</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Toast with Undo / quick inline note -->
+  <div id="toast" class="ppl-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
