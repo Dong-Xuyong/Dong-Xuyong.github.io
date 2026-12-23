@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta name="description" content="Interview Prep — Timed GenAI/RAG mock drills, curated technical bank, and STAR stories synced privately." />
+  <title>Interview</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="/dong-ui/theme.js?v=7"></script>
+</head>
+<body>
+  <header id="topbar" class="dong-topbar nav-glass">
+    <a class="dong-topbar__back" href="/" aria-label="Back to Hub">← Hub</a>
+    <h1 class="dong-topbar__title">Interview</h1>
+    <div class="dong-topbar__actions">
+      <button type="button" id="sync-status" class="ui-pill iv-sync-pill" role="status" aria-live="polite" title="Private sync status">Local only</button>
+    </div>
+  </header>
+
+  <main class="iv-main">
+    <!-- Readiness KPI Strip -->
+    <section class="iv-kpis" aria-label="Interview readiness metrics">
+      <div class="ui-card iv-kpi">
+        <span class="iv-kpi-label">Drills this week</span>
+        <strong id="kpi-drills-week" class="iv-kpi-val tnum">0</strong>
+        <span id="kpi-drills-sub" class="iv-kpi-sub tnum">0 total logged</span>
+      </div>
+      <div class="ui-card iv-kpi">
+        <span class="iv-kpi-label">Topics mastered</span>
+        <strong id="kpi-mastered" class="iv-kpi-val tnum">0/28</strong>
+        <span id="kpi-mastered-sub" class="iv-kpi-sub tnum">Rated 3 · 0/7 areas</span>
+      </div>
+      <div class="ui-card iv-kpi">
+        <span class="iv-kpi-label">STAR stories ready</span>
+        <strong id="kpi-star-ready" class="iv-kpi-val tnum">0/5</strong>
+        <span id="kpi-star-sub" class="iv-kpi-sub tnum">Fill metrics to mark ready</span>
+      </div>
+      <button type="button" id="kpi-weakest-btn" class="ui-card iv-kpi iv-kpi--action" aria-label="Drill weakest topic">
+        <span class="iv-kpi-label">Weakest topic</span>
+        <strong id="kpi-weakest-topic" class="iv-kpi-val iv-kpi-val--topic">Retrieval</strong>
+        <span id="kpi-weakest-sub" class="iv-kpi-sub iv-kpi-sub--accent">Tap to drill →</span>
+      </button>
+    </section>
+
+    <!-- 3-Tab Segmented Control -->
+    <nav class="iv-tabs-wrap" aria-label="Interview prep modes">
+      <div class="iv-tabs" role="tablist" aria-label="Interview modes">
+        <button type="button" id="tab-drill" class="iv-tab" role="tab" aria-selected="true" aria-controls="panel-drill" data-tab="drill">Mock Drill</button>
+        <button type="button" id="tab-bank" class="iv-tab" role="tab" aria-selected="false" aria-controls="panel-bank" data-tab="bank">GenAI / RAG</button>
+        <button type="button" id="tab-star" class="iv-tab" role="tab" aria-selected="false" aria-controls="panel-star" data-tab="star">STAR Bank</button>
+      </div>
+    </nav>
+
+    <!-- TAB 1: TIMED MOCK DRILL (HERO / DEFAULT) -->
+    <section id="panel-drill" class="iv-panel" role="tabpanel" aria-labelledby="tab-drill">
+      <div class="iv-drill-controls" aria-label="Drill timer and mode controls">
+        <div class="iv-control-group" role="group" aria-label="Timer duration">
+          <button type="button" class="ui-chip iv-dur-btn is-active" data-duration="90" aria-pressed="true">90s</button>
+          <button type="button" class="ui-chip iv-dur-btn" data-duration="120" aria-pressed="false">2m</button>
+        </div>
+
+        <div class="iv-control-group" role="group" aria-label="Question selection mode">
+          <button type="button" class="ui-chip iv-mode-btn is-active" data-drill-mode="weakest" aria-pressed="true">Weakest area</button>
+          <button type="button" class="ui-chip iv-mode-btn" data-drill-mode="random" aria-pressed="false">Random</button>
+        </div>
+
+        <label class="iv-topic-select-wrap">
+          <span class="sr-only">Filter mock drill by topic</span>
+          <select id="drill-topic-select" class="iv-select" aria-label="Filter mock drill by topic">
+            <option value="All">All topics</option>
+          </select>
+        </label>
+      </div>
+
+      <article class="ui-card iv-drill-hero" id="drill-hero-card">
+        <div class="iv-drill-grid">
+          <!-- Timer Column -->
+          <div class="iv-timer-col">
+            <div class="iv-ring-wrap" id="timer-ring-wrap" data-urgency="normal">
+              <svg class="iv-ring" viewBox="0 0 120 120" aria-hidden="true">
+                <circle class="iv-ring-track" cx="60" cy="60" r="50"></circle>
+                <circle class="iv-ring-progress" id="timer-ring-progress" cx="60" cy="60" r="50"></circle>
+              </svg>
+              <div class="iv-ring-center">
+                <strong id="timer-display" class="iv-timer-time tnum" aria-live="off">01:30</strong>
+                <span id="timer-state" class="iv-timer-state">Ready</span>
+              </div>
+            </div>
+
+            <div class="iv-timer-bar" role="progressbar" aria-label="Remaining drill time" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90" id="timer-progressbar">
+              <div class="iv-timer-bar-fill" id="timer-bar-fill"></div>
+            </div>
+
+            <div class="iv-timer-actions">
+              <button type="button" id="btn-timer-start" class="ui-btn iv-timer-btn">Start</button>
+              <button type="button" id="btn-timer-pause" class="ui-btn ui-btn-ghost iv-timer-btn" disabled>Pause</button>
+              <button type="button" id="btn-timer-reset" class="ui-btn ui-btn-ghost iv-timer-btn">Reset</button>
+              <button type="button" id="btn-next-question" class="ui-btn ui-btn-ghost iv-timer-btn">Next Question</button>
+            </div>
+          </div>
+
+          <!-- Prompt, Rubric & Rating Column -->
+          <div class="iv-question-col">
+            <div class="iv-meta-row">
+              <span id="drill-topic-pill" class="ui-pill ui-pill--accent">Retrieval</span>
+              <span id="drill-difficulty-pill" class="ui-pill">Senior</span>
+              <span id="drill-mastery-pill" class="ui-pill iv-badge--unseen">Unseen</span>
+            </div>
+
+            <h2 id="drill-question-text" class="iv-question-prompt">Loading prompt…</h2>
+            <p id="drill-pick-reason" class="iv-pick-reason"></p>
+
+            <!-- Collapsible Rubric (hidden until tapped for recall-first practice) -->
+            <div class="iv-rubric-box">
+              <button type="button" id="btn-toggle-rubric" class="ui-btn ui-btn-ghost iv-rubric-toggle" aria-expanded="false" aria-controls="drill-rubric-body">
+                Reveal rubric
+              </button>
+              <div id="drill-rubric-body" class="iv-rubric-body" hidden>
+                <p class="iv-eyebrow">Key points to hit</p>
+                <ul id="drill-key-points" class="iv-key-points"></ul>
+                <div class="iv-followup">
+                  <span class="iv-eyebrow">Follow-up probe</span>
+                  <p id="drill-follow-up"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Self-Rating + Takeaway Note -->
+            <div class="iv-rating-box">
+              <div class="iv-rating-head">
+                <span class="iv-eyebrow">Self-rate after answering</span>
+                <span id="drill-feedback" class="iv-feedback" role="status" aria-live="polite"></span>
+              </div>
+              <div class="iv-rate-buttons" role="group" aria-label="Self-rating">
+                <button type="button" class="ui-btn ui-btn-ghost iv-rate-btn iv-rate-btn--1" data-rate="1">
+                  <span class="iv-rate-title">Needs work</span>
+                  <span class="iv-rate-num tnum">1</span>
+                </button>
+                <button type="button" class="ui-btn ui-btn-ghost iv-rate-btn iv-rate-btn--2" data-rate="2">
+                  <span class="iv-rate-title">Solid</span>
+                  <span class="iv-rate-num tnum">2</span>
+                </button>
+                <button type="button" class="ui-btn ui-btn-ghost iv-rate-btn iv-rate-btn--3" data-rate="3">
+                  <span class="iv-rate-title">Nailed it</span>
+                  <span class="iv-rate-num tnum">3</span>
+                </button>
+              </div>
+              <div class="iv-note-row">
+                <label class="sr-only" for="drill-note-input">Optional one-line takeaway note</label>
+                <input
+                  type="text"
+                  id="drill-note-input"
+                  class="iv-input"
+                  maxlength="500"
+                  placeholder="Optional 1-line takeaway (e.g. mention RRF + pre-filter ACLs)…"
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-save-note" class="ui-btn ui-btn-ghost iv-note-save" hidden>Save note</button>
+              </div>
+            </div>
+
+            <!-- Deep Link to Speaking -->
+            <div class="iv-drill-footer">
+              <a id="drill-speaking-link" class="ui-btn ui-btn-ghost iv-speaking-btn" href="/audio-flashcards/?source=interview&amp;prompt=">
+                Practice in Speaking →
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Recent Drills History -->
+      <section class="ui-card iv-recent-card" aria-labelledby="recent-drills-heading">
+        <div class="iv-section-head">
+          <div>
+            <p class="iv-eyebrow">Session Log</p>
+            <h2 id="recent-drills-heading">Recent drills</h2>
+          </div>
+          <span id="recent-drills-count" class="ui-pill tnum">0</span>
+        </div>
+        <div id="recent-drills-list" class="iv-recent-list"></div>
+      </section>
+    </section>
+
+    <!-- TAB 2: GENAI / RAG TECHNICAL DRILLS -->
+    <section id="panel-bank" class="iv-panel" role="tabpanel" aria-labelledby="tab-bank" hidden>
+      <div class="iv-bank-toolbar">
+        <div id="bank-topic-chips" class="iv-chip-row" role="group" aria-label="Filter questions by topic"></div>
+        <div class="iv-bank-subbar">
+          <div class="iv-search-wrap">
+            <label class="sr-only" for="bank-search">Search GenAI and RAG questions</label>
+            <input type="search" id="bank-search" class="iv-input" placeholder="Search prompts, concepts, follow-ups…" autocomplete="off" />
+          </div>
+          <label class="iv-mastery-select-wrap">
+            <span class="sr-only">Filter by mastery</span>
+            <select id="bank-mastery-filter" class="iv-select" aria-label="Filter by mastery">
+              <option value="all">All mastery</option>
+              <option value="needs-work">Needs work (1)</option>
+              <option value="unseen">Unseen</option>
+              <option value="solid">Solid (2)</option>
+              <option value="mastered">Nailed it (3)</option>
+            </select>
+          </label>
+          <span id="bank-count-pill" class="ui-pill tnum">28</span>
+        </div>
+      </div>
+
+      <div id="bank-list" class="iv-card-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- TAB 3: STAR STORIES BANK -->
+    <section id="panel-star" class="iv-panel" role="tabpanel" aria-labelledby="tab-star" hidden>
+      <div class="iv-star-toolbar">
+        <div class="iv-star-head">
+          <div>
+            <p class="iv-eyebrow">Behavioral Bank</p>
+            <h2>STAR stories</h2>
+          </div>
+          <button type="button" id="btn-new-story" class="ui-btn">+ New Story</button>
+        </div>
+        <div id="star-tag-chips" class="iv-chip-row" role="group" aria-label="Filter STAR stories by interview tag"></div>
+      </div>
+
+      <div id="star-list" class="iv-card-grid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- STAR Story Create / Edit Modal -->
+  <div id="story-modal" class="iv-modal" hidden aria-hidden="true">
+    <button type="button" id="story-modal-backdrop" class="iv-modal-backdrop" aria-label="Close story editor"></button>
+    <section class="ui-card iv-modal-panel" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+      <div class="iv-modal-head">
+        <div>
+          <p class="iv-eyebrow">STAR Story</p>
+          <h2 id="story-modal-title">Edit story</h2>
+        </div>
+        <button type="button" id="story-modal-close" class="iv-icon-btn" aria-label="Close">×</button>
+      </div>
+
+      <form id="story-form" class="iv-form" novalidate>
+        <input type="hidden" id="story-id" value="" />
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-title">Story title</label>
+          <input type="text" id="story-title" class="iv-input" maxlength="200" required placeholder="e.g. MEGSI Master's Thesis — Shipping Under Ambiguity" />
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-hook">1-line hook (your opening 10 seconds)</label>
+          <input type="text" id="story-hook" class="iv-input" maxlength="500" placeholder="Crisp headline connecting your action to the impact…" />
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-situation">S — Situation</label>
+          <textarea id="story-situation" class="iv-textarea" rows="3" maxlength="2000" placeholder="Context, stakes, and constraints…"></textarea>
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-task">T — Task</label>
+          <textarea id="story-task" class="iv-textarea" rows="2" maxlength="2000" placeholder="What you specifically owned…"></textarea>
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-action">A — Action</label>
+          <textarea id="story-action" class="iv-textarea" rows="4" maxlength="3000" placeholder="Concrete engineering steps, trade-offs, and decisions you made…"></textarea>
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-result">R — Result</label>
+          <textarea id="story-result" class="iv-textarea" rows="3" maxlength="2000" placeholder="Measurable outcome, lesson learned, and lasting impact…"></textarea>
+        </div>
+
+        <div class="iv-field">
+          <label class="iv-field-label" for="story-tags">Interview tags (comma-separated)</label>
+          <input type="text" id="story-tags" class="iv-input" maxlength="300" placeholder="Ownership, Conflict, System trade-off, Tough bug" />
+          <div id="story-suggested-tags" class="iv-suggested-tags" role="group" aria-label="Quick toggle tags"></div>
+        </div>
+
+        <p id="story-form-error" class="iv-form-error" role="alert" hidden></p>
+
+        <div class="iv-modal-actions">
+          <button type="button" id="story-delete-btn" class="ui-btn ui-btn-ghost iv-btn-danger" hidden>Delete</button>
+          <div class="iv-modal-actions-right">
+            <button type="button" id="story-cancel-btn" class="ui-btn ui-btn-ghost">Cancel</button>
+            <button type="submit" id="story-save-btn" class="ui-btn">Save story</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="data.js?v=1"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
