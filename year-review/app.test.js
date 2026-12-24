@@ -259,7 +259,7 @@ test("growth counts confirmed items only and hides drafts until asked", function
   var shown;
   assert.deepEqual(raw, snapshot);
   assert.equal(model.missing, false);
-  assert.equal(people.label, "People met");
+  assert.equal(people.label, "New People");
   assert.equal(people.confirmedCount, 0);
   assert.equal(people.unconfirmedCount, 2);
   assert.equal(people.empty, true);
@@ -394,15 +394,21 @@ test("page uses dong-ui topbar, removes theme toggle, and keeps sync contracts",
   assert.match(html, /<h1 class="dong-topbar__title"><a href="\/" aria-label="Back to Hub"[^>]*>Year Review<\/a><\/h1>/);
   assert.doesNotMatch(html, /← Hub/);
   assert.doesNotMatch(html, /dong-topbar__back/);
-  assert.match(html, /\.\.\/dong-ui\/theme\.css/);
-  assert.match(html, /\.\.\/dong-ui\/theme\.js/);
+  assert.match(html, /\/dong-ui\/theme\.css/);
+  assert.match(html, /\/dong-ui\/theme\.js/);
+  assert.match(html, /\/dong-ui\/gh-sync\.js/);
   assert.doesNotMatch(html, /data-dong-theme-toggle/);
   assert.doesNotMatch(html, /dong-theme-toggle/);
   assert.match(html, /id="this-week-goals"/);
   assert.match(html, /id="weeks"/);
   assert.match(html, /id="week-sheet"/);
   assert.match(html, /id="pillar-filters"/);
+  assert.match(html, /id="month-filters"/);
+  assert.match(html, /id="quick-add-save"/);
   assert.match(html, /id="week-highlights"/);
+  assert.match(html, /New People/);
+  assert.match(html, /New Places/);
+  assert.match(html, /New Things Learned/);
   assert.doesNotMatch(script, /prompt\(/);
   assert.match(script, /fetchJson\(cfg, "year-review"\)/);
   assert.match(script, /updateJson\(cfg, "year-review"/);
@@ -465,4 +471,80 @@ test("additive pillars override preserves full v2 schema compatibility", functio
   assert.equal(saved.weeks[13].source, "dong");
   assert.deepEqual(saved.weeks[13].pillars, { people: "Met João", places: "Coimbra" });
   assert.equal(Object.hasOwn(saved.weeks[0], "pillars"), false);
+});
+
+test("Robin's gym marks and notes still load, display, and save", function () {
+  var raw = file([
+    row(1, "auto", STAMP_1, { mark: "", note: "2 gym sessions" }),
+    row(2, "auto", STAMP_1, { mark: "-", note: "1 gym session" }),
+    row(5, "auto", STAMP_1, { mark: "+", note: "3 gym sessions" }),
+  ]);
+  var state = YearReview.normalize(raw);
+  var saved = YearReview.serialize(state, STAMP_1);
+  var view = YearReview.weekReflection(state.weeks[4], state.growth, state.milestones);
+  assert.equal(state.weeks[0].note, "2 gym sessions");
+  assert.equal(state.weeks[1].mark, "-");
+  assert.equal(state.weeks[4].mark, "+");
+  assert.equal(saved.weeks[0].note, "2 gym sessions");
+  assert.equal(saved.weeks[1].mark, "-");
+  assert.equal(saved.weeks[4].note, "3 gym sessions");
+  assert.equal(YearReview.isHealthNote("3 gym sessions"), true);
+  assert.equal(view.healthOnly, true);
+  assert.equal(view.showNote, true);
+  assert.match(view.note, /3 gym sessions/);
+  assert.equal(Object.hasOwn(saved, "milestones"), false);
+});
+
+test("quick-add milestones stay optional and round-trip without dropping weeks", function () {
+  var raw = file([row(51, "auto", STAMP_1, { mark: "+", note: "5 gym sessions" })]);
+  raw.growth = growthFixture();
+  var state = YearReview.addMilestone(YearReview.normalize(raw), {
+    id: "ms_test1",
+    pillar: "people",
+    text: "Coffee with Ana",
+    date: "2026-12-18",
+  }, STAMP_2);
+  var payload = YearReview.prepareSave(state, raw, STAMP_2);
+  var info = YearReview.classifyWeekPillars(payload.weeks[50], payload.growth, payload.milestones);
+  assert.equal(payload.weeks.length, 52);
+  assert.equal(payload.weeks[50].mark, "+");
+  assert.equal(payload.weeks[50].note, "5 gym sessions");
+  assert.equal(payload.milestones.length, 1);
+  assert.equal(payload.milestones[0].text, "Coffee with Ana");
+  assert.equal(payload.milestones[0].week, "2026-W51");
+  assert.equal(info.people, true);
+  assert.deepEqual(payload.growth, raw.growth);
+});
+
+test("month and pillar filters combine", function () {
+  var state = YearReview.normalize(YearReview.demoDocument());
+  assert.equal(YearReview.weekTouchesMonth(1, 1), true);
+  assert.equal(YearReview.weekTouchesMonth(1, 12), false);
+  assert.equal(YearReview.weekTouchesMonth(52, 12), true);
+  assert.ok(YearReview.filterWeeks(state.weeks, "people", state.growth, state.milestones, 12).length >= 1);
+  assert.equal(YearReview.filterWeeks(state.weeks, "people", state.growth, state.milestones, 1).length, 0);
+});
+
+test("people.json and places.json summaries never need names and fail closed", function () {
+  var people = YearReview.peopleSummary({
+    people: [
+      { id: "ppl_aaa111", name: "Secret", metOn: "2026-03-02", deleted: false },
+      { id: "ppl_bbb222", name: "Gone", metOn: "2026-04-01", deleted: true },
+    ],
+    interactions: [
+      { id: "int_aaa111", personId: "ppl_aaa111", date: "2026-03-09" },
+      { id: "int_bbb222", personId: "ppl_aaa111", date: "2025-12-01" },
+    ],
+  });
+  var places = YearReview.placesSummary({
+    places: [
+      { name: "Braga library", date: "2026-04-22" },
+      { name: "Old town", date: "2025-01-01" },
+    ],
+  });
+  assert.deepEqual(people, { present: true, people: 1, interactions: 1, met: 1 });
+  assert.equal(JSON.stringify(people).indexOf("Secret"), -1);
+  assert.deepEqual(YearReview.peopleSummary(null), { present: false, people: 0, interactions: 0, met: 0 });
+  assert.deepEqual(places, { present: true, places: 1 });
+  assert.deepEqual(YearReview.placesSummary(null), { present: false, places: 0 });
 });
