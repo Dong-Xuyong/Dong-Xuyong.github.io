@@ -81,7 +81,7 @@ function mount() {
     byId[id] = node;
   });
   mandarinCount.className = "tile-count";
-  mandarinCount.textContent = "—";
+  mandarinCount.textContent = "Cards";
   mandarinTile.setAttribute("data-tile", "mandarin");
   mandarinTile.appendChild(mandarinCount);
   mandarinTile.querySelector = function (sel) {
@@ -127,6 +127,11 @@ function mount() {
         piano: { sessions: {} },
         "referee-games": { games: [] },
         career: { jobs: [] },
+        notes: { notes: [{ id: "hoje", updatedAt: today + "T08:00:00Z", markdown: "- [ ] Gym" }] },
+        interview: { stories: [], drills: [] },
+        skills: { skills: [{ level: 2, status: "ok" }] },
+        compass: { better: [] },
+        people: { people: [] },
         mirror: { days: {} },
       };
       return Promise.resolve(Object.prototype.hasOwnProperty.call(files, appId) ? files[appId] : null);
@@ -158,6 +163,8 @@ flush().then(function () {
   assert.strictEqual(document.getElementById("focus"), null);
   assert.ok(mandarinTile.textContent.indexOf("left") !== -1, mandarinTile.textContent);
   assert.strictEqual(mandarinTile.children[0].getAttribute("data-count-state"), "active");
+  assert.notStrictEqual(mandarinTile.textContent, "Open");
+  assert.notStrictEqual(mandarinTile.textContent, "—");
   assert.strictEqual(Hub.missionHeadline, undefined);
   console.log("hub.render.test.js: ok");
 }).catch(function (err) {

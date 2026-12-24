@@ -289,25 +289,25 @@ assert.strictEqual(Hub.careerActive({
 // 16. Tile counts, and a failed career read does not blank the other checks.
 var openReport = Hub.missingItems(baseSources(), today, 9);
 var openCounts = Hub.tileCounts(baseSources(), openReport, today);
-assert.strictEqual(openCounts.journal, "2 open");
-assert.strictEqual(openCounts.study, "—");
-assert.strictEqual(openCounts.health, "open");
-assert.strictEqual(openCounts.career, "—");
-assert.strictEqual(openCounts.mandarin, "—");
-assert.strictEqual(openCounts.referee, "—");
+assert.strictEqual(openCounts.journal, "2 left");
+assert.strictEqual(openCounts.study, "Cards");
+assert.strictEqual(openCounts.health, "Train today");
+assert.strictEqual(openCounts.career, "Swipe");
+assert.strictEqual(openCounts.mandarin, "Cards");
+assert.strictEqual(openCounts.referee, "Matches");
 var counted = baseSources();
 counted.career = { jobs: [{ stage: "applied" }, { stage: "saved" }, { stage: "closed" }] };
 counted.wiki = { cards: { a: { due: "2026-10-16", reps: 1, st: "learning" } } };
 counted.referee = { games: [{ date: "2026-10-19", home: "A", away: "B", time: "15:00" }] };
 var countedReport = Hub.missingItems(counted, today, 9);
 var countedTiles = Hub.tileCounts(counted, countedReport, today);
-assert.strictEqual(countedTiles.career, "1");
+assert.strictEqual(countedTiles.career, "1 active");
 assert.strictEqual(countedTiles.study, "1 left");
 assert.strictEqual(countedTiles.referee, "3d");
 assert.strictEqual(Hub.tileCounts(withMeal, Hub.missingItems(withMeal, today, 12), today).health, "1650 kcal");
 counted.careerError = true;
-assert.strictEqual(Hub.tileCounts(counted, countedReport, today).career, "—");
-assert.strictEqual(Hub.tileCounts(counted, countedReport, today).journal, "2 open");
+assert.strictEqual(Hub.tileCounts(counted, countedReport, today).career, "Swipe");
+assert.strictEqual(Hub.tileCounts(counted, countedReport, today).journal, "2 left");
 var careerFail = baseSources();
 careerFail.careerError = true;
 assert.strictEqual(Hub.missingItems(careerFail, today, 12).unknown, false);
@@ -374,25 +374,25 @@ assert.strictEqual(hubSrc.indexOf(".open = true"), -1);
 assert.strictEqual(hubSrc.indexOf('setAttribute("open"'), -1);
 assert.strictEqual(hubSrc.indexOf("setAttribute('open'"), -1);
 
-// 18. Wiki Insights stays in the first two after Journal leaves the grid.
+// 18. Daily-use apps lead the grid: Music, Speaking, Mandarin, Wiki.
 var tileOrder = [];
 var tileRe = /data-tile="([^"]+)"/g;
 var tileMatch;
 while ((tileMatch = tileRe.exec(html))) tileOrder.push(tileMatch[1]);
 assert.deepStrictEqual(tileOrder, [
-  "notes",
+  "music",
+  "speaking",
+  "mandarin",
   "wiki-insights",
   "study",
-  "speaking",
+  "notes",
   "health",
-  "music",
-  "mandarin",
-  "referee",
-  "compass",
-  "skills",
   "swipe-jobs",
-  "year-review",
   "interview",
+  "year-review",
+  "skills",
+  "compass",
+  "referee",
   "people",
 ]);
 assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
@@ -400,14 +400,15 @@ assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true
 assert.ok(html.indexOf("assets/art/notes.svg") !== -1);
 assert.ok(html.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</a>') !== -1);
-assert.strictEqual(html.indexOf(">Cards<"), -1);
+assert.ok(html.indexOf(">Study<") !== -1);
+assert.ok(html.indexOf('data-tile="study"') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Cards</a>'), -1);
 assert.strictEqual(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"'), -1);
 assert.ok(html.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"><span class="row-emoji" aria-hidden="true">☁️</span>AWS</a>') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS</a>'), -1);
-assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
+assert.ok(tileOrder.indexOf("wiki-insights") === 3);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
 assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
 assert.ok(html.indexOf("assets/art/compass.webp") !== -1);
@@ -444,21 +445,22 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=32") !== -1);
+assert.ok(html.indexOf("styles.css?v=33") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
-assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
+assert.ok(speakingTile.indexOf("tile-count") !== -1);
+assert.ok(speakingTile.indexOf(">Practice<") !== -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=26") !== -1);
+assert.ok(html.indexOf("hub.js?v=27") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/reps.json") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/index.json") !== -1);
 assert.ok(hubSrc.indexOf('getItem("speaking-done:" + today) === "1"') !== -1);
-assert.ok(hubSrc.indexOf('"?t=" + Date.now()') !== -1);
+assert.ok(hubSrc.indexOf('"t=" + Date.now()') !== -1);
 assert.strictEqual(hubSrc.indexOf('["speaking", "speaking"]'), -1);
 var css = fs.readFileSync(require("path").join(__dirname, "styles.css"), "utf8");
 var palette = JSON.parse(fs.readFileSync(require("path").join(__dirname, "assets/art/palette.json"), "utf8"));
@@ -756,17 +758,17 @@ for (fiveI = 0; fiveI < 5; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:
 for (fiveI = 0; fiveI < 4; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:33+00:00", "skipped"));
 assert.strictEqual(Hub.wikiIngestedToday(insightFile(fiveToday), "2026-12-04"), 5);
 var insightSources = baseSources();
-assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Stories");
 insightSources.wikiInsights = insightFile(fiveToday);
 assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "5 today");
 insightSources.wikiInsights = insightFile([]);
 assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "0 today");
 insightSources.wikiInsightsError = true;
 insightSources.wikiInsights = insightFile(fiveToday);
-assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Stories");
 var insightsTileAt = html.indexOf('data-tile="wiki-insights"');
 var insightsTile = html.slice(insightsTileAt, html.indexOf("</a>", insightsTileAt));
-assert.ok(insightsTile.indexOf(">Open<") !== -1);
+assert.ok(insightsTile.indexOf(">Stories<") !== -1);
 assert.ok(hubSrc.indexOf('["wikiInsights", "wiki-insights-agent"]') !== -1);
 
 // 24. Quote stays up until today's is published. Today is the Lisbon date.
@@ -825,7 +827,11 @@ assert.strictEqual(Hub.tileCountState("3 today"), "active");
 assert.strictEqual(Hub.tileCountState("8 left"), "active");
 assert.strictEqual(Hub.tileCountState("1420 kcal"), "active");
 assert.strictEqual(Hub.tileCountState("2d"), "active");
-assert.strictEqual(Hub.tileCountState("open"), "active");
+assert.strictEqual(Hub.tileCountState("open"), "muted");
+assert.strictEqual(Hub.tileCountState("Library"), "muted");
+assert.strictEqual(Hub.tileCountState("Practice"), "muted");
+assert.strictEqual(Hub.tileCountState("Train today"), "active");
+assert.strictEqual(Hub.tileCountState("✓ today"), "done");
 
 assert.ok(html.indexOf("dong-ui/theme.css?v=6") !== -1);
 assert.ok(html.indexOf("dong-ui/theme.js?v=7") !== -1);
@@ -913,6 +919,92 @@ var themeCss = fs.readFileSync(require("path").join(__dirname, "dong-ui/theme.cs
   listeners.storage({ key: "dong-ui-theme" });
   assert.strictEqual(classes.dark, true, "cross-tab storage event updates theme");
 })();
+
+// 27. Every Hub tile has a useful fallback, and live sources fill the rest.
+["Open", "open", "—"].forEach(function (bad) {
+  var tileCountRe = /<span class="tile-count">([^<]*)<\/span>/g;
+  var match;
+  while ((match = tileCountRe.exec(html))) {
+    assert.notStrictEqual(match[1], bad, "tile subtitle " + match[1]);
+  }
+});
+assert.ok(html.indexOf('class="all-apps sheet"') !== -1);
+assert.ok(html.indexOf("<summary><span class=\"row-label\">All apps</span></summary>") !== -1);
+assert.deepStrictEqual(Hub.fallbackTiles(), {
+  music: "Library",
+  speaking: "Practice",
+  mandarin: "Cards",
+  "wiki-insights": "Stories",
+  study: "Cards",
+  notes: "Today",
+  health: "Training",
+  "swipe-jobs": "Swipe",
+  interview: "Drills",
+  skills: "Levels",
+  compass: "Focus",
+  referee: "Matches",
+  people: "Contacts",
+});
+assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "track", moods: ["Liked"] }] }), "1 liked");
+assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "video" }] }), "1 track");
+assert.strictEqual(Hub.musicTile({ musicError: true }), "Library");
+assert.strictEqual(Hub.speakingTile({ speakingMark: true }, today), "✓ today");
+assert.strictEqual(Hub.speakingTile({
+  speakingPractice: [{ date: today, title: "Prompt" }],
+}, today), "Today's session");
+assert.strictEqual(Hub.speakingTile({
+  speakingCatalog: { sessions: [{ date: "2026-10-15" }, { date: "2026-10-14" }] },
+}, today), "2 day streak");
+assert.strictEqual(Hub.speakingTile({ speakingCards: { decks: [{ cardCount: 16 }, { cardCount: 35 }] } }, today), "51 cards");
+assert.strictEqual(Hub.speakingTile({}, today), "Practice");
+assert.strictEqual(Hub.notesTile({
+  notes: {
+    notes: [{
+      id: "hoje",
+      updatedAt: "2026-10-16T08:00:00Z",
+      markdown: "- [ ] Gym\n- [x] Cards\n- [ ] Speak",
+    }],
+  },
+}, today), "2 tasks");
+assert.strictEqual(Hub.notesTile({ notesError: true }, today), "Today");
+assert.strictEqual(Hub.jobsTile({
+  jobsFeed: { jobs: [{ id: "a" }, { id: "b" }, { id: "c", closed: true }] },
+  jobsState: { saved: [{ id: "a" }], applied: [], skipped: [] },
+}), "1 new");
+assert.strictEqual(Hub.jobsTile({ jobsError: true }), "Swipe");
+assert.strictEqual(Hub.interviewTile({
+  interview: { stories: [{ title: "A", situation: "s", task: "t", action: "a", result: "r" }], drills: [] },
+}), "1 stories");
+assert.strictEqual(Hub.interviewTile({ interview: { stories: [], drills: [{ id: "d1" }] } }), "1 drills");
+assert.strictEqual(Hub.interviewTile({ interviewError: true }), "Drills");
+assert.strictEqual(Hub.skillsTile({
+  skills: { skills: [{ level: 4, status: "ok" }, { level: 2, status: "ok" }, { level: 0, status: "pending" }] },
+}), "Lv 3");
+assert.strictEqual(Hub.skillsTile({ skillsError: true }), "Levels");
+assert.strictEqual(Hub.compassTile({
+  compass: { better: [{ date: today }, { date: "2026-10-15" }] },
+}, today), "2 day streak");
+assert.strictEqual(Hub.compassTile({ compass: { speakingPrompts: [{ id: "p1", prompt: "Go" }] } }, today), "1 queued");
+assert.strictEqual(Hub.compassTile({ compassError: true }, today), "Focus");
+assert.strictEqual(Hub.peopleTile({
+  people: { people: [{ id: "p1", lastTalked: "2026-09-01", cadenceDays: 10 }] },
+}, today), "1 due");
+assert.strictEqual(Hub.peopleTile({ people: { people: [] } }, today), "0 contacts");
+assert.strictEqual(Hub.peopleTile({ peopleError: true }, today), "Contacts");
+var liveCounts = Hub.tileCounts(baseSources(), Hub.missingItems(baseSources(), today, 9), today);
+["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people"].forEach(function (key) {
+  assert.ok(liveCounts[key], key);
+  assert.notStrictEqual(liveCounts[key], "Open", key);
+  assert.notStrictEqual(liveCounts[key], "open", key);
+  assert.notStrictEqual(liveCounts[key], "—", key);
+});
+assert.ok(hubSrc.indexOf("FETCH_TIMEOUT_MS") !== -1);
+assert.ok(hubSrc.indexOf("music/data/music.json") !== -1);
+assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/job-hunt/swipe/data/latest.json") !== -1);
+assert.ok(hubSrc.indexOf("jobs-swipe/latest.json") !== -1);
+assert.ok(hubSrc.indexOf('["notes", "notes"]') !== -1);
+assert.ok(hubSrc.indexOf('["people", "people"]') !== -1);
+assert.ok(hubSrc.indexOf("Dong-Xuyong/speaking-data") !== -1);
 
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });
