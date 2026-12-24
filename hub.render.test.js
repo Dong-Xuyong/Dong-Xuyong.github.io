@@ -1,5 +1,5 @@
-// Renders the home with today-check data. The missing sheet and the daily-goal
-// Go banner stay off. Pendentes and the Mandarin tile count stay.
+// Renders the home with today-check data. The missing sheet, the daily-goal
+// Go banner, and the Pendentes deadline list stay off. The Mandarin tile count stays.
 var assert = require("assert");
 
 function makeEl(tag) {
@@ -71,7 +71,7 @@ function lisbonToday() {
 }
 
 function mount() {
-  var ids = ["greet-hello", "today-date", "journal-card", "journal-line", "missions", "today-weather"];
+  var ids = ["greet-hello", "today-date", "journal-card", "journal-line", "today-weather"];
   var byId = {};
   var mandarinCount = makeEl("span");
   var mandarinTile = makeEl("a");
@@ -137,12 +137,6 @@ function mount() {
   return byId;
 }
 
-function walk(node, visit) {
-  if (!node || node.nodeType === 3) return;
-  visit(node);
-  (node.children || []).forEach(function (child) { walk(child, visit); });
-}
-
 function flush() {
   return new Promise(function (resolve) { setTimeout(resolve, 30); });
 }
@@ -150,56 +144,21 @@ function flush() {
 mount();
 flush().then(function () {
   var Hub = require("./hub.js");
-  var missions = document.getElementById("missions");
   var mandarinTile = document.querySelectorAll("[data-tile]")[0];
-  var classes = [];
-  var sheetLabels = ["Journal", "Health", "Study", "Mandarin", "Practice", "Referee"];
-  walk(missions, function (node) {
-    if (node.className) classes.push(node.className);
-  });
+  var greetHello = document.getElementById("greet-hello");
+  var todayDate = document.getElementById("today-date");
+  var journalLine = document.getElementById("journal-line");
 
   assert.strictEqual(document.getElementById("alerts"), null);
   assert.strictEqual(document.getElementById("bundle"), null);
-  assert.strictEqual(missions.hidden, false);
-  assert.ok(/^Pendentes · \d+ · (overdue|today|next in \d+d)$/.test(missions.children[0].children[0].getAttribute("aria-label")));
-  assert.ok(missions.textContent.indexOf("Pendentes · ") !== -1);
-  assert.ok(missions.textContent.indexOf("Renew AF Braga referee medical exam (EMD)") !== -1);
-  assert.ok(missions.textContent.indexOf("File the harbour form") !== -1);
-  assert.ok(missions.textContent.indexOf("Admin") !== -1);
-  assert.ok(missions.textContent.indexOf("Crew") !== -1);
-  assert.strictEqual(missions.textContent.indexOf("missing"), -1);
-  assert.ok(classes.indexOf("sheet missions-details") !== -1);
-  assert.strictEqual(classes.filter(function (name) { return name.indexOf("alert-group") !== -1; }).length, 0);
-  assert.strictEqual(missions.children[0].getAttribute("open"), null);
-
-  sheetLabels.forEach(function (area) {
-    assert.strictEqual(missions.textContent.indexOf(area + " · "), -1, area);
-  });
-
-  var todayLabels = [
-    "Morning journal",
-    "Evening journal",
-    "Habits not ticked",
-    "Meals not logged",
-    "Training not logged",
-    "Wiki cards",
-    "Mandarin cards",
-    "Speaking practice",
-    "Piano practice",
-    "All done today",
-    "Connect sync",
-    "Checking today",
-  ];
-  var shown = todayLabels.filter(function (label) {
-    return missions.textContent.indexOf(label) !== -1;
-  });
-  assert.deepStrictEqual(shown, []);
+  assert.strictEqual(document.getElementById("missions"), null);
+  assert.ok(greetHello.textContent.indexOf("Good ") === 0, greetHello.textContent);
+  assert.ok(todayDate.textContent.length > 0, todayDate.textContent);
+  assert.strictEqual(journalLine.textContent, "Journal · write today");
   assert.strictEqual(document.getElementById("focus"), null);
-  assert.strictEqual(classes.filter(function (name) { return name.indexOf("focus-card") !== -1 || name === "go"; }).length, 0);
-  assert.strictEqual(missions.textContent.indexOf("Go"), -1);
   assert.ok(mandarinTile.textContent.indexOf("left") !== -1, mandarinTile.textContent);
   assert.strictEqual(mandarinTile.children[0].getAttribute("data-count-state"), "active");
-  assert.strictEqual(Hub.missionHeadline([{ days: -1 }]), "Pendentes · 1 · overdue");
+  assert.strictEqual(Hub.missionHeadline, undefined);
   console.log("hub.render.test.js: ok");
 }).catch(function (err) {
   console.error(err);
