@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../dong-ui/theme.css?v=7" />
-  <link rel="stylesheet" href="app.css?v=4" />
-  <script src="../dong-ui/theme.js?v=7"></script>
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=7" />
+  <link rel="stylesheet" href="app.css?v=5" />
+  <script src="/dong-ui/theme.js?v=7"></script>
 </head>
 <body>
   <header class="dong-topbar nav-glass">
@@ -27,42 +27,40 @@
         <button type="button" id="view-weeks" class="yr-tab" role="tab" aria-selected="true" aria-controls="review">Weeks</button>
         <button type="button" id="view-growth" class="yr-tab" role="tab" aria-selected="false" aria-controls="growth">Growth</button>
       </div>
-      <p class="yr-year-meta tnum">2026 · Growth</p>
+      <p class="yr-year-meta tnum">2026 · Personal development</p>
     </div>
 
     <div id="review" role="tabpanel" aria-labelledby="view-weeks">
       <section class="ui-card yr-card yr-story" aria-labelledby="story-title">
         <div class="yr-story-head">
           <div>
-            <p class="yr-eyebrow">Year Highlights &amp; Growth Story</p>
-            <h2 id="story-title">People, places &amp; learning</h2>
-            <p class="yr-story-lead">Track the weeks that expanded your world — new people met, new places explored, and new things learned.</p>
+            <p class="yr-eyebrow">Personal development</p>
+            <h2 id="story-title">New people, new places, new things learned</h2>
+            <p class="yr-story-lead">The year is measured by who you met, where you went, and what you learned. Fitness stays a supporting signal.</p>
           </div>
           <span id="quarter-badge" class="ui-pill ui-pill--accent tnum">Q1</span>
         </div>
 
         <div class="yr-metrics" aria-label="2026 personal development totals">
-          <button type="button" class="yr-metric-tile yr-metric-tile--plus" data-story-filter="+" aria-label="Filter by good weeks">
-            <span class="yr-metric-label">Good weeks</span>
-            <strong id="story-plus-count" class="yr-metric-val tnum">0</strong>
-            <span id="story-reviewed-meta" class="yr-metric-sub tnum">0 of 52 reviewed</span>
-          </button>
-          <button type="button" class="yr-metric-tile yr-metric-tile--people" data-story-filter="people" aria-label="Filter by People">
-            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--people" aria-hidden="true"></i>People</span>
+          <button type="button" class="yr-metric-tile yr-metric-tile--people" data-story-filter="people" aria-label="Filter by New People">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--people" aria-hidden="true"></i>New People</span>
             <strong id="story-people-count" class="yr-metric-val tnum">0</strong>
             <span id="story-people-sub" class="yr-metric-sub tnum">0 weeks</span>
           </button>
-          <button type="button" class="yr-metric-tile yr-metric-tile--places" data-story-filter="places" aria-label="Filter by Places">
-            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--places" aria-hidden="true"></i>Places</span>
+          <button type="button" class="yr-metric-tile yr-metric-tile--places" data-story-filter="places" aria-label="Filter by New Places">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--places" aria-hidden="true"></i>New Places</span>
             <strong id="story-places-count" class="yr-metric-val tnum">0</strong>
             <span id="story-places-sub" class="yr-metric-sub tnum">0 weeks</span>
           </button>
-          <button type="button" class="yr-metric-tile yr-metric-tile--learning" data-story-filter="learning" aria-label="Filter by Learning">
-            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--learning" aria-hidden="true"></i>Learning</span>
+          <button type="button" class="yr-metric-tile yr-metric-tile--learning" data-story-filter="learning" aria-label="Filter by New Things Learned">
+            <span class="yr-metric-label"><i class="yr-pillar-dot yr-pillar-dot--learning" aria-hidden="true"></i>New Things Learned</span>
             <strong id="story-learning-count" class="yr-metric-val tnum">0</strong>
             <span id="story-learning-sub" class="yr-metric-sub tnum">0 weeks</span>
           </button>
         </div>
+
+        <p id="story-support" class="yr-support tnum">0 good weeks · 0 of 52 reviewed</p>
+        <p id="story-external" class="yr-external" hidden></p>
 
         <div class="yr-quarter-box" aria-live="polite">
           <div class="yr-quarter-head">
@@ -73,13 +71,50 @@
         </div>
       </section>
 
+      <section class="ui-card yr-card yr-quick-add" aria-labelledby="quick-add-title">
+        <div class="yr-section-head">
+          <div>
+            <p class="yr-eyebrow">Milestone log</p>
+            <h2 id="quick-add-title">Quick-add a highlight</h2>
+          </div>
+        </div>
+        <p class="yr-quick-lead">Log a person, a place, or something you learned. Weekly + / · / − marks stay intact.</p>
+        <div class="yr-quick-pillars" role="group" aria-label="Milestone pillar">
+          <button type="button" class="ui-chip" data-quick-pillar="people" aria-pressed="true">New People</button>
+          <button type="button" class="ui-chip" data-quick-pillar="places" aria-pressed="false">New Places</button>
+          <button type="button" class="ui-chip" data-quick-pillar="learning" aria-pressed="false">New Things Learned</button>
+        </div>
+        <label class="yr-field-label" for="quick-add-text">What happened</label>
+        <div class="yr-quick-row">
+          <input type="text" id="quick-add-text" maxlength="280" placeholder="e.g. Coffee with Ana, Gerês trail, Mandarin tones" />
+          <input type="date" id="quick-add-date" aria-label="Milestone date" />
+          <button type="button" class="ui-btn" id="quick-add-save">Add</button>
+        </div>
+      </section>
+
       <div id="pillar-filters" class="yr-filters" role="group" aria-label="Filter weeks by pillar or mark">
         <button type="button" class="ui-chip is-active" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="ui-chip" data-filter="people" aria-pressed="false">People</button>
-        <button type="button" class="ui-chip" data-filter="places" aria-pressed="false">Places</button>
-        <button type="button" class="ui-chip" data-filter="learning" aria-pressed="false">Learning</button>
+        <button type="button" class="ui-chip" data-filter="people" aria-pressed="false">New People</button>
+        <button type="button" class="ui-chip" data-filter="places" aria-pressed="false">New Places</button>
+        <button type="button" class="ui-chip" data-filter="learning" aria-pressed="false">New Things Learned</button>
         <button type="button" class="ui-chip" data-filter="+" aria-pressed="false">+ Good</button>
         <button type="button" class="ui-chip" data-filter="-" aria-pressed="false">− Hard</button>
+      </div>
+
+      <div id="month-filters" class="yr-filters yr-month-filters" role="group" aria-label="Filter weeks by month">
+        <button type="button" class="ui-chip is-active" data-month="all" aria-pressed="true">All months</button>
+        <button type="button" class="ui-chip" data-month="1" aria-pressed="false">Jan</button>
+        <button type="button" class="ui-chip" data-month="2" aria-pressed="false">Feb</button>
+        <button type="button" class="ui-chip" data-month="3" aria-pressed="false">Mar</button>
+        <button type="button" class="ui-chip" data-month="4" aria-pressed="false">Apr</button>
+        <button type="button" class="ui-chip" data-month="5" aria-pressed="false">May</button>
+        <button type="button" class="ui-chip" data-month="6" aria-pressed="false">Jun</button>
+        <button type="button" class="ui-chip" data-month="7" aria-pressed="false">Jul</button>
+        <button type="button" class="ui-chip" data-month="8" aria-pressed="false">Aug</button>
+        <button type="button" class="ui-chip" data-month="9" aria-pressed="false">Sep</button>
+        <button type="button" class="ui-chip" data-month="10" aria-pressed="false">Oct</button>
+        <button type="button" class="ui-chip" data-month="11" aria-pressed="false">Nov</button>
+        <button type="button" class="ui-chip" data-month="12" aria-pressed="false">Dec</button>
       </div>
 
       <div class="yr-layout">
@@ -93,7 +128,7 @@
               <div class="yr-grid-legend" aria-label="Grid legend">
                 <span class="yr-key-item"><strong class="yr-key-plus">+</strong> good</span>
                 <span class="yr-key-item"><strong class="yr-key-minus">−</strong> hard</span>
-                <span class="yr-key-dots" title="People, Places, Learning dots">
+                <span class="yr-key-dots" title="New People, New Places, New Things Learned">
                   <i class="yr-pillar-dot yr-pillar-dot--people" aria-hidden="true"></i>
                   <i class="yr-pillar-dot yr-pillar-dot--places" aria-hidden="true"></i>
                   <i class="yr-pillar-dot yr-pillar-dot--learning" aria-hidden="true"></i>
@@ -106,8 +141,8 @@
           <section class="ui-card yr-card yr-highlights-card" aria-labelledby="highlights-title">
             <div class="yr-section-head">
               <div>
-                <p class="yr-eyebrow">Personal Growth Lens</p>
-                <h2 id="highlights-title">Weekly highlights</h2>
+                <p class="yr-eyebrow">Personal growth lens</p>
+                <h2 id="highlights-title">Milestones &amp; weekly highlights</h2>
               </div>
               <span id="highlights-count" class="ui-pill tnum">0</span>
             </div>
@@ -134,13 +169,15 @@
               <span id="this-week-mark" class="yr-big-mark" data-mark="blank">·</span>
             </div>
 
-            <p id="this-week-note" class="yr-now-note">Not reviewed yet</p>
+            <p class="yr-eyebrow yr-reflect-label">Weekly reflection</p>
+            <p id="this-week-reflection" class="yr-now-note">Not reviewed yet</p>
+            <p id="this-week-note" class="yr-week-note" hidden></p>
 
             <div id="detail-pillars" class="yr-pillar-tags" aria-label="Personal development pillars"></div>
             <ul id="detail-moments" class="yr-moments-list" hidden></ul>
 
             <details class="yr-secondary-details">
-              <summary>Weekly signals &amp; habits</summary>
+              <summary>Health &amp; weekly signals</summary>
               <div id="this-week-goals" class="yr-goals" aria-label="This week goals"></div>
               <p id="detail-signals" class="yr-signals"></p>
               <ul id="detail-jobs" class="yr-jobs" hidden></ul>
@@ -197,7 +234,7 @@
         <section class="ui-card yr-card yr-growth-hero" aria-labelledby="growth-title">
           <p class="yr-eyebrow">Confirmed personal development log</p>
           <h2 id="growth-title">Growth</h2>
-          <p class="yr-growth-lead">People you met, places you went, and things you learned.</p>
+          <p class="yr-growth-lead">New people met, new places visited, and new things learned.</p>
           <div id="growth-cards" class="yr-growth-cards"></div>
           <button type="button" id="growth-unconfirmed" class="yr-unconfirmed" hidden aria-pressed="false">Show unconfirmed</button>
           <div id="growth-weekly" class="yr-growth-weekly"></div>
@@ -221,13 +258,17 @@
       </div>
       <div class="yr-sheet-review">
         <span id="sheet-mark" class="yr-big-mark" data-mark="blank">·</span>
-        <p id="sheet-note">Not reviewed yet</p>
+        <div>
+          <p class="yr-eyebrow">Weekly reflection</p>
+          <p id="sheet-reflection">Not reviewed yet</p>
+          <p id="sheet-note" class="yr-week-note" hidden></p>
+        </div>
       </div>
       <div id="sheet-pillars" class="yr-pillar-tags" aria-label="Week personal development pillars"></div>
       <ul id="sheet-moments" class="yr-moments-list" hidden></ul>
 
       <details class="yr-secondary-details yr-sheet-secondary">
-        <summary>Weekly signals &amp; habits</summary>
+        <summary>Health &amp; weekly signals</summary>
         <div id="sheet-goals" class="yr-goals"></div>
         <p id="sheet-signals" class="yr-signals"></p>
         <ul id="sheet-jobs" class="yr-jobs"></ul>
@@ -248,17 +289,17 @@
 
         <p class="yr-field-label">Personal development pillars (optional)</p>
         <div class="yr-override-pillars" role="group" aria-label="Tag personal development pillars">
-          <button type="button" class="ui-chip" data-override-pillar="people" aria-pressed="false">People</button>
-          <button type="button" class="ui-chip" data-override-pillar="places" aria-pressed="false">Places</button>
-          <button type="button" class="ui-chip" data-override-pillar="learning" aria-pressed="false">Learning</button>
+          <button type="button" class="ui-chip" data-override-pillar="people" aria-pressed="false">New People</button>
+          <button type="button" class="ui-chip" data-override-pillar="places" aria-pressed="false">New Places</button>
+          <button type="button" class="ui-chip" data-override-pillar="learning" aria-pressed="false">New Things Learned</button>
         </div>
 
         <div class="yr-pillar-inputs">
-          <label class="yr-field-label" for="override-people">People met / conversations</label>
+          <label class="yr-field-label" for="override-people">New people / conversations</label>
           <input type="text" id="override-people" maxlength="280" placeholder="e.g. Coffee with Ana, met two lab peers" />
-          <label class="yr-field-label" for="override-places">Places explored / events</label>
+          <label class="yr-field-label" for="override-places">New places / experiences</label>
           <input type="text" id="override-places" maxlength="280" placeholder="e.g. New trail in Gerês, Braga library" />
-          <label class="yr-field-label" for="override-learning">Things learned / breakthroughs</label>
+          <label class="yr-field-label" for="override-learning">New things learned / breakthroughs</label>
           <input type="text" id="override-learning" maxlength="280" placeholder="e.g. Eval harnesses, Mandarin tones" />
         </div>
 
@@ -283,7 +324,7 @@
     </section>
   </div>
 
-  <script src="../dong-ui/gh-sync.js?v=3"></script>
-  <script src="app.js?v=4"></script>
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
