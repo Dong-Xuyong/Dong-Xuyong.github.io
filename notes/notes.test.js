@@ -200,13 +200,18 @@ assert.ok(Notes.excerptOf(normalizedDemo[0].markdown, 40).length <= 40);
 
 // Shared dong-ui chrome and Hub-only theme toggle invariant.
 assert.ok(page.indexOf('class="dong-topbar nav-glass') !== -1);
-assert.ok(page.indexOf('href="../"') !== -1);
+assert.ok(page.indexOf('<h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub"') !== -1);
+assert.ok(page.indexOf(">Notes</a>") !== -1);
+assert.strictEqual(page.indexOf("← Hub"), -1);
+assert.strictEqual(page.indexOf("dong-topbar__back"), -1);
 assert.ok(page.indexOf("../dong-ui/theme.css") !== -1);
 assert.ok(page.indexOf("../dong-ui/theme.js") !== -1);
 assert.strictEqual(page.indexOf("data-dong-theme-toggle"), -1);
 assert.strictEqual(page.indexOf("dong-theme-toggle"), -1);
 assert.ok(page.indexOf('id="mode-feed"') !== -1);
 assert.ok(page.indexOf('id="mode-list"') !== -1);
+assert.ok(page.indexOf('id="search-toggle"') !== -1);
+assert.ok(page.indexOf('id="refresh"') !== -1);
 assert.ok(page.indexOf('id="search-input"') !== -1);
 
 console.log("notes.test.js: ok");

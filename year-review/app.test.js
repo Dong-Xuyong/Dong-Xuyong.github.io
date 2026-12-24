@@ -391,7 +391,9 @@ test("page uses dong-ui topbar, removes theme toggle, and keeps sync contracts",
   var html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   var script = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
   assert.match(html, /class="dong-topbar nav-glass"/);
-  assert.match(html, /class="dong-topbar__back" href="\.\.\/"/);
+  assert.match(html, /<h1 class="dong-topbar__title"><a href="\/" aria-label="Back to Hub"[^>]*>Year Review<\/a><\/h1>/);
+  assert.doesNotMatch(html, /← Hub/);
+  assert.doesNotMatch(html, /dong-topbar__back/);
   assert.match(html, /\.\.\/dong-ui\/theme\.css/);
   assert.match(html, /\.\.\/dong-ui\/theme\.js/);
   assert.doesNotMatch(html, /data-dong-theme-toggle/);
