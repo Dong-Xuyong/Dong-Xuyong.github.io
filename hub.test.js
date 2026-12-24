@@ -348,6 +348,10 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/notes/",
   "/interview/",
   "/people/",
+  "/places/",
+  "/life-admin/",
+  "/books/",
+  "/thesis-sprint/",
 ].forEach(function (href) {
   assert.ok(html.indexOf('href="' + href + '"') !== -1, href);
 });
@@ -394,6 +398,10 @@ assert.deepStrictEqual(tileOrder, [
   "compass",
   "referee",
   "people",
+  "places",
+  "life-admin",
+  "books",
+  "thesis-sprint",
 ]);
 assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
 assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>') !== -1);
@@ -453,7 +461,7 @@ assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.ok(speakingTile.indexOf("tile-count") !== -1);
 assert.ok(speakingTile.indexOf(">Practice<") !== -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=27") !== -1);
+assert.ok(html.indexOf("hub.js?v=28") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
@@ -832,6 +840,15 @@ assert.strictEqual(Hub.tileCountState("Library"), "muted");
 assert.strictEqual(Hub.tileCountState("Practice"), "muted");
 assert.strictEqual(Hub.tileCountState("Train today"), "active");
 assert.strictEqual(Hub.tileCountState("✓ today"), "done");
+assert.strictEqual(Hub.tileCountState("All clear"), "done");
+assert.strictEqual(Hub.tileCountState("New places"), "muted");
+assert.strictEqual(Hub.tileCountState("Renewals & docs"), "muted");
+assert.strictEqual(Hub.tileCountState("Books & notes"), "muted");
+assert.strictEqual(Hub.tileCountState("MEGSI sprints"), "muted");
+assert.strictEqual(Hub.tileCountState("4 this year"), "active");
+assert.strictEqual(Hub.tileCountState("2 overdue"), "active");
+assert.strictEqual(Hub.tileCountState("1 reading"), "active");
+assert.strictEqual(Hub.tileCountState("42% done"), "active");
 
 assert.ok(html.indexOf("dong-ui/theme.css?v=6") !== -1);
 assert.ok(html.indexOf("dong-ui/theme.js?v=7") !== -1);
@@ -944,6 +961,10 @@ assert.deepStrictEqual(Hub.fallbackTiles(), {
   compass: "Focus",
   referee: "Matches",
   people: "Contacts",
+  places: "New places",
+  "life-admin": "Renewals & docs",
+  books: "Books & notes",
+  "thesis-sprint": "MEGSI sprints",
 });
 assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "track", moods: ["Liked"] }] }), "1 liked");
 assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "video" }] }), "1 track");
@@ -991,8 +1012,82 @@ assert.strictEqual(Hub.peopleTile({
 }, today), "1 due");
 assert.strictEqual(Hub.peopleTile({ people: { people: [] } }, today), "0 contacts");
 assert.strictEqual(Hub.peopleTile({ peopleError: true }, today), "Contacts");
+assert.strictEqual(Hub.placesTile({
+  places: {
+    places: [
+      { id: "p1", visitedOn: "2026-10-02" },
+      { id: "p2", visitedOn: "2026-03-11" },
+      { id: "p3", visitedOn: "2025-12-20" },
+      { id: "gone", visitedOn: "2026-10-01", deleted: true },
+    ],
+  },
+}, today), "2 this year");
+assert.strictEqual(Hub.placesTile({
+  places: { places: [{ id: "old", visitedOn: "2025-08-01" }, { id: "older", visitedOn: "2024-01-04" }] },
+}, today), "2 places");
+assert.strictEqual(Hub.placesTile({ places: { places: [] } }, today), "New places");
+assert.strictEqual(Hub.placesTile({ placesError: true }, today), "New places");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: {
+    items: [
+      { id: "a", dueDate: "2026-10-10", status: "open", recurrence: "none" },
+      { id: "b", dueDate: "2026-10-20", status: "open", recurrence: "none" },
+      { id: "c", dueDate: "2026-12-01", status: "open", recurrence: "none" },
+      { id: "done", dueDate: "2026-10-01", status: "completed", recurrence: "none" },
+    ],
+  },
+}, today), "1 overdue");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: {
+    items: [
+      { id: "soon", dueDate: "2026-10-20", status: "open", recurrence: "yearly" },
+      { id: "later", dueDate: "2026-12-01", status: "open", recurrence: "none" },
+    ],
+  },
+}, today), "1 due soon");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: { items: [{ id: "later", dueDate: "2026-12-01", status: "open", recurrence: "none" }] },
+}, today), "All clear");
+assert.strictEqual(Hub.lifeAdminTile({ lifeAdmin: { items: [] } }, today), "Renewals & docs");
+assert.strictEqual(Hub.lifeAdminTile({ lifeAdminError: true }, today), "Renewals & docs");
+assert.strictEqual(Hub.booksTile({
+  books: {
+    yearlyGoal: 12,
+    books: [
+      { id: "r1", status: "reading" },
+      { id: "r2", status: "reading" },
+      { id: "f1", status: "finished", finishedOn: "2026-02-01" },
+    ],
+  },
+}, today), "2 reading");
+assert.strictEqual(Hub.booksTile({
+  books: {
+    yearlyGoal: 12,
+    books: [
+      { id: "f1", status: "finished", finishedOn: "2026-02-01" },
+      { id: "f2", status: "finished", finishedOn: "2026-09-18" },
+      { id: "want", status: "want" },
+    ],
+  },
+}, today), "2/12 in 2026");
+assert.strictEqual(Hub.booksTile({ books: { books: [] } }, today), "Books & notes");
+assert.strictEqual(Hub.booksTile({ booksError: true }, today), "Books & notes");
+assert.strictEqual(Hub.thesisSprintTile({
+  thesisSprint: {
+    chapters: [
+      { id: "ch_intro", status: "done", wordCount: 2000, wordTarget: 2000, tasks: [] },
+      { id: "ch_lit", status: "not_started", wordCount: 0, wordTarget: 4000, tasks: [] },
+    ],
+    sprints: [{ id: "s1" }, { id: "s2" }],
+  },
+}), "50% done");
+assert.strictEqual(Hub.thesisSprintTile({
+  thesisSprint: { chapters: [], sprints: [{ id: "s1" }, { id: "s2" }, { id: "gone", deleted: true }] },
+}), "2 sprints");
+assert.strictEqual(Hub.thesisSprintTile({ thesisSprint: { chapters: [], sprints: [] } }), "MEGSI sprints");
+assert.strictEqual(Hub.thesisSprintTile({ thesisSprintError: true }), "MEGSI sprints");
 var liveCounts = Hub.tileCounts(baseSources(), Hub.missingItems(baseSources(), today, 9), today);
-["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people"].forEach(function (key) {
+["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people", "places", "life-admin", "books", "thesis-sprint"].forEach(function (key) {
   assert.ok(liveCounts[key], key);
   assert.notStrictEqual(liveCounts[key], "Open", key);
   assert.notStrictEqual(liveCounts[key], "open", key);
@@ -1004,7 +1099,31 @@ assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/job-hunt/swipe/data/late
 assert.ok(hubSrc.indexOf("jobs-swipe/latest.json") !== -1);
 assert.ok(hubSrc.indexOf('["notes", "notes"]') !== -1);
 assert.ok(hubSrc.indexOf('["people", "people"]') !== -1);
+assert.ok(hubSrc.indexOf('["places", "places"]') !== -1);
+assert.ok(hubSrc.indexOf('["lifeAdmin", "life-admin"]') !== -1);
+assert.ok(hubSrc.indexOf('["books", "books"]') !== -1);
+assert.ok(hubSrc.indexOf('["thesisSprint", "thesis-sprint"]') !== -1);
 assert.ok(hubSrc.indexOf("Dong-Xuyong/speaking-data") !== -1);
+assert.ok(html.indexOf('data-tile="places" href="/places/"') !== -1);
+assert.ok(html.indexOf('data-tile="life-admin" href="/life-admin/"') !== -1);
+assert.ok(html.indexOf('data-tile="books" href="/books/"') !== -1);
+assert.ok(html.indexOf('data-tile="thesis-sprint" href="/thesis-sprint/"') !== -1);
+assert.ok(html.indexOf("assets/art/places.svg") !== -1);
+assert.ok(html.indexOf("assets/art/life-admin.svg") !== -1);
+assert.ok(html.indexOf("assets/art/books.svg") !== -1);
+assert.ok(html.indexOf("assets/art/thesis-sprint.svg") !== -1);
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/places.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/life-admin.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/books.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/thesis-sprint.svg")));
+assert.ok(html.indexOf('href="/places/"><span class="row-emoji" aria-hidden="true">📍</span>Places</a>') !== -1);
+assert.ok(html.indexOf('href="/life-admin/"><span class="row-emoji" aria-hidden="true">📋</span>Life Admin</a>') !== -1);
+assert.ok(html.indexOf('href="/books/"><span class="row-emoji" aria-hidden="true">📕</span>Books</a>') !== -1);
+assert.ok(html.indexOf('href="/thesis-sprint/"><span class="row-emoji" aria-hidden="true">🎓</span>Thesis Sprint</a>') !== -1);
+assert.ok(tileOrder.indexOf("music") === 0);
+assert.ok(tileOrder.indexOf("speaking") === 1);
+assert.ok(tileOrder.indexOf("mandarin") === 2);
+assert.ok(tileOrder.indexOf("wiki-insights") === 3);
 
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });

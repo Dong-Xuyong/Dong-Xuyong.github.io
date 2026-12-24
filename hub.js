@@ -1124,6 +1124,10 @@
     compass: "Focus",
     referee: "Matches",
     people: "Contacts",
+    places: "New places",
+    "life-admin": "Renewals & docs",
+    books: "Books & notes",
+    "thesis-sprint": "MEGSI sprints",
   };
 
   var MUTED_TILES = {
@@ -1139,6 +1143,10 @@
     Focus: true,
     Matches: true,
     Contacts: true,
+    "New places": true,
+    "Renewals & docs": true,
+    "Books & notes": true,
+    "MEGSI sprints": true,
   };
 
   function cleanTile(value, fallback) {
@@ -1631,6 +1639,171 @@
     return n + " contacts";
   }
 
+  function placesTile(sources, today) {
+    var places;
+    var year;
+    var total = 0;
+    var thisYear = 0;
+    var i;
+    var place;
+    var visited;
+    if (!sources || sources.placesError || !isRecord(sources.places) || !Array.isArray(sources.places.places)) {
+      return TILE_FALLBACK.places;
+    }
+    year = typeof today === "string" && today.length >= 4 ? today.slice(0, 4) : "";
+    places = sources.places.places;
+    for (i = 0; i < places.length; i++) {
+      place = places[i];
+      if (!isRecord(place) || place.deleted === true) continue;
+      visited = dayStamp(place.visitedOn);
+      if (!visited) continue;
+      total += 1;
+      if (year && visited.slice(0, 4) === year) thisYear += 1;
+    }
+    if (thisYear > 0) return thisYear + " this year";
+    if (total > 0) return total + " places";
+    return TILE_FALLBACK.places;
+  }
+
+  function lifeAdminBucket(item, today) {
+    var days;
+    if (!isRecord(item) || item.deleted === true) return "";
+    if (item.status === "completed" && item.recurrence === "none") return "completed";
+    days = daysLeft(today, dayStamp(item.dueDate));
+    if (days == null) return "upcoming";
+    if (days < 0) return "overdue";
+    if (days <= 14) return "dueSoon";
+    return "upcoming";
+  }
+
+  function lifeAdminTile(sources, today) {
+    var items;
+    var overdue = 0;
+    var dueSoon = 0;
+    var n = 0;
+    var i;
+    var bucket;
+    if (!sources || sources.lifeAdminError || !isRecord(sources.lifeAdmin) || !Array.isArray(sources.lifeAdmin.items)) {
+      return TILE_FALLBACK["life-admin"];
+    }
+    items = sources.lifeAdmin.items;
+    for (i = 0; i < items.length; i++) {
+      if (!isRecord(items[i]) || items[i].deleted === true) continue;
+      n += 1;
+      bucket = lifeAdminBucket(items[i], today);
+      if (bucket === "overdue") overdue += 1;
+      else if (bucket === "dueSoon") dueSoon += 1;
+    }
+    if (overdue > 0) return overdue + " overdue";
+    if (dueSoon > 0) return dueSoon + " due soon";
+    if (n > 0) return "All clear";
+    return TILE_FALLBACK["life-admin"];
+  }
+
+  function booksYearlyGoal(value) {
+    var n = finiteNumber(value);
+    if (n == null) return 24;
+    n = Math.round(n);
+    if (n < 1) return 24;
+    if (n > 365) return 365;
+    return n;
+  }
+
+  function bookFinishedInYear(book, year) {
+    var finishedOn;
+    var stamp;
+    if (!isRecord(book) || book.status !== "finished" || !year) return false;
+    finishedOn = dayStamp(book.finishedOn);
+    if (finishedOn) return finishedOn.slice(0, 4) === year;
+    stamp = typeof book.updatedAt === "string" ? book.updatedAt.trim() : "";
+    return stamp.slice(0, 4) === year;
+  }
+
+  function booksTile(sources, today) {
+    var books;
+    var year;
+    var goal;
+    var reading = 0;
+    var finished = 0;
+    var n = 0;
+    var i;
+    var book;
+    if (!sources || sources.booksError || !isRecord(sources.books) || !Array.isArray(sources.books.books)) {
+      return TILE_FALLBACK.books;
+    }
+    year = typeof today === "string" && today.length >= 4 ? today.slice(0, 4) : "";
+    books = sources.books.books;
+    for (i = 0; i < books.length; i++) {
+      book = books[i];
+      if (!isRecord(book) || book.deleted === true) continue;
+      n += 1;
+      if (book.status === "reading") reading += 1;
+      if (bookFinishedInYear(book, year)) finished += 1;
+    }
+    if (reading > 0) return reading + " reading";
+    goal = booksYearlyGoal(sources.books.yearlyGoal);
+    if (finished > 0 && year) return finished + "/" + goal + " in " + year;
+    if (n > 0) return n + " books";
+    return TILE_FALLBACK.books;
+  }
+
+  var THESIS_STATUS_WEIGHT = { not_started: 0, drafting: 0.4, review: 0.75, done: 1 };
+
+  function thesisChapterProgress(chapter) {
+    var status;
+    var weight;
+    var wordTarget;
+    var wordCount;
+    var wordRatio;
+    var tasks;
+    var done = 0;
+    var i;
+    var taskRatio;
+    if (!isRecord(chapter) || chapter.deleted === true) return 0;
+    status = typeof chapter.status === "string" ? chapter.status : "not_started";
+    weight = Object.prototype.hasOwnProperty.call(THESIS_STATUS_WEIGHT, status) ? THESIS_STATUS_WEIGHT[status] : 0;
+    if (status === "done") return 1;
+    wordTarget = finiteNumber(chapter.wordTarget);
+    wordCount = finiteNumber(chapter.wordCount) || 0;
+    wordRatio = wordTarget != null && wordTarget > 0 ? Math.min(1, wordCount / wordTarget) : weight;
+    tasks = Array.isArray(chapter.tasks) ? chapter.tasks : [];
+    for (i = 0; i < tasks.length; i++) {
+      if (isRecord(tasks[i]) && tasks[i].deleted !== true && tasks[i].done === true) done += 1;
+    }
+    taskRatio = tasks.length ? done / tasks.length : weight;
+    return 0.45 * weight + 0.35 * wordRatio + 0.2 * taskRatio;
+  }
+
+  function thesisSprintTile(sources) {
+    var chapters;
+    var sprints;
+    var nChapters = 0;
+    var nSprints = 0;
+    var sum = 0;
+    var i;
+    var pct;
+    if (!sources || sources.thesisSprintError || !isRecord(sources.thesisSprint)) {
+      return TILE_FALLBACK["thesis-sprint"];
+    }
+    chapters = Array.isArray(sources.thesisSprint.chapters) ? sources.thesisSprint.chapters : [];
+    sprints = Array.isArray(sources.thesisSprint.sprints) ? sources.thesisSprint.sprints : [];
+    for (i = 0; i < chapters.length; i++) {
+      if (!isRecord(chapters[i]) || chapters[i].deleted === true) continue;
+      nChapters += 1;
+      sum += thesisChapterProgress(chapters[i]);
+    }
+    for (i = 0; i < sprints.length; i++) {
+      if (isRecord(sprints[i]) && sprints[i].deleted !== true) nSprints += 1;
+    }
+    if (nChapters > 0) {
+      pct = Math.round((sum / nChapters) * 100);
+      if (pct > 0) return pct + "% done";
+    }
+    if (nSprints > 0) return nSprints + " sprints";
+    if (nChapters > 0) return "0% done";
+    return TILE_FALLBACK["thesis-sprint"];
+  }
+
   function tileCounts(sources, report, today) {
     var items = report && Array.isArray(report.items) ? report.items : [];
     var counts = {
@@ -1649,6 +1822,10 @@
       skills: skillsTile(sources),
       compass: compassTile(sources, today),
       people: peopleTile(sources, today),
+      places: placesTile(sources, today),
+      "life-admin": lifeAdminTile(sources, today),
+      books: booksTile(sources, today),
+      "thesis-sprint": thesisSprintTile(sources),
     };
     Object.keys(TILE_FALLBACK).forEach(function (key) {
       counts[key] = cleanTile(counts[key], TILE_FALLBACK[key]);
@@ -1688,7 +1865,7 @@
   function tileCountState(value) {
     var text = value == null ? "" : String(value).trim();
     if (!text || text === "—" || /^open$/i.test(text) || MUTED_TILES[text]) return "muted";
-    if (text === "✓" || text === "✓ today" || text === "Rest day" || text === "Caught up") return "done";
+    if (text === "✓" || text === "✓ today" || text === "Rest day" || text === "Caught up" || text === "All clear") return "done";
     return "active";
   }
 
@@ -1949,6 +2126,10 @@
     if (result.key === "skills") sources.skillsError = result.error;
     if (result.key === "compass") sources.compassError = result.error;
     if (result.key === "people") sources.peopleError = result.error;
+    if (result.key === "places") sources.placesError = result.error;
+    if (result.key === "lifeAdmin") sources.lifeAdminError = result.error;
+    if (result.key === "books") sources.booksError = result.error;
+    if (result.key === "thesisSprint") sources.thesisSprintError = result.error;
     if (result.key === "music") sources.musicError = result.error || !result.data;
     if (result.key === "speakingCards") sources.speakingCards = result.data;
   }
@@ -2016,6 +2197,10 @@
         ["skills", "skills"],
         ["compass", "compass"],
         ["people", "people"],
+        ["places", "places"],
+        ["lifeAdmin", "life-admin"],
+        ["books", "books"],
+        ["thesisSprint", "thesis-sprint"],
       ];
 
       names.forEach(function (pair) {
@@ -2195,6 +2380,10 @@
     skillsTile: skillsTile,
     compassTile: compassTile,
     peopleTile: peopleTile,
+    placesTile: placesTile,
+    lifeAdminTile: lifeAdminTile,
+    booksTile: booksTile,
+    thesisSprintTile: thesisSprintTile,
     TILE_FALLBACK: TILE_FALLBACK,
     alertHeadline: alertHeadline,
     rowVisual: rowVisual,
