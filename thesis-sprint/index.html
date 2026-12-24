@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta name="description" content="Thesis Sprint — calm focus sprints, chapter tracking, and advisor notes for the MEGSI master's thesis." />
+  <title>Thesis Sprint</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="/dong-ui/theme.js?v=7"></script>
+</head>
+<body>
+  <header class="dong-topbar nav-glass">
+    <h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub" title="Back to Hub">Thesis Sprint</a></h1>
+    <div class="dong-topbar__actions">
+      <span id="sync-status" class="ui-pill ts-sync-pill" role="status" aria-live="polite">Loading…</span>
+    </div>
+  </header>
+
+  <main class="ts-main">
+    <div id="demo-banner" class="ts-banner" role="note" hidden>
+      <span class="ts-banner__dot" aria-hidden="true"></span>
+      <p class="ts-banner__text">Demo preview · Connect token to sync private <code>thesis-sprint.json</code></p>
+      <button id="demo-banner-dismiss" type="button" class="ts-banner__close" aria-label="Dismiss preview banner">×</button>
+    </div>
+
+    <section class="ui-card ts-progress-card" aria-labelledby="progress-title">
+      <div class="ts-progress-head">
+        <div>
+          <p class="ts-eyebrow">MEGSI master's thesis</p>
+          <h2 id="progress-title">Overall completion</h2>
+        </div>
+        <strong id="completion-pct" class="ts-progress-pct tnum">0%</strong>
+      </div>
+      <div class="ts-progress-track" role="progressbar" aria-labelledby="progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="completion-bar">
+        <div id="completion-fill" class="ts-progress-fill"></div>
+      </div>
+      <p id="completion-sub" class="ts-progress-sub tnum">0 of 7 chapters done</p>
+    </section>
+
+    <section class="ui-card ui-card--accent ts-hero" aria-labelledby="hero-title">
+      <p class="ts-eyebrow">Next tiny block</p>
+      <h2 id="hero-title" class="sr-only">Next tiny block</h2>
+      <label class="sr-only" for="next-block-input">Edit the next tiny action</label>
+      <textarea id="next-block-input" class="ts-hero-action" rows="3" maxlength="220" placeholder="One concrete next action…"></textarea>
+      <div class="ts-hero-actions">
+        <button type="button" id="btn-start-25" class="ui-btn ts-hero-start">Start 25-min Sprint</button>
+        <button type="button" id="btn-suggest-block" class="ui-btn ui-btn-ghost">Suggest next</button>
+      </div>
+    </section>
+
+    <section class="ui-card ts-timer-card" aria-labelledby="timer-title" id="timer-card">
+      <div class="ts-section-head">
+        <div>
+          <p class="ts-eyebrow">Focus sprint</p>
+          <h2 id="timer-title">Write in a short block</h2>
+        </div>
+        <span id="timer-state" class="ui-pill">Ready</span>
+      </div>
+
+      <div class="ts-preset-row" role="group" aria-label="Sprint duration">
+        <button type="button" class="ui-chip" data-preset="15" aria-pressed="false">15m</button>
+        <button type="button" class="ui-chip is-active" data-preset="25" aria-pressed="true">25m</button>
+        <button type="button" class="ui-chip" data-preset="45" aria-pressed="false">45m</button>
+      </div>
+
+      <div class="ts-timer-face" id="timer-face" data-urgency="normal">
+        <strong id="timer-display" class="ts-timer-time tnum" aria-live="off">25:00</strong>
+        <div class="ts-timer-bar" role="progressbar" aria-label="Remaining sprint time" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="1500" id="timer-progressbar">
+          <div class="ts-timer-bar-fill" id="timer-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="ts-timer-actions">
+        <button type="button" id="btn-timer-start" class="ui-btn">Start</button>
+        <button type="button" id="btn-timer-pause" class="ui-btn ui-btn-ghost" disabled>Pause</button>
+        <button type="button" id="btn-timer-reset" class="ui-btn ui-btn-ghost">Reset</button>
+        <button type="button" id="btn-timer-log" class="ui-btn ui-btn-ghost" disabled>Log now</button>
+      </div>
+    </section>
+
+    <section class="ts-metrics" aria-label="Thesis momentum">
+      <div class="ui-card ts-metric">
+        <span class="ts-metric-label">Sprint minutes</span>
+        <strong id="stat-minutes" class="ts-metric-val tnum">0</strong>
+        <span class="ts-metric-sub">this week</span>
+      </div>
+      <div class="ui-card ts-metric">
+        <span class="ts-metric-label">Sessions</span>
+        <strong id="stat-sessions" class="ts-metric-val tnum">0</strong>
+        <span id="stat-sessions-sub" class="ts-metric-sub tnum">0 this week</span>
+      </div>
+      <div class="ui-card ts-metric">
+        <span class="ts-metric-label">Words written</span>
+        <strong id="stat-words" class="ts-metric-val tnum">0</strong>
+        <span class="ts-metric-sub">this week</span>
+      </div>
+      <div class="ui-card ts-metric">
+        <span class="ts-metric-label">Current streak</span>
+        <strong id="stat-streak" class="ts-metric-val tnum">0</strong>
+        <span class="ts-metric-sub">days with a sprint</span>
+      </div>
+    </section>
+
+    <section class="ui-card ts-chapters-card" aria-labelledby="chapters-title">
+      <div class="ts-section-head">
+        <div>
+          <p class="ts-eyebrow">Milestones</p>
+          <h2 id="chapters-title">Chapters</h2>
+        </div>
+        <span id="chapters-count" class="ui-pill tnum">7</span>
+      </div>
+      <div id="chapter-list" class="ts-chapter-list"></div>
+    </section>
+
+    <section class="ui-card ts-advisor-card" aria-labelledby="advisor-title">
+      <div class="ts-section-head">
+        <div>
+          <p class="ts-eyebrow">Supervisor loop</p>
+          <h2 id="advisor-title">Advisor &amp; blockers</h2>
+        </div>
+        <span id="advisor-count" class="ui-pill tnum">0</span>
+      </div>
+
+      <form id="advisor-form" class="ts-advisor-form">
+        <div class="ts-kind-row" role="group" aria-label="Item kind">
+          <button type="button" class="ui-chip is-active" data-kind="feedback" aria-pressed="true">Feedback</button>
+          <button type="button" class="ui-chip" data-kind="question" aria-pressed="false">Question</button>
+          <button type="button" class="ui-chip" data-kind="deadline" aria-pressed="false">Deadline</button>
+        </div>
+        <label class="sr-only" for="advisor-text">Advisor item</label>
+        <input id="advisor-text" type="text" maxlength="280" placeholder="Feedback, open question, or deadline…" autocomplete="off" />
+        <div class="ts-advisor-form-row">
+          <label class="ts-due-label" for="advisor-due">Due</label>
+          <input id="advisor-due" type="date" />
+          <button type="submit" class="ui-btn">Add item</button>
+        </div>
+      </form>
+
+      <div id="advisor-list" class="ts-advisor-list" aria-live="polite"></div>
+    </section>
+
+    <section class="ui-card ts-history-card" aria-labelledby="history-title">
+      <div class="ts-section-head">
+        <div>
+          <p class="ts-eyebrow">Session log</p>
+          <h2 id="history-title">Sprint history</h2>
+        </div>
+        <span id="history-count" class="ui-pill tnum">0</span>
+      </div>
+      <div id="history-list" class="ts-history-list"></div>
+    </section>
+  </main>
+
+  <div id="log-modal" class="ts-modal" hidden aria-hidden="true">
+    <button type="button" class="ts-backdrop" data-close-modal="log-modal" aria-label="Close sprint log"></button>
+    <section class="ui-card ts-modal-panel" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+      <div class="ts-modal-head">
+        <div>
+          <p class="ts-eyebrow">Sprint complete</p>
+          <h2 id="log-modal-title">Log this block</h2>
+        </div>
+        <button type="button" class="ts-close-btn" data-close-modal="log-modal" aria-label="Close">×</button>
+      </div>
+      <p id="log-modal-meta" class="ts-log-meta tnum">25 min</p>
+      <form id="log-form" class="ts-form" novalidate>
+        <div class="ts-field">
+          <label class="ts-label" for="log-words">Words written</label>
+          <input id="log-words" type="number" min="0" max="20000" inputmode="numeric" value="0" />
+        </div>
+        <div class="ts-field">
+          <label class="ts-label" for="log-win">1-line win</label>
+          <input id="log-win" type="text" maxlength="180" placeholder="What moved forward?" autocomplete="off" />
+        </div>
+        <div class="ts-field">
+          <label class="ts-label" for="log-chapter">Chapter (optional)</label>
+          <select id="log-chapter"></select>
+        </div>
+        <p id="log-form-error" class="ts-form-error" role="alert" hidden></p>
+        <div class="ts-form-actions">
+          <button type="button" class="ui-btn ui-btn-ghost" data-close-modal="log-modal">Discard</button>
+          <button type="submit" class="ui-btn">Save sprint</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="ts-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
