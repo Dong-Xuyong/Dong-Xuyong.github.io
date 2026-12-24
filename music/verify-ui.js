@@ -121,7 +121,7 @@ async function runViewport(browser, base, viewport, theme) {
     var cardStyle = card ? getComputedStyle(card) : null;
     var cardRect = card ? card.getBoundingClientRect() : null;
     var topbar = document.querySelector("#topbar.dong-topbar.nav-glass");
-    var hubLink = topbar ? topbar.querySelector('a.dong-topbar__back[href="/"]') : null;
+    var hubLink = topbar ? topbar.querySelector('.dong-topbar__title a[href="/"]') : null;
     var toggleInTopbar = topbar ? topbar.querySelector(".dong-theme-toggle, [data-dong-theme-toggle]") : null;
     var toggleAnywhere = document.querySelector(".dong-theme-toggle, [data-dong-theme-toggle]");
     return {
@@ -132,7 +132,8 @@ async function runViewport(browser, base, viewport, theme) {
       cardLeft: cardRect ? Math.round(cardRect.left) : -1,
       cardRightGap: cardRect ? Math.round(window.innerWidth - cardRect.right) : -1,
       hasTopbar: !!topbar,
-      hasHubLink: !!hubLink && /Hub/.test(hubLink.textContent || ""),
+      hasHubLink: !!hubLink && /Music/.test(hubLink.textContent || "") && hubLink.getAttribute("aria-label") === "Back to Hub",
+      hasSeparateHubButton: !!(topbar && /← Hub/.test(topbar.textContent || "")),
       hasToggleInTopbar: !!toggleInTopbar,
       hasToggleAnywhere: !!toggleAnywhere,
     };
@@ -150,7 +151,8 @@ async function runViewport(browser, base, viewport, theme) {
   );
   assert.strictEqual(shellCheck.cardRadius, "16px", tag + ": 16px .ui-card radius");
   assert.ok(shellCheck.hasTopbar, tag + ": sticky blurred .dong-topbar.nav-glass present");
-  assert.ok(shellCheck.hasHubLink, tag + ": ← Hub (/) link present");
+  assert.ok(shellCheck.hasHubLink, tag + ": Music title links to /");
+  assert.strictEqual(shellCheck.hasSeparateHubButton, false, tag + ": no separate ← Hub button");
   assert.strictEqual(shellCheck.hasToggleInTopbar, false, tag + ": zero .dong-theme-toggle in .dong-topbar");
   assert.strictEqual(shellCheck.hasToggleAnywhere, false, tag + ": zero .dong-theme-toggle anywhere");
   if (viewport.width === 390) {
