@@ -1,14 +1,10 @@
 /**
  * Phone hub for dong-xuyong.github.io.
- * Today checks feed the app tiles. Pendentes is the deadline list.
- * The home does not paint a daily-goal Go banner.
+ * Today checks feed the app tiles.
+ * The home does not paint a daily-goal Go banner or a Pendentes deadline list.
  */
 (function (root) {
   "use strict";
-
-  var MISSIONS = [
-    { label: "Renew AF Braga referee medical exam (EMD)", due: "2026-10-28", area: "Admin" },
-  ];
 
   // Used only when journal.json has no usable habitDefs. Same ids as Journal.
   var DEFAULT_HABIT_IDS = [
@@ -100,59 +96,6 @@
     var a = Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10));
     var b = Date.UTC(+due.slice(0, 4), +due.slice(5, 7) - 1, +due.slice(8, 10));
     return Math.round((b - a) / 86400000);
-  }
-
-  function activeMissions(today, extra) {
-    var rows = [];
-    var missions = Array.isArray(extra) ? MISSIONS.concat(extra) : MISSIONS;
-    missions.forEach(function (mission) {
-      var left;
-      var row;
-      if (!mission || typeof mission.label !== "string" || typeof mission.due !== "string") return;
-      left = daysLeft(today, mission.due);
-      if (left == null) return;
-      row = { label: mission.label, due: mission.due, days: left };
-      if (typeof mission.area === "string" && mission.area) row.area = mission.area;
-      if (typeof mission.href === "string" && mission.href) row.href = mission.href;
-      rows.push(row);
-    });
-    rows.sort(function (a, b) {
-      return a.days - b.days || a.due.localeCompare(b.due);
-    });
-    return rows;
-  }
-
-  function countdown(days) {
-    if (days === 0) return "today";
-    if (days === 1) return "1 day";
-    if (days === -1) return "1 day overdue";
-    if (days < 0) return (-days) + " days overdue";
-    return days + " days";
-  }
-
-  function crewMissions(file) {
-    var jobs;
-    var out = [];
-    var i;
-    var job;
-    var title;
-    var due;
-    var label;
-    if (!isRecord(file) || !Array.isArray(file.jobs)) return [];
-    jobs = file.jobs;
-    for (i = 0; i < jobs.length; i++) {
-      job = jobs[i];
-      if (!isRecord(job)) continue;
-      title = job.title;
-      if (typeof title !== "string" || title.trim() === "") continue;
-      due = job.due;
-      if (typeof due !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(due)) continue;
-      if (job.status === "complete" || job.status === "cancelled" || job.status === "done") continue;
-      label = title.replace(/^\d{4}-\d{2}-\d{2} /, "");
-      if (!label) label = title;
-      out.push({ label: label, due: due, href: "/crew-log/", area: "Crew" });
-    }
-    return out;
   }
 
   function isRecord(value) {
@@ -1025,25 +968,6 @@
     return null;
   }
 
-  function areaSlug(name) {
-    return String(name || "").trim().toLowerCase();
-  }
-
-  var PALETTE_AREAS = {
-    journal: true,
-    study: true,
-    health: true,
-    career: true,
-    mandarin: true,
-    referee: true,
-    "wiki-insights": true,
-    music: true,
-  };
-
-  function paletteArea(area) {
-    return area && PALETTE_AREAS[area] ? area : "";
-  }
-
   // Priority among today checks. The home does not paint a Go card from this
   // list; tiles still read the rows. Morning is eligible only before noon.
   // Evening joins from 18:00, matching missingItems. Wiki due is not in this list.
@@ -1158,50 +1082,6 @@
       out.push(items[i]);
     }
     return out;
-  }
-
-  var bundleAlerts = [];
-  var bundleMissions = [];
-
-  function paintBundle() {
-    var host = document.getElementById("bundle");
-    var summary = document.getElementById("bundle-summary");
-    var label = document.getElementById("bundle-label");
-    var n = bundleAlerts.length + bundleMissions.length;
-    var text = bundleSummary(bundleAlerts, bundleMissions);
-    if (label) label.textContent = text;
-    if (summary) {
-      summary.title = text;
-      summary.setAttribute("aria-label", text);
-    }
-    if (!host) return;
-    if (!n) {
-      host.hidden = true;
-      if (summary) summary.classList.remove("is-soon");
-      return;
-    }
-    host.hidden = false;
-    if (summary) summary.classList.toggle("is-soon", missionUrgent(bundleMissions));
-  }
-
-  function missionHeadline(rows) {
-    var next;
-    var when;
-    if (!Array.isArray(rows) || !rows.length) return "";
-    next = rows[0];
-    if (next.days < 0) when = "overdue";
-    else if (next.days === 0) when = "today";
-    else when = "next in " + next.days + "d";
-    return "Pendentes · " + rows.length + " · " + when;
-  }
-
-  function missionUrgent(rows) {
-    var i;
-    if (!Array.isArray(rows)) return false;
-    for (i = 0; i < rows.length; i++) {
-      if (rows[i] && typeof rows[i].days === "number" && rows[i].days <= 3) return true;
-    }
-    return false;
   }
 
   var ACTIVE_STAGES = { applied: true, screening: true, interview: true, offer: true };
@@ -1328,89 +1208,6 @@
     var node = document.createElement(tag);
     if (className) node.className = className;
     if (text != null) node.textContent = text;
-    return node;
-  }
-
-  function shortDays(days) {
-    if (days === 0) return "today";
-    if (days === 1) return "1d";
-    if (days === -1) return "1d over";
-    if (days < 0) return (-days) + "d over";
-    return days + "d";
-  }
-
-  function lineRow(row, badgeText, soon) {
-    var line = row.href ? el("a", "line") : el("div", "line");
-    var mark = rowVisual(row);
-    var badge;
-    if (row.href) line.href = row.href;
-    line.appendChild(lineLabel(row));
-    if (badgeText) {
-      badge = el("span", "badge" + (soon ? " badge-soon" : ""), badgeText);
-      if (mark && paletteArea(mark.area)) badge.setAttribute("data-area", paletteArea(mark.area));
-      line.appendChild(badge);
-    }
-    return line;
-  }
-
-  function renderMissions(today, extra) {
-    var host = document.getElementById("missions");
-    var rows = activeMissions(today, extra);
-    var details;
-    var summary;
-    var headline;
-    var groups;
-    bundleMissions = rows;
-    if (!host) {
-      paintBundle();
-      return;
-    }
-    host.textContent = "";
-    if (!rows.length) {
-      host.hidden = true;
-      paintBundle();
-      return;
-    }
-    host.hidden = false;
-    headline = missionHeadline(rows);
-    details = el("details", "sheet missions-details");
-    summary = el("summary", missionUrgent(rows) ? "is-soon" : "");
-    summary.title = headline;
-    summary.setAttribute("aria-label", headline);
-    summary.appendChild(el("span", "row-label", headline));
-    details.appendChild(summary);
-    groups = groupMissions(rows);
-    groups.forEach(function (group) {
-      var block = el("div", "area-block");
-      var list = el("ul", "line-list");
-      block.setAttribute("data-area", areaSlug(group.area));
-      block.appendChild(el("h3", "area-label", group.area));
-      group.items.forEach(function (row) {
-        var li = el("li");
-        li.appendChild(lineRow(row, shortDays(row.days), row.days <= 3));
-        list.appendChild(li);
-      });
-      block.appendChild(list);
-      details.appendChild(block);
-    });
-    host.appendChild(details);
-    paintBundle();
-  }
-
-  function lineLabel(row) {
-    var text = row.label;
-    var mark = rowVisual(row);
-    var node = el("span", "row-label");
-    var emoji;
-    if (row.detail) text += " · " + row.detail;
-    if (mark && mark.emoji) {
-      emoji = el("span", "row-emoji", mark.emoji);
-      emoji.setAttribute("aria-hidden", "true");
-      node.appendChild(emoji);
-      node.appendChild(document.createTextNode(text));
-    } else {
-      node.textContent = text;
-    }
     return node;
   }
 
@@ -1561,13 +1358,6 @@
 
     renderJournal(JOURNAL_CARD_EMPTY);
     loadBriefWeather(cfg, today);
-
-    root.GhSync.fetchJson(cfg, "crew-log").then(
-      function (data) {
-        renderMissions(today, crewMissions(data));
-      },
-      function () {}
-    );
 
     root.GhSync.fetchJson(cfg, "year-review").then(
       function (data) {
@@ -1725,18 +1515,13 @@
     if (hello) hello.textContent = greeting(lisbonHour(now));
     if (date) date.textContent = todayLabel(now);
     bindJournalCard();
-    renderMissions(today);
     loadToday(today);
   }
 
   var api = {
-    MISSIONS: MISSIONS,
     todayKey: todayKey,
     todayLabel: todayLabel,
     daysLeft: daysLeft,
-    activeMissions: activeMissions,
-    countdown: countdown,
-    crewMissions: crewMissions,
     lisbonHour: lisbonHour,
     missingItems: missingItems,
     sectionFilled: sectionFilled,
@@ -1771,8 +1556,6 @@
     tileCounts: tileCounts,
     tileCountState: tileCountState,
     alertHeadline: alertHeadline,
-    missionHeadline: missionHeadline,
-    missionUrgent: missionUrgent,
     rowVisual: rowVisual,
     yearReviewStrip: yearReviewStrip,
     renderYearReviewStrip: renderYearReviewStrip,

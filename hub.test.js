@@ -11,14 +11,6 @@ function itemById(items, id) {
   return null;
 }
 
-function rowByLabel(rows, label) {
-  var i;
-  for (i = 0; i < rows.length; i++) {
-    if (rows[i].label === label) return rows[i];
-  }
-  return null;
-}
-
 function baseSources() {
   return {
     journal: { entries: {} },
@@ -32,43 +24,16 @@ function baseSources() {
   };
 }
 
-// 1. Overdue missions stay visible.
-assert.strictEqual(Hub.countdown(-1), "1 day overdue");
-assert.strictEqual(Hub.countdown(-3), "3 days overdue");
-var overdue = Hub.activeMissions(today, [
-  { label: "File the form", due: "2026-10-14" },
-  { label: "Not a date", due: "soon" },
-]);
-var past = rowByLabel(overdue, "File the form");
-assert.ok(past);
-assert.strictEqual(past.days, -2);
-assert.strictEqual(overdue[0], past);
-assert.strictEqual(rowByLabel(overdue, "Not a date"), null);
-
-// 2. Crew Log due jobs.
-var crew = Hub.crewMissions({
-  jobs: [
-    { id: "1", title: "2026-10-06 Thesis schedule to 31 Oct", status: "todo", due: "2026-10-31" },
-    { id: "2", title: "2026-10-01 Write chapter", status: "in_progress", due: "2026-10-20" },
-    { id: "3", title: "Finished draft", status: "complete", due: "2026-10-18" },
-    { id: "4", title: "Dropped", status: "cancelled", due: "2026-10-18" },
-    { id: "5", title: "Old done", status: "done", due: "2026-10-18" },
-    { id: "6", title: "No date", status: "todo", due: null },
-    { id: "7", title: "Bad date", status: "review", due: "31 Oct" },
-    { id: "8", title: "", status: "todo", due: "2026-10-18" },
-    { id: "9", status: "blocked", due: "2026-10-18" },
-    { id: "10", title: "Keep raw title", status: "blocked", due: "2026-10-19" },
-  ],
-});
-assert.strictEqual(crew.length, 3);
-assert.strictEqual(crew[0].label, "Thesis schedule to 31 Oct");
-assert.strictEqual(crew[0].due, "2026-10-31");
-assert.strictEqual(crew[0].href, "/crew-log/");
-assert.strictEqual(crew[1].label, "Write chapter");
-assert.strictEqual(crew[2].label, "Keep raw title");
-var thesis = rowByLabel(Hub.activeMissions(today, crew), "Thesis schedule to 31 Oct");
-assert.ok(thesis);
-assert.strictEqual(thesis.href, "/crew-log/");
+// 1. Date distance still feeds the referee tile. Pendentes helpers are gone.
+assert.strictEqual(Hub.daysLeft(today, "2026-10-19"), 3);
+assert.strictEqual(Hub.daysLeft(today, "2026-10-14"), -2);
+assert.strictEqual(Hub.daysLeft(today, "soon"), null);
+assert.strictEqual(Hub.MISSIONS, undefined);
+assert.strictEqual(Hub.activeMissions, undefined);
+assert.strictEqual(Hub.countdown, undefined);
+assert.strictEqual(Hub.crewMissions, undefined);
+assert.strictEqual(Hub.missionHeadline, undefined);
+assert.strictEqual(Hub.missionUrgent, undefined);
 
 // 3. Habits no longer double count.
 assert.strictEqual(Hub.habitsLeft(null, today), 4);
@@ -294,24 +259,14 @@ assert.strictEqual(Hub.AREA_OF.training, "Health");
 assert.strictEqual(Hub.AREA_OF.chinese, "Mandarin");
 assert.strictEqual(Hub.AREA_OF["next-game"], "Referee");
 
-// 14. Missions collapse into Admin then Crew. Within 3 days is urgent.
-assert.strictEqual(Hub.MISSIONS[0].area, "Admin");
-assert.strictEqual(crew[0].area, "Crew");
-var missionRows = Hub.activeMissions(today, crew);
-var missionGroups = Hub.groupMissions(missionRows);
-assert.deepStrictEqual(missionGroups.map(function (group) { return group.area; }), ["Admin", "Crew"]);
-assert.ok(missionGroups[0].items.length >= 1);
-assert.strictEqual(missionGroups[1].items.length, 3);
-assert.strictEqual(Hub.missionHeadline(Hub.activeMissions(today)), "Pendentes · 1 · next in 12d");
-assert.strictEqual(Hub.missionUrgent(Hub.activeMissions(today)), false);
-assert.strictEqual(Hub.missionUrgent([{ days: 3 }, { days: 11 }]), true);
-assert.strictEqual(Hub.missionUrgent([{ days: 4 }]), false);
-assert.strictEqual(Hub.missionUrgent([{ days: -1 }]), true);
-assert.strictEqual(Hub.missionHeadline([{ days: 0 }, { days: 4 }]), "Pendentes · 2 · today");
-assert.strictEqual(Hub.missionHeadline([{ days: -2 }]), "Pendentes · 1 · overdue");
-assert.deepStrictEqual(Hub.groupMissions(crew.map(function (row) {
-  return { label: row.label, due: row.due, days: 1, area: row.area };
-})).map(function (group) { return group.area; }), ["Crew"]);
+// 14. Leftover area grouping still names Admin then Crew for bundleSummary.
+assert.deepStrictEqual(Hub.groupMissions([
+  { label: "Admin row", due: "2026-10-28", days: 12, area: "Admin" },
+  { label: "Crew row", due: "2026-10-20", days: 4, area: "Crew" },
+]).map(function (group) { return group.area; }), ["Admin", "Crew"]);
+assert.deepStrictEqual(Hub.groupMissions([
+  { label: "Crew row", due: "2026-10-20", days: 4, area: "Crew" },
+]).map(function (group) { return group.area; }), ["Crew"]);
 
 // 15. Active applications ignore saved and closed. A missing file is null.
 assert.strictEqual(Hub.careerActive(null), null);
@@ -489,14 +444,14 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=31") !== -1);
+assert.ok(html.indexOf("styles.css?v=32") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=25") !== -1);
+assert.ok(html.indexOf("hub.js?v=26") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
@@ -563,14 +518,14 @@ assert.ok(html.indexOf('data-area="journal"') !== -1);
 assert.ok(html.indexOf("Journal · write today") !== -1);
 assert.ok(html.indexOf('class="greet"') < html.indexOf('id="journal-card"'));
 assert.ok(html.indexOf('id="journal-card"') < html.indexOf("data-dong-theme-toggle"));
-assert.ok(html.indexOf('id="journal-card"') < html.indexOf('id="missions"'));
+assert.ok(html.indexOf('id="journal-card"') < html.indexOf('class="tiles"'));
 assert.strictEqual((html.match(/class="journal-card"/g) || []).length, 1);
 assert.strictEqual((html.match(/class="greet"/g) || []).length, 1);
 var journalCardAt = html.indexOf('id="journal-card"');
 var journalCardTag = html.slice(html.lastIndexOf("<", journalCardAt), html.indexOf(">", journalCardAt) + 1);
 assert.ok(journalCardTag.indexOf('href="/journal/"') !== -1);
 assert.ok(journalCardTag.indexOf('class="journal-card"') !== -1);
-var journalCardHtml = html.slice(html.indexOf('id="journal-card"'), html.indexOf('id="missions"'));
+var journalCardHtml = html.slice(html.indexOf('id="journal-card"'), html.indexOf('class="tiles"'));
 assert.strictEqual(journalCardHtml.indexOf("Journal · write today"), journalCardHtml.lastIndexOf("Journal · write today"));
 assert.ok(journalCardHtml.indexOf("error") === -1);
 assert.ok(hubSrc.indexOf("event.stopPropagation()") !== -1);
@@ -618,7 +573,7 @@ assert.ok(quoteLineCss.indexOf("pre-wrap") !== -1);
 assert.ok(cssRule(css, ".alert-group summary,").indexOf(".bundle > summary") !== -1);
 assert.ok(cssRule(css, ".alert-group summary,").indexOf("min-height: 44px") !== -1);
 
-// 21. The today-checks sheet is off the home screen. Pendentes is its own list.
+// 21. The today-checks sheet and the Pendentes banner are off the home screen.
 // bundleSummary still names areas for the old header; the page no longer paints it.
 assert.strictEqual(Hub.bundleSummary(
   [{ id: "morning" }, { id: "chinese" }, { id: "next-game" }],
@@ -644,15 +599,21 @@ assert.strictEqual(html.indexOf('id="focus"'), -1);
 assert.strictEqual(html.indexOf("focus-card"), -1);
 assert.strictEqual(hubSrc.indexOf("renderFocus"), -1);
 assert.strictEqual(hubSrc.indexOf("focus-card"), -1);
-assert.ok(html.indexOf('id="journal-card"') < html.indexOf('id="missions"'));
-assert.ok(html.indexOf('id="missions"') < html.indexOf('class="tiles"'));
+assert.ok(html.indexOf('id="journal-card"') < html.indexOf('class="tiles"'));
 assert.ok(html.indexOf('data-tile="mandarin"') !== -1);
 assert.ok(html.indexOf(">Mandarin<") !== -1);
-assert.ok(html.indexOf('aria-label="Pendentes"') !== -1);
-assert.ok(hubSrc.indexOf('return "Pendentes · "') !== -1);
+assert.strictEqual(html.indexOf('id="missions"'), -1);
+assert.strictEqual(html.indexOf('aria-label="Pendentes"'), -1);
+assert.strictEqual(html.indexOf("Pendentes"), -1);
+assert.strictEqual(hubSrc.indexOf("Pendentes · "), -1);
 assert.strictEqual(hubSrc.indexOf("Missions · "), -1);
-assert.ok(hubSrc.indexOf('summary.setAttribute("aria-label", headline)') !== -1);
-assert.ok(hubSrc.indexOf('classList.toggle("is-soon", missionUrgent(bundleMissions))') !== -1);
+assert.strictEqual(hubSrc.indexOf("renderMissions"), -1);
+assert.strictEqual(hubSrc.indexOf('getElementById("missions")'), -1);
+assert.strictEqual(hubSrc.indexOf('fetchJson(cfg, "crew-log")'), -1);
+assert.strictEqual(hubSrc.indexOf("missionUrgent"), -1);
+assert.strictEqual(hubSrc.indexOf("paintBundle"), -1);
+assert.strictEqual(css.indexOf(".missions"), -1);
+assert.strictEqual(css.indexOf("missions-details"), -1);
 assert.strictEqual(hubSrc.indexOf("renderAlerts"), -1);
 assert.strictEqual(hubSrc.indexOf('getElementById("alerts")'), -1);
 assert.strictEqual(hubSrc.indexOf("alert-group"), -1);
