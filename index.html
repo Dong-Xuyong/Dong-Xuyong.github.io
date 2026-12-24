@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="dong-ui/theme.css?v=6" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=33" />
   <style>
     .boot {
       position: fixed;
@@ -68,78 +68,67 @@
     </div>
 
     <nav class="tiles" aria-label="Main apps">
-      <a class="tile" data-tile="notes" href="/notes/" data-area="notes">
-        <img class="tile-art" src="assets/art/notes.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">📝</span>Notes</span>
+      <a class="tile" data-tile="music" href="/music/" data-area="music">
+        <img class="tile-art" src="assets/art/music.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎵</span>Music</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
-        </span>
-      </a>
-      <a class="tile" data-tile="wiki-insights" href="/wiki-flashcards/insights/" data-area="wiki-insights">
-        <img class="tile-art" src="assets/art/wiki-insights.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">💡</span>Wiki</span>
-        <span class="tile-copy">
-          <span class="tile-count">Open</span>
-        </span>
-      </a>
-      <a class="tile" data-tile="study" href="/wiki-flashcards/" data-area="study">
-        <img class="tile-art" src="assets/art/study.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">📚</span>Study</span>
-        <span class="tile-copy">
-          <span class="tile-count">—</span>
+          <span class="tile-count">Library</span>
         </span>
       </a>
       <a class="tile" data-tile="speaking" href="/audio-flashcards/" data-area="speaking">
         <img class="tile-art" src="assets/art/speaking.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</span>
-      </a>
-      <a class="tile" data-tile="health" href="/health/" data-area="health">
-        <img class="tile-art" src="assets/art/health.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">💚</span>Health</span>
         <span class="tile-copy">
-          <span class="tile-count">—</span>
-        </span>
-      </a>
-      <a class="tile" data-tile="music" href="/music/" data-area="music">
-        <img class="tile-art" src="assets/art/music.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎵</span>Music</span>
-        <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Practice</span>
         </span>
       </a>
       <a class="tile" data-tile="mandarin" href="/chinese-library/" data-area="mandarin">
         <img class="tile-art" src="assets/art/mandarin.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">🏮</span>Mandarin</span>
         <span class="tile-copy">
-          <span class="tile-count">—</span>
+          <span class="tile-count">Cards</span>
         </span>
       </a>
-      <a class="tile" data-tile="referee" href="/referee-games/" data-area="referee">
-        <img class="tile-art" src="assets/art/referee.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">⚽</span>Referee</span>
+      <a class="tile" data-tile="wiki-insights" href="/wiki-flashcards/insights/" data-area="wiki-insights">
+        <img class="tile-art" src="assets/art/wiki-insights.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">💡</span>Wiki</span>
         <span class="tile-copy">
-          <span class="tile-count">—</span>
+          <span class="tile-count">Stories</span>
         </span>
       </a>
-      <a class="tile" data-tile="compass" href="/compass/" data-area="compass">
-        <img class="tile-art" src="assets/art/compass.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🧭</span>Compass</span>
+      <a class="tile" data-tile="study" href="/wiki-flashcards/" data-area="study">
+        <img class="tile-art" src="assets/art/study.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">📚</span>Study</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Cards</span>
         </span>
       </a>
-      <a class="tile" data-tile="skills" href="/skills/" data-area="skills">
-        <img class="tile-art" src="assets/art/skills.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎯</span>Skills</span>
+      <a class="tile" data-tile="notes" href="/notes/" data-area="notes">
+        <img class="tile-art" src="assets/art/notes.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">📝</span>Notes</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Today</span>
+        </span>
+      </a>
+      <a class="tile" data-tile="health" href="/health/" data-area="health">
+        <img class="tile-art" src="assets/art/health.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">💚</span>Health</span>
+        <span class="tile-copy">
+          <span class="tile-count">Training</span>
         </span>
       </a>
       <a class="tile" data-tile="swipe-jobs" href="/job-hunt/swipe/" data-area="career">
         <img class="tile-art" src="assets/art/swipe-jobs.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">💼</span>Jobs</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Swipe</span>
+        </span>
+      </a>
+      <a class="tile" data-tile="interview" href="/interview/" data-area="career">
+        <img class="tile-art" src="assets/art/interview.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🧠</span>Interview</span>
+        <span class="tile-copy">
+          <span class="tile-count">Drills</span>
         </span>
       </a>
       <a class="tile" data-tile="year-review" href="/year-review/" data-area="year-review">
@@ -149,18 +138,32 @@
           <span id="year-review-strip" class="year-review-strip" aria-label="2026 year review progress"></span>
         </span>
       </a>
-      <a class="tile" data-tile="interview" href="/interview/" data-area="career">
-        <img class="tile-art" src="assets/art/interview.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
-        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🧠</span>Interview</span>
+      <a class="tile" data-tile="skills" href="/skills/" data-area="skills">
+        <img class="tile-art" src="assets/art/skills.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🎯</span>Skills</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Levels</span>
+        </span>
+      </a>
+      <a class="tile" data-tile="compass" href="/compass/" data-area="compass">
+        <img class="tile-art" src="assets/art/compass.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">🧭</span>Compass</span>
+        <span class="tile-copy">
+          <span class="tile-count">Focus</span>
+        </span>
+      </a>
+      <a class="tile" data-tile="referee" href="/referee-games/" data-area="referee">
+        <img class="tile-art" src="assets/art/referee.webp" alt="" width="52" height="52" loading="lazy" decoding="async" />
+        <span class="tile-name"><span class="row-emoji" aria-hidden="true">⚽</span>Referee</span>
+        <span class="tile-copy">
+          <span class="tile-count">Matches</span>
         </span>
       </a>
       <a class="tile" data-tile="people" href="/people/" data-area="life">
         <img class="tile-art" src="assets/art/people.svg" alt="" width="52" height="52" loading="lazy" decoding="async" />
         <span class="tile-name"><span class="row-emoji" aria-hidden="true">🤝</span>People</span>
         <span class="tile-copy">
-          <span class="tile-count">Open</span>
+          <span class="tile-count">Contacts</span>
         </span>
       </a>
     </nav>
@@ -222,7 +225,7 @@
     </details>
   </main>
   <script src="dong-ui/gh-sync.js?v=1"></script>
-  <script src="hub.js?v=26"></script>
+  <script src="hub.js?v=27"></script>
   <script>
     (function () {
       var el = document.querySelector(".boot");

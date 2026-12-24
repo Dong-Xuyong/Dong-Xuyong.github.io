@@ -596,7 +596,7 @@ summary.is-soon::after {
   border-top: 1px solid hsl(var(--border) / 0.55);
 }
 
-/* Primary 12-tile app launcher grid */
+/* Primary app launcher grid, ordered by daily use. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -604,7 +604,7 @@ summary.is-soon::after {
   margin-top: 12px;
 }
 
-/* Uniform card height across all 12 tiles: icon left, title + status/strip right. */
+/* Uniform card height across tiles: icon left, title + status/strip right. */
 .tile {
   position: relative;
   container-type: inline-size;
@@ -702,12 +702,6 @@ html.dark .tile-art {
 /* Each tile already renders its illustrated app icon beside the label. */
 .tile-name .row-emoji {
   display: none;
-}
-
-/* Tiles without a second-row status (Speaking) center the label beside the icon. */
-.tile:not(:has(.tile-copy)) .tile-name {
-  grid-row: 1 / span 2;
-  align-self: center;
 }
 
 .tile-copy {

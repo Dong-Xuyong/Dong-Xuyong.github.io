@@ -1110,16 +1110,53 @@
     return null;
   }
 
+  var TILE_FALLBACK = {
+    music: "Library",
+    speaking: "Practice",
+    mandarin: "Cards",
+    "wiki-insights": "Stories",
+    study: "Cards",
+    notes: "Today",
+    health: "Training",
+    "swipe-jobs": "Swipe",
+    interview: "Drills",
+    skills: "Levels",
+    compass: "Focus",
+    referee: "Matches",
+    people: "Contacts",
+  };
+
+  var MUTED_TILES = {
+    Library: true,
+    Practice: true,
+    Cards: true,
+    Stories: true,
+    Today: true,
+    Training: true,
+    Swipe: true,
+    Drills: true,
+    Levels: true,
+    Focus: true,
+    Matches: true,
+    Contacts: true,
+  };
+
+  function cleanTile(value, fallback) {
+    var text = value == null ? "" : String(value).trim();
+    if (!text || text === "—" || text === "-" || /^open$/i.test(text)) return fallback;
+    return text;
+  }
+
   function journalTile(sources, items) {
     var n = 0;
     var i;
     var id;
-    if (!sources || sources.journalError) return "—";
+    if (!sources || sources.journalError) return "Journal";
     for (i = 0; i < items.length; i++) {
       id = items[i] && items[i].id;
       if (id === "morning" || id === "evening" || id === "habits") n += 1;
     }
-    return n ? n + " open" : "✓";
+    return n ? n + " left" : "✓";
   }
 
   function cardsTile(sources, items, id, errKey, today) {
@@ -1128,80 +1165,507 @@
     var due;
     var reviewed;
     var left;
-    if (!sources || sources[errKey]) return "—";
+    var fallback = "Cards";
+    if (!sources || sources[errKey]) return fallback;
     row = findItem(items, id);
     if (row && row.badge) return String(row.badge) + " left";
     file = id === "wiki" ? sources.wiki : sources.chinese;
     due = id === "wiki" ? wikiDueCount(file, today) : chineseDueCount(file, today);
     reviewed = id === "wiki" ? wikiReviewedToday(file, today) : chineseReviewedToday(file, today);
     left = cardQuota(due, reviewed);
-    if (left == null) return "—";
+    if (left == null) return fallback;
     if (left === 0) return "✓";
     return String(left) + " left";
+  }
+
+  function plannedLiftName(file, today) {
+    var programs;
+    var keys;
+    var i;
+    var days;
+    var d;
+    var day;
+    var best;
+    var bestDate;
+    var planned;
+    if (!isRecord(file) || !isRecord(file.programs) || typeof today !== "string") return "";
+    programs = file.programs;
+    keys = Object.keys(programs);
+    best = "";
+    bestDate = "";
+    for (i = 0; i < keys.length; i++) {
+      days = isRecord(programs[keys[i]]) && Array.isArray(programs[keys[i]].days) ? programs[keys[i]].days : [];
+      for (d = 0; d < days.length; d++) {
+        day = days[d];
+        if (!isRecord(day) || day.done) continue;
+        planned = dayStamp(day.plannedDate);
+        if (!planned || planned < today) continue;
+        if (!bestDate || planned < bestDate) {
+          bestDate = planned;
+          best = keys[i] ? keys[i].charAt(0).toUpperCase() + keys[i].slice(1) : "";
+        }
+      }
+    }
+    if (!best) return "";
+    if (bestDate === today) return best + " today";
+    return "Next " + best.toLowerCase();
   }
 
   function healthTile(sources, items, today) {
     var food;
     var nutDay;
-    if (!sources || (sources.nutritionError && sources.streetError)) return "—";
+    var planned;
+    if (!sources || (sources.nutritionError && sources.streetError)) return TILE_FALLBACK.health;
     food = findItem(items, "food");
     if (food && food.badge) return food.badge;
     if (!sources.streetError && trainingLogged(sources.streetlifting, today)) return "✓";
     nutDay = sources.nutritionError ? null : nutritionDay(sources.nutrition, today);
-    if (nutDay && normalizeDayType(nutDay.dayType) === "rest") return "✓";
-    if (findItem(items, "training")) return "open";
-    if (sources.nutritionError || sources.streetError) return "—";
+    if (nutDay && normalizeDayType(nutDay.dayType) === "rest") return "Rest day";
+    planned = sources.streetError ? "" : plannedLiftName(sources.streetlifting, today);
+    if (planned) return planned;
+    if (findItem(items, "training")) return "Train today";
+    if (sources.nutritionError || sources.streetError) return TILE_FALLBACK.health;
     return "✓";
   }
 
   function careerTile(sources) {
     var n;
-    if (!sources || sources.careerError) return "—";
+    if (!sources || sources.careerError) return TILE_FALLBACK["swipe-jobs"];
     n = careerActive(sources.career);
-    if (n == null) return "—";
-    return String(n);
+    if (n == null) return TILE_FALLBACK["swipe-jobs"];
+    return String(n) + " active";
   }
 
   function refereeTile(sources, today) {
     var next;
     var match;
-    if (!sources || sources.refereeError) return "—";
+    var games;
+    var n = 0;
+    var i;
+    if (!sources || sources.refereeError) return TILE_FALLBACK.referee;
     next = nextGameItem(sources.referee, today);
-    if (!next || !next.badge) return "—";
-    if (next.badge === "today") return "today";
-    if (next.badge === "tomorrow") return "1d";
-    match = /^in (\d+)d$/.exec(next.badge);
+    if (next && next.badge === "today") return "today";
+    if (next && next.badge === "tomorrow") return "1d";
+    match = next && next.badge ? /^in (\d+)d$/.exec(next.badge) : null;
     if (match) return match[1] + "d";
-    return "—";
+    games = isRecord(sources.referee) && Array.isArray(sources.referee.games) ? sources.referee.games : null;
+    if (!games) return TILE_FALLBACK.referee;
+    for (i = 0; i < games.length; i++) {
+      if (isRecord(games[i])) n += 1;
+    }
+    return n ? n + " games" : TILE_FALLBACK.referee;
   }
 
   function wikiInsightsTile(sources, today) {
-    if (!sources || sources.wikiInsightsError || !isRecord(sources.wikiInsights)) return "Open";
+    if (!sources || sources.wikiInsightsError || !isRecord(sources.wikiInsights)) return TILE_FALLBACK["wiki-insights"];
     return wikiIngestedToday(sources.wikiInsights, today) + " today";
+  }
+
+  function catalogLiked(entry) {
+    var i;
+    if (!entry) return false;
+    for (i = 0; i < (entry.playlists || []).length; i++) {
+      if (entry.playlists[i] === "Liked") return true;
+    }
+    for (i = 0; i < (entry.moods || []).length; i++) {
+      if (entry.moods[i] === "Liked") return true;
+    }
+    return false;
+  }
+
+  function musicFavorites(raw) {
+    var added = {};
+    var removed = {};
+    var key;
+    if (!isRecord(raw)) return { added: added, removed: removed };
+    if (isRecord(raw.added)) {
+      for (key in raw.added) {
+        if (Object.prototype.hasOwnProperty.call(raw.added, key) && raw.added[key]) added[key] = true;
+      }
+    }
+    if (isRecord(raw.removed)) {
+      for (key in raw.removed) {
+        if (Object.prototype.hasOwnProperty.call(raw.removed, key) && raw.removed[key]) removed[key] = true;
+      }
+    }
+    return { added: added, removed: removed };
+  }
+
+  function musicFavoriteCount(catalog, favs) {
+    var list = Array.isArray(catalog) ? catalog : [];
+    var state = musicFavorites(favs);
+    var n = 0;
+    var i;
+    var entry;
+    for (i = 0; i < list.length; i++) {
+      entry = list[i];
+      if (!entry || !entry.id) continue;
+      if (state.removed[entry.id]) continue;
+      if (state.added[entry.id] || catalogLiked(entry)) n += 1;
+    }
+    return n;
+  }
+
+  function musicTile(sources) {
+    var catalog;
+    var tracks = 0;
+    var favs;
+    var liked;
+    var i;
+    if (!sources || sources.musicError) return TILE_FALLBACK.music;
+    catalog = sources.music;
+    if (!Array.isArray(catalog)) return TILE_FALLBACK.music;
+    for (i = 0; i < catalog.length; i++) {
+      if (catalog[i] && catalog[i].type === "track") tracks += 1;
+    }
+    if (!tracks) tracks = catalog.length;
+    favs = sources.musicFavorites;
+    liked = musicFavoriteCount(catalog, favs);
+    if (liked > 0) return liked + " liked";
+    if (tracks === 1) return "1 track";
+    return tracks ? tracks + " tracks" : TILE_FALLBACK.music;
+  }
+
+  function speakingDates(sources) {
+    var seen = {};
+    var lists;
+    var i;
+    var j;
+    var row;
+    var day;
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      for (j = 0; j < list.length; j++) {
+        row = list[j];
+        day = isRecord(row) ? practiceDay(row.date) : practiceDay(row);
+        if (day) seen[day] = true;
+      }
+    }
+    try {
+      lists = listsIn(sources && sources.speakingCatalog);
+      for (i = 0; i < lists.length; i++) take(lists[i]);
+      lists = listsIn(sources && sources.speakingPractice);
+      for (i = 0; i < lists.length; i++) take(lists[i]);
+    } catch (e) {}
+    return seen;
+  }
+
+  function speakingStreak(sources, today) {
+    var days = speakingDates(sources);
+    var cursor = days[today] ? today : "";
+    var n = 0;
+    var bits;
+    var utc;
+    if (!cursor) {
+      bits = String(today || "").split("-");
+      if (bits.length === 3) {
+        utc = new Date(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]));
+        utc.setUTCDate(utc.getUTCDate() - 1);
+        cursor = utc.toISOString().slice(0, 10);
+      }
+    }
+    while (cursor && days[cursor] && n < 400) {
+      n += 1;
+      bits = cursor.split("-");
+      utc = new Date(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]));
+      utc.setUTCDate(utc.getUTCDate() - 1);
+      cursor = utc.toISOString().slice(0, 10);
+    }
+    return n;
+  }
+
+  function speakingCardCount(file) {
+    var decks;
+    var n = 0;
+    var i;
+    if (!isRecord(file) || !Array.isArray(file.decks)) return 0;
+    decks = file.decks;
+    for (i = 0; i < decks.length; i++) {
+      if (isRecord(decks[i]) && finiteNumber(decks[i].cardCount) > 0) n += finiteNumber(decks[i].cardCount);
+    }
+    return n;
+  }
+
+  function speakingTile(sources, today) {
+    var dates;
+    var streak;
+    var cards;
+    if (!sources) return TILE_FALLBACK.speaking;
+    if (speakingLogged(sources, today) || speakingHabitOn(sources, today)) return "✓ today";
+    dates = speakingDates(sources);
+    if (dates[today]) return "Today's session";
+    streak = speakingStreak(sources, today);
+    if (streak > 0) return streak + " day streak";
+    cards = speakingCardCount(sources.speakingCards);
+    if (cards > 0) return cards + " cards";
+    return TILE_FALLBACK.speaking;
+  }
+
+  function notesTaskCount(markdown) {
+    var lines = String(markdown || "").replace(/\r\n/g, "\n").split("\n");
+    var total = 0;
+    var done = 0;
+    var i;
+    var match;
+    for (i = 0; i < lines.length; i++) {
+      match = /^\s*(?:[*+-]|\d+[.)])\s+\[([ xX])\](?:\s+|$)/.exec(lines[i]);
+      if (!match) continue;
+      total += 1;
+      if (match[1].toLowerCase() === "x") done += 1;
+    }
+    return { done: done, total: total, left: Math.max(0, total - done) };
+  }
+
+  function notesTile(sources, today) {
+    var notes;
+    var i;
+    var note;
+    var todayNotes = 0;
+    var tasksLeft = 0;
+    var stats;
+    var stamp;
+    if (!sources || sources.notesError || !isRecord(sources.notes) || !Array.isArray(sources.notes.notes)) {
+      return TILE_FALLBACK.notes;
+    }
+    notes = sources.notes.notes;
+    for (i = 0; i < notes.length; i++) {
+      note = notes[i];
+      if (!isRecord(note)) continue;
+      stamp = typeof note.updatedAt === "string" ? practiceDay(note.updatedAt) : "";
+      if (stamp === today) todayNotes += 1;
+      stats = notesTaskCount(note.markdown);
+      if (stamp === today || note.id === "hoje") tasksLeft += stats.left;
+    }
+    if (tasksLeft > 0) return tasksLeft + " tasks";
+    if (todayNotes > 0) return todayNotes + " today";
+    return notes.length ? notes.length + " notes" : TILE_FALLBACK.notes;
+  }
+
+  function decidedJobIds(state) {
+    var map = {};
+    var keys = ["saved", "applied", "skipped"];
+    var i;
+    var j;
+    var list;
+    if (!isRecord(state)) return map;
+    for (i = 0; i < keys.length; i++) {
+      list = Array.isArray(state[keys[i]]) ? state[keys[i]] : [];
+      for (j = 0; j < list.length; j++) {
+        if (list[j] && list[j].id != null) map[String(list[j].id)] = true;
+      }
+    }
+    return map;
+  }
+
+  function jobsTile(sources) {
+    var jobs;
+    var decided;
+    var n = 0;
+    var i;
+    var job;
+    if (!sources || sources.jobsError) return TILE_FALLBACK["swipe-jobs"];
+    jobs = isRecord(sources.jobsFeed) && Array.isArray(sources.jobsFeed.jobs) ? sources.jobsFeed.jobs : null;
+    if (!jobs) return TILE_FALLBACK["swipe-jobs"];
+    decided = decidedJobIds(sources.jobsState);
+    for (i = 0; i < jobs.length; i++) {
+      job = jobs[i];
+      if (!isRecord(job) || job.id == null) continue;
+      if (job.closed === true) continue;
+      if (String(job.status || "").toLowerCase() === "submitted") continue;
+      if (decided[String(job.id)]) continue;
+      n += 1;
+    }
+    return n ? n + " new" : "Caught up";
+  }
+
+  function interviewTile(sources) {
+    var stories;
+    var drills;
+    var ready = 0;
+    var nDrills = 0;
+    var i;
+    var story;
+    var fields;
+    var f;
+    var text;
+    if (!sources || sources.interviewError || !isRecord(sources.interview)) return TILE_FALLBACK.interview;
+    stories = Array.isArray(sources.interview.stories) ? sources.interview.stories : [];
+    drills = Array.isArray(sources.interview.drills) ? sources.interview.drills : [];
+    for (i = 0; i < stories.length; i++) {
+      story = stories[i];
+      if (!isRecord(story) || story.deleted === true) continue;
+      fields = [story.title, story.situation, story.task, story.action, story.result];
+      text = true;
+      for (f = 0; f < fields.length; f++) {
+        if (!textFilled(fields[f]) || /\[fill in\b/i.test(String(fields[f]))) text = false;
+      }
+      if (text && !/\[fill in\b/i.test(String(story.hook || ""))) ready += 1;
+    }
+    if (ready > 0) return ready + " stories";
+    if (stories.length) return stories.length + " stories";
+    for (i = 0; i < drills.length; i++) {
+      if (isRecord(drills[i]) && drills[i].deleted !== true) nDrills += 1;
+    }
+    if (nDrills) return nDrills + " drills";
+    return TILE_FALLBACK.interview;
+  }
+
+  function skillsTile(sources) {
+    var skills;
+    var scored = [];
+    var active = 0;
+    var i;
+    var level;
+    var avg;
+    if (!sources || sources.skillsError || !isRecord(sources.skills) || !Array.isArray(sources.skills.skills)) {
+      return TILE_FALLBACK.skills;
+    }
+    skills = sources.skills.skills;
+    for (i = 0; i < skills.length; i++) {
+      if (!isRecord(skills[i])) continue;
+      level = finiteNumber(skills[i].level);
+      if (level != null && level > 0) scored.push(level);
+      if (skills[i].status === "ok") active += 1;
+    }
+    if (scored.length) {
+      avg = scored.reduce(function (sum, n) { return sum + n; }, 0) / scored.length;
+      return "Lv " + (Math.round(avg * 10) / 10);
+    }
+    if (active) return active + " active";
+    return skills.length ? skills.length + " skills" : TILE_FALLBACK.skills;
+  }
+
+  function compassStreak(file, today) {
+    var rows = isRecord(file) && Array.isArray(file.better) ? file.better : [];
+    var days = {};
+    var i;
+    var day;
+    var cursor;
+    var n = 0;
+    var bits;
+    var utc;
+    for (i = 0; i < rows.length; i++) {
+      day = isRecord(rows[i]) ? dayStamp(rows[i].date || rows[i].day) : dayStamp(rows[i]);
+      if (day) days[day] = true;
+    }
+    cursor = days[today] ? today : "";
+    if (!cursor) {
+      bits = String(today || "").split("-");
+      if (bits.length === 3) {
+        utc = new Date(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]));
+        utc.setUTCDate(utc.getUTCDate() - 1);
+        cursor = utc.toISOString().slice(0, 10);
+      }
+    }
+    while (cursor && days[cursor] && n < 400) {
+      n += 1;
+      bits = cursor.split("-");
+      utc = new Date(Date.UTC(+bits[0], +bits[1] - 1, +bits[2]));
+      utc.setUTCDate(utc.getUTCDate() - 1);
+      cursor = utc.toISOString().slice(0, 10);
+    }
+    return n;
+  }
+
+  function compassTile(sources, today) {
+    var file;
+    var streak;
+    var prompts = 0;
+    var i;
+    var weekly;
+    if (!sources || sources.compassError || !isRecord(sources.compass)) return TILE_FALLBACK.compass;
+    file = sources.compass;
+    streak = compassStreak(file, today);
+    if (streak > 0) return streak + " day streak";
+    if (Array.isArray(file.speakingPrompts)) {
+      for (i = 0; i < file.speakingPrompts.length; i++) {
+        if (isRecord(file.speakingPrompts[i]) && file.speakingPrompts[i].active !== false) prompts += 1;
+      }
+    }
+    if (prompts) return prompts + " queued";
+    weekly = Array.isArray(file.weeklyPick) ? file.weeklyPick : Array.isArray(file.weekly) ? file.weekly : [];
+    if (weekly.length) return "This week";
+    return TILE_FALLBACK.compass;
+  }
+
+  function peopleDueCount(file, today) {
+    var people;
+    var i;
+    var person;
+    var last;
+    var cadence;
+    var days;
+    var n = 0;
+    if (!isRecord(file) || !Array.isArray(file.people)) return 0;
+    people = file.people;
+    for (i = 0; i < people.length; i++) {
+      person = people[i];
+      if (!isRecord(person) || person.deleted === true) continue;
+      cadence = finiteNumber(person.cadenceDays);
+      if (cadence == null || cadence <= 0) cadence = 21;
+      last = dayStamp(person.lastTalked) || dayStamp(person.metOn);
+      if (!last) {
+        n += 1;
+        continue;
+      }
+      days = daysLeft(last, today);
+      if (days != null && days > cadence) n += 1;
+    }
+    return n;
+  }
+
+  function peopleTile(sources, today) {
+    var people;
+    var n = 0;
+    var due;
+    var i;
+    if (!sources || sources.peopleError || !isRecord(sources.people) || !Array.isArray(sources.people.people)) {
+      return TILE_FALLBACK.people;
+    }
+    people = sources.people.people;
+    for (i = 0; i < people.length; i++) {
+      if (isRecord(people[i]) && people[i].deleted !== true) n += 1;
+    }
+    due = peopleDueCount(sources.people, today);
+    if (due > 0) return due + " due";
+    return n + " contacts";
   }
 
   function tileCounts(sources, report, today) {
     var items = report && Array.isArray(report.items) ? report.items : [];
-    return {
+    var counts = {
       journal: journalTile(sources, items),
+      music: musicTile(sources),
+      speaking: speakingTile(sources, today),
       study: cardsTile(sources, items, "wiki", "wikiError", today),
       health: healthTile(sources, items, today),
       career: careerTile(sources),
       mandarin: cardsTile(sources, items, "chinese", "chineseError", today),
       referee: refereeTile(sources, today),
       "wiki-insights": wikiInsightsTile(sources, today),
+      notes: notesTile(sources, today),
+      "swipe-jobs": jobsTile(sources),
+      interview: interviewTile(sources),
+      skills: skillsTile(sources),
+      compass: compassTile(sources, today),
+      people: peopleTile(sources, today),
     };
+    Object.keys(TILE_FALLBACK).forEach(function (key) {
+      counts[key] = cleanTile(counts[key], TILE_FALLBACK[key]);
+    });
+    return counts;
+  }
+
+  function fallbackTiles() {
+    var out = {};
+    Object.keys(TILE_FALLBACK).forEach(function (key) {
+      out[key] = TILE_FALLBACK[key];
+    });
+    return out;
   }
 
   function neutralTiles() {
-    return {
-      journal: "—",
-      study: "—",
-      health: "—",
-      career: "—",
-      mandarin: "—",
-      referee: "—",
-    };
+    return fallbackTiles();
   }
 
   function el(tag, className, text) {
@@ -1223,8 +1687,8 @@
 
   function tileCountState(value) {
     var text = value == null ? "" : String(value).trim();
-    if (!text || text === "—" || text === "Open") return "muted";
-    if (text === "✓") return "done";
+    if (!text || text === "—" || /^open$/i.test(text) || MUTED_TILES[text]) return "muted";
+    if (text === "✓" || text === "✓ today" || text === "Rest day" || text === "Caught up") return "done";
     return "active";
   }
 
@@ -1242,7 +1706,7 @@
       key = node.getAttribute("data-tile");
       slot = node.querySelector(".tile-count");
       if (!slot || !Object.prototype.hasOwnProperty.call(counts, key)) continue;
-      value = counts[key];
+      value = cleanTile(counts[key], TILE_FALLBACK[key] || counts[key]);
       slot.textContent = value;
       slot.setAttribute("data-count-state", tileCountState(value));
     }
@@ -1301,6 +1765,10 @@
 
   var SPEAKING_INDEX_URL = "https://dong-xuyong.github.io/speaking-analysis/data/index.json";
   var SPEAKING_REPS_URL = "https://dong-xuyong.github.io/speaking-analysis/data/reps.json";
+  var MUSIC_CATALOG_URL = "music/data/music.json";
+  var SPEAKING_CARDS_URL = "audio-flashcards/data/index.json";
+  var JOBS_PUBLIC_URL = "https://dong-xuyong.github.io/job-hunt/swipe/data/latest.json";
+  var FETCH_TIMEOUT_MS = 8000;
 
   function readSpeakingMark(today) {
     try {
@@ -1311,12 +1779,47 @@
     }
   }
 
-  function fetchSpeakingPublic() {
+  function readMusicFavorites() {
+    try {
+      if (!root.localStorage) return null;
+      return JSON.parse(root.localStorage.getItem("music-favorites") || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        resolve(null);
+      }, ms || FETCH_TIMEOUT_MS);
+      Promise.resolve(promise).then(
+        function (value) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(value);
+        },
+        function () {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          resolve(null);
+        }
+      );
+    });
+  }
+
+  function fetchPublicJson(url) {
     var fetchFn = root.fetch;
-    function one(url) {
-      var busted = url + "?t=" + Date.now();
-      if (typeof fetchFn !== "function") return Promise.resolve(null);
-      return fetchFn(busted, { cache: "no-store" }).then(
+    var busted;
+    if (typeof fetchFn !== "function" || !url) return Promise.resolve(null);
+    busted = url + (url.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+    return withTimeout(
+      fetchFn(busted, { cache: "no-store" }).then(
         function (res) {
           if (!res || !res.ok) return null;
           return res.json().catch(function () {
@@ -1326,9 +1829,64 @@
         function () {
           return null;
         }
-      );
+      ),
+      FETCH_TIMEOUT_MS
+    );
+  }
+
+  function fetchGhContents(cfg, repo, path) {
+    var fetchFn = root.fetch;
+    var encoded;
+    if (!cfg || !cfg.token || typeof fetchFn !== "function") return Promise.resolve(null);
+    encoded = String(path || "")
+      .split("/")
+      .map(function (part) {
+        return encodeURIComponent(part);
+      })
+      .join("/");
+    return withTimeout(
+      fetchFn("https://api.github.com/repos/" + repo + "/contents/" + encoded, {
+        cache: "no-store",
+        headers: {
+          Authorization: "Bearer " + cfg.token,
+          Accept: "application/vnd.github.raw",
+        },
+      }).then(
+        function (res) {
+          if (!res || !res.ok) return null;
+          return res.json().catch(function () {
+            return null;
+          });
+        },
+        function () {
+          return null;
+        }
+      ),
+      FETCH_TIMEOUT_MS
+    );
+  }
+
+  function fetchSyncJson(cfg, appId) {
+    if (!cfg || !root.GhSync || typeof root.GhSync.fetchJson !== "function") {
+      return Promise.resolve({ data: null, error: true });
     }
-    return Promise.all([one(SPEAKING_INDEX_URL), one(SPEAKING_REPS_URL)]).then(
+    return withTimeout(
+      root.GhSync.fetchJson(cfg, appId).then(
+        function (data) {
+          return { data: data, error: false };
+        },
+        function () {
+          return { data: null, error: true };
+        }
+      ),
+      FETCH_TIMEOUT_MS
+    ).then(function (result) {
+      return result || { data: null, error: true };
+    });
+  }
+
+  function fetchSpeakingPublic() {
+    return Promise.all([fetchPublicJson(SPEAKING_INDEX_URL), fetchPublicJson(SPEAKING_REPS_URL)]).then(
       function (pair) {
         return {
           key: "speakingPublic",
@@ -1342,88 +1900,161 @@
     );
   }
 
+  function applyFetchResult(sources, result) {
+    if (!result || !result.key) return;
+    sources[result.key] = result.data;
+    if (result.key === "speakingPublic") {
+      if (result.data && result.data.catalog) sources.speakingCatalog = result.data.catalog;
+      if (result.data && result.data.practice) sources.speakingPractice = result.data.practice;
+      return;
+    }
+    if (result.key === "speakingPrivate") {
+      if (result.data && result.data.catalog) sources.speakingCatalog = result.data.catalog;
+      if (result.data && result.data.practice) sources.speakingPractice = result.data.practice;
+      return;
+    }
+    if (result.key === "jobsPublic") {
+      if (!sources.jobsFeed && result.data) sources.jobsFeed = result.data;
+      return;
+    }
+    if (result.key === "jobsPrivate") {
+      if (result.data) sources.jobsFeed = result.data;
+      sources.jobsError = !sources.jobsFeed;
+      return;
+    }
+    if (result.key === "jobsState") {
+      sources.jobsState = result.data;
+      return;
+    }
+    if (result.key === "referee") {
+      sources.refereeError = result.error;
+      return;
+    }
+    if (result.key === "career") {
+      sources.careerError = result.error;
+      return;
+    }
+    if (result.key === "wikiInsights") {
+      sources.wikiInsightsError = result.error;
+      return;
+    }
+    if (result.key === "journal") sources.journalError = result.error;
+    if (result.key === "nutrition") sources.nutritionError = result.error;
+    if (result.key === "streetlifting") sources.streetError = result.error;
+    if (result.key === "wiki") sources.wikiError = result.error;
+    if (result.key === "chinese") sources.chineseError = result.error;
+    if (result.key === "piano") sources.pianoError = result.error;
+    if (result.key === "notes") sources.notesError = result.error;
+    if (result.key === "interview") sources.interviewError = result.error;
+    if (result.key === "skills") sources.skillsError = result.error;
+    if (result.key === "compass") sources.compassError = result.error;
+    if (result.key === "people") sources.peopleError = result.error;
+    if (result.key === "music") sources.musicError = result.error || !result.data;
+    if (result.key === "speakingCards") sources.speakingCards = result.data;
+  }
+
+  function paintTiles(sources, today, hour) {
+    var report = missingItems(sources, today, hour);
+    renderJournal(sources.journalError ? JOURNAL_CARD_EMPTY : journalCardText(sources.journal, today));
+    renderTiles(tileCounts(sources, report, today));
+  }
+
   function loadToday(today) {
     var cfg = root.GhSync && root.GhSync.readConfig ? root.GhSync.readConfig() : null;
     var speakingMark = readSpeakingMark(today);
     var hour = lisbonHour(new Date());
+    var sources = {
+      speakingMark: speakingMark,
+      musicFavorites: readMusicFavorites(),
+    };
+    var jobs = [];
     var names;
-    var jobs;
     renderYearReviewStrip(cachedYearReview(), today);
-    if (!cfg) {
-      renderJournal(JOURNAL_CARD_EMPTY);
-      renderTiles(neutralTiles());
-      renderWeather("");
-      return;
-    }
-
     renderJournal(JOURNAL_CARD_EMPTY);
-    loadBriefWeather(cfg, today);
+    renderTiles(fallbackTiles());
+    if (!cfg) renderWeather("");
+    else loadBriefWeather(cfg, today);
 
-    root.GhSync.fetchJson(cfg, "year-review").then(
-      function (data) {
+    jobs.push(
+      fetchPublicJson(MUSIC_CATALOG_URL).then(function (data) {
+        return { key: "music", data: data, error: !data };
+      })
+    );
+    jobs.push(
+      fetchPublicJson(SPEAKING_CARDS_URL).then(function (data) {
+        return { key: "speakingCards", data: data, error: !data };
+      })
+    );
+    jobs.push(
+      fetchPublicJson(JOBS_PUBLIC_URL).then(function (data) {
+        return { key: "jobsPublic", data: data, error: !data };
+      })
+    );
+    jobs.push(fetchSpeakingPublic());
+
+    if (cfg) {
+      withTimeout(root.GhSync.fetchJson(cfg, "year-review"), FETCH_TIMEOUT_MS).then(function (data) {
+        if (!data) return;
         renderYearReviewStrip(data, today);
         try {
           if (root.localStorage) root.localStorage.setItem(YEAR_REVIEW_CACHE_KEY, JSON.stringify(data));
         } catch (ignore) {}
-      },
-      function () {}
-    );
-
-    names = [
-      ["journal", "journal"],
-      ["nutrition", "nutrition"],
-      ["streetlifting", "streetlifting"],
-      ["wiki", "wiki-flashcards"],
-      ["wikiInsights", "wiki-insights-agent"],
-      ["chinese", "chinese-library"],
-      ["piano", "piano"],
-      ["referee", "referee-games"],
-      ["career", "career"],
-    ];
-
-    jobs = names.map(function (pair) {
-      return root.GhSync.fetchJson(cfg, pair[1]).then(
-        function (data) {
-          return { key: pair[0], data: data, error: false };
-        },
-        function () {
-          return { key: pair[0], data: null, error: true };
-        }
-      );
-    });
-    jobs.push(fetchSpeakingPublic());
-
-    Promise.all(jobs).then(function (results) {
-      var sources = { speakingMark: speakingMark };
-      var report;
-      results.forEach(function (result) {
-        sources[result.key] = result.data;
-        if (result.key === "speakingPublic") {
-          sources.speakingCatalog = result.data && result.data.catalog;
-          sources.speakingPractice = result.data && result.data.practice;
-          return;
-        }
-        if (result.key === "referee") return;
-        // A failed career read must not mark the other checks unknown.
-        if (result.key === "career") {
-          sources.careerError = result.error;
-          return;
-        }
-        // A failed wiki-insights read leaves that tile on Open.
-        if (result.key === "wikiInsights") {
-          sources.wikiInsightsError = result.error;
-          return;
-        }
-        if (result.key === "journal") sources.journalError = result.error;
-        if (result.key === "nutrition") sources.nutritionError = result.error;
-        if (result.key === "streetlifting") sources.streetError = result.error;
-        if (result.key === "wiki") sources.wikiError = result.error;
-        if (result.key === "chinese") sources.chineseError = result.error;
-        if (result.key === "piano") sources.pianoError = result.error;
       });
-      report = missingItems(sources, today, hour);
-      renderJournal(sources.journalError ? JOURNAL_CARD_EMPTY : journalCardText(sources.journal, today));
-      renderTiles(tileCounts(sources, report, today));
+
+      names = [
+        ["journal", "journal"],
+        ["nutrition", "nutrition"],
+        ["streetlifting", "streetlifting"],
+        ["wiki", "wiki-flashcards"],
+        ["wikiInsights", "wiki-insights-agent"],
+        ["chinese", "chinese-library"],
+        ["piano", "piano"],
+        ["referee", "referee-games"],
+        ["career", "career"],
+        ["notes", "notes"],
+        ["interview", "interview"],
+        ["skills", "skills"],
+        ["compass", "compass"],
+        ["people", "people"],
+      ];
+
+      names.forEach(function (pair) {
+        jobs.push(
+          fetchSyncJson(cfg, pair[1]).then(function (result) {
+            return { key: pair[0], data: result.data, error: result.error };
+          })
+        );
+      });
+
+      jobs.push(
+        Promise.all([
+          fetchGhContents(cfg, "Dong-Xuyong/speaking-data", "data/index.json"),
+          fetchGhContents(cfg, "Dong-Xuyong/speaking-data", "data/reps.json"),
+        ]).then(function (pair) {
+          return { key: "speakingPrivate", data: { catalog: pair[0], practice: pair[1] }, error: false };
+        })
+      );
+      jobs.push(
+        fetchGhContents(cfg, cfg.repo || "Dong-Xuyong/progress-sync", "jobs-swipe/latest.json").then(function (data) {
+          return { key: "jobsPrivate", data: data, error: !data };
+        })
+      );
+      jobs.push(
+        fetchGhContents(cfg, cfg.repo || "Dong-Xuyong/progress-sync", "jobs-swipe/state.json").then(function (data) {
+          return { key: "jobsState", data: data, error: !data };
+        })
+      );
+    }
+
+    jobs.forEach(function (job) {
+      job.then(function (result) {
+        applyFetchResult(sources, result);
+        paintTiles(sources, today, hour);
+      });
+    });
+
+    Promise.all(jobs).then(function () {
+      paintTiles(sources, today, hour);
     });
   }
 
@@ -1555,6 +2186,16 @@
     careerActive: careerActive,
     tileCounts: tileCounts,
     tileCountState: tileCountState,
+    fallbackTiles: fallbackTiles,
+    musicTile: musicTile,
+    speakingTile: speakingTile,
+    notesTile: notesTile,
+    jobsTile: jobsTile,
+    interviewTile: interviewTile,
+    skillsTile: skillsTile,
+    compassTile: compassTile,
+    peopleTile: peopleTile,
+    TILE_FALLBACK: TILE_FALLBACK,
     alertHeadline: alertHeadline,
     rowVisual: rowVisual,
     yearReviewStrip: yearReviewStrip,
