@@ -18,7 +18,7 @@ Array of entries.
 | bpm | number or null |
 | genre | string[] |
 | mood | string[] |
-| use | `driving`, `gym`, `focus`, `rest`; imported tracks may also use `workout`, `karaoke`, `party` |
+| use | multi-label array from `driving`, `gym`, `focus`, `rest`, `workout`, `karaoke`, `party` |
 | energy | `low`, `medium`, `high`, or `null` when unknown |
 | playlists | string[], optional. YouTube Music playlist names the track came from (`Liked` = liked music). Drives the Playlist chip group |
 | lrclibId | number, optional. LRCLIB record id for the song's lyrics, found by a batch lookup. The lyrics text itself is never stored in the repo |

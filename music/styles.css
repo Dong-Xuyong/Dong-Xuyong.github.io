@@ -184,8 +184,45 @@ body {
 
 .chip {
   min-height: 2.5rem;
-  padding: 0 0.9rem;
+  padding: 0 0.68rem 0 0.85rem;
   font-size: 0.82rem;
+  gap: 0.4rem;
+}
+
+.chip-label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.chip-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4em;
+  padding: 0.1rem 0.42rem;
+  border-radius: var(--pill-radius);
+  background: hsl(var(--secondary));
+  color: hsl(var(--muted-foreground));
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.chip:hover .chip-count {
+  background: hsl(var(--background));
+}
+
+.chip.is-on .chip-count,
+.chip[aria-pressed="true"] .chip-count {
+  background: color-mix(in srgb, var(--app-accent) 18%, transparent);
+  color: var(--app-accent);
+}
+
+html.dark .chip.is-on .chip-count,
+html.dark .chip[aria-pressed="true"] .chip-count {
+  background: color-mix(in srgb, var(--app-accent) 24%, transparent);
+  color: #93c5fd;
 }
 
 .group-label {
