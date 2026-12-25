@@ -1,34 +1,39 @@
 /**
- * Read-only Compass -> Speaking bridge for /audio-flashcards/.
+ * Read-only Compass & Interview -> Speaking bridge for /audio-flashcards/.
  * Reads progress-sync/compass.json (strictly GET / read-only; never writes to compass.json),
- * builds the live "Compass Speaking" queue/deck with pinnedPromptId first,
- * parses ?source=compass&promptId=...&prompt=... deep links with graceful fallback,
- * and normalizes compassQuestion + reflectionQuestion for Daily Speaking reps.
+ * normalizes active speakingPrompts[] with pinnedPromptId first,
+ * parses ?source=compass&promptId=...&prompt=... AND ?source=interview&prompt=... deep links
+ * with graceful fallback, and normalizes compassQuestion + reflectionQuestion for Daily reps.
  */
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
-  else root.CompassBridge = api;
+  root.CompassBridge = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
   var DECK_SLUG = "compass-speaking";
   var DECK_TITLE = "Compass Speaking";
+  var INTERVIEW_SLUG = "interview-speaking";
+  var INTERVIEW_TITLE = "Interview Prep";
   var DEFAULT_ANSWER =
-    "Speak for 60 seconds: lead with your point, back it with one concrete example, and land the last sentence cleanly.";
+    "Speak for 60 seconds: lead with your point, back it with one concrete example, drop your ending pitch, and pause one beat at the end.";
+  var INTERVIEW_CUE =
+    "Lead with your headline in one crisp sentence, ground it in one concrete example, slow down on the key number or decision, and land downward.";
 
   function cleanText(value) {
     return typeof value === "string" ? value.trim() : "";
   }
 
-  function hashSlug(text) {
+  function hashSlug(text, prefix) {
     var s = cleanText(text);
+    var p = cleanText(prefix) || "compass";
     var h = 2166136261;
     for (var i = 0; i < s.length; i++) {
       h ^= s.charCodeAt(i);
       h = Math.imul(h, 16777619);
     }
-    return "compass-" + (h >>> 0).toString(36);
+    return p + "-" + (h >>> 0).toString(36);
   }
 
   function promptToCard(item, idx, pinnedId) {
@@ -45,12 +50,17 @@
     var isPinned = !!(pinnedId && id === pinnedId);
     return {
       id: id,
+      sourceType: "compass",
+      prompt: prompt,
       question: prompt,
+      context: context || DEFAULT_ANSWER,
       answer: context || DEFAULT_ANSWER,
+      category: category || "Compass",
       domain: category || "Compass",
       deckSlug: DECK_SLUG,
       deckTitle: DECK_TITLE,
       pinned: isPinned,
+      tags: tags,
       compass: {
         id: id,
         goalId: cleanText(item.goalId),
@@ -119,37 +129,86 @@
       return null;
     }
     var source = cleanText(params.get("source")).toLowerCase();
-    if (source !== "compass") return null;
+    if (source !== "compass" && source !== "interview") return null;
+    var promptId = cleanText(params.get("promptId"));
+    var prompt = cleanText(params.get("prompt"));
+    var title = cleanText(params.get("title"));
+    var category = cleanText(params.get("category"));
+    var context = cleanText(params.get("context"));
+    if (source === "interview" && !prompt && !title) return null;
     return {
-      isCompass: true,
-      promptId: cleanText(params.get("promptId")),
-      prompt: cleanText(params.get("prompt")),
-      category: cleanText(params.get("category")),
-      context: cleanText(params.get("context")),
+      source: source,
+      isCompass: source === "compass",
+      isInterview: source === "interview",
+      promptId: promptId,
+      prompt: prompt,
+      title: title,
+      category: category,
+      context: context,
     };
   }
 
-  function resolveDeepLinkCard(deepLink, compassDeck) {
-    if (!deepLink || !deepLink.isCompass) return null;
-    var cards = compassDeck && Array.isArray(compassDeck.cards) ? compassDeck.cards : [];
+  function extractCards(compassDataOrDeck) {
+    if (!compassDataOrDeck || typeof compassDataOrDeck !== "object") return [];
+    if (Array.isArray(compassDataOrDeck)) return compassDataOrDeck;
+    if (Array.isArray(compassDataOrDeck.cards)) return compassDataOrDeck.cards;
+    if (Array.isArray(compassDataOrDeck.speakingPrompts)) return normalizePrompts(compassDataOrDeck);
+    return [];
+  }
+
+  function resolveDeepLinkPrompt(deepLink, compassDataOrDeck) {
+    if (!deepLink || typeof deepLink !== "object") return null;
+    if (deepLink.isInterview || deepLink.source === "interview") {
+      var text = cleanText(deepLink.prompt) || cleanText(deepLink.title);
+      if (!text) return null;
+      var id = cleanText(deepLink.promptId) || hashSlug(text, "interview");
+      var cat = cleanText(deepLink.category) || INTERVIEW_TITLE;
+      var cue = cleanText(deepLink.context) || INTERVIEW_CUE;
+      return {
+        id: id,
+        sourceType: "interview",
+        title: cleanText(deepLink.title),
+        prompt: text,
+        question: text,
+        context: cue,
+        answer: cue,
+        category: cat,
+        domain: cat,
+        deckSlug: INTERVIEW_SLUG,
+        deckTitle: INTERVIEW_TITLE,
+        pinned: false,
+        tags: [],
+        source: { videoTitle: INTERVIEW_TITLE },
+      };
+    }
+
+    if (!deepLink.isCompass && deepLink.source !== "compass") return null;
+    var cards = extractCards(compassDataOrDeck);
     if (deepLink.promptId) {
       for (var i = 0; i < cards.length; i++) {
         if (cards[i].id === deepLink.promptId) return cards[i];
       }
     }
     if (deepLink.prompt) {
-      var id = deepLink.promptId || hashSlug(deepLink.prompt);
+      var cid = deepLink.promptId || hashSlug(deepLink.prompt, "compass");
       var category = deepLink.category || "Compass";
+      var ctx = deepLink.context || DEFAULT_ANSWER;
       return {
-        id: id,
+        id: cid,
+        sourceType: "compass",
+        title: cleanText(deepLink.title),
+        prompt: deepLink.prompt,
         question: deepLink.prompt,
-        answer: deepLink.context || DEFAULT_ANSWER,
+        context: ctx,
+        answer: ctx,
+        category: category,
         domain: category,
         deckSlug: DECK_SLUG,
         deckTitle: DECK_TITLE,
         pinned: false,
+        tags: [],
         compass: {
-          id: id,
+          id: cid,
           goalId: "",
           category: deepLink.category || "",
           tags: [],
@@ -162,6 +221,10 @@
       };
     }
     return cards.length ? cards[0] : null;
+  }
+
+  function resolveDeepLinkCard(deepLink, compassDeck) {
+    return resolveDeepLinkPrompt(deepLink, compassDeck);
   }
 
   function normalizeRepQuestions(rep) {
@@ -181,7 +244,7 @@
       var ct = cleanText(rep.compassQuestion.text || rep.compassQuestion.prompt);
       if (ct) {
         compass = {
-          id: cleanText(rep.compassQuestion.id) || hashSlug(ct),
+          id: cleanText(rep.compassQuestion.id) || hashSlug(ct, "compass"),
           text: ct,
           category: cleanText(rep.compassQuestion.category),
         };
@@ -189,7 +252,7 @@
     } else if (typeof rep.compassQuestion === "string" && rep.compassQuestion.trim()) {
       var cs = rep.compassQuestion.trim();
       compass = {
-        id: hashSlug(cs),
+        id: hashSlug(cs, "compass"),
         text: cs,
         category: "",
       };
@@ -265,9 +328,14 @@
   return {
     DECK_SLUG: DECK_SLUG,
     DECK_TITLE: DECK_TITLE,
+    INTERVIEW_SLUG: INTERVIEW_SLUG,
+    INTERVIEW_TITLE: INTERVIEW_TITLE,
+    DEFAULT_ANSWER: DEFAULT_ANSWER,
+    INTERVIEW_CUE: INTERVIEW_CUE,
     normalizePrompts: normalizePrompts,
     buildDeck: buildDeck,
     parseDeepLink: parseDeepLink,
+    resolveDeepLinkPrompt: resolveDeepLinkPrompt,
     resolveDeepLinkCard: resolveDeepLinkCard,
     normalizeRepQuestions: normalizeRepQuestions,
     buildDeepLinkHref: buildDeepLinkHref,

@@ -1,7 +1,7 @@
 /**
- * Full-screen karaoke overlay for Audio Cards and Speaking sessions.
- * Equal 44px circular controls, segmented transcript toggle, scrubber,
- * active line/word highlighting, tap-any-line-to-seek, light + dark themes.
+ * Full-screen karaoke overlay for Speaking sessions.
+ * Equal 44px circular controls, segmented transcript toggle (My transcript | Perfect version),
+ * scrubber, active line/word highlighting, tap-any-line-to-seek, light + dark themes.
  */
 (function () {
   "use strict";
@@ -384,115 +384,6 @@
     document.body.classList.remove("karaoke-open");
   }
 
-  function speechSupported() {
-    return !!(window.speechSynthesis && typeof window.SpeechSynthesisUtterance === "function");
-  }
-
-  function pickVoice() {
-    if (!speechSupported() || !window.CardOverlay) return null;
-    return window.CardOverlay.pickVoice(window.speechSynthesis.getVoices());
-  }
-
-  function createSpeech(getLines, getSpeed) {
-    var playing = false;
-    var offset = 0;
-    var origin = 0;
-    var token = 0;
-    function time() {
-      if (!playing) return offset;
-      return offset + ((performance.now() - origin) / 1000) * (getSpeed() || 1);
-    }
-    function stopUtter() {
-      token += 1;
-      if (!speechSupported()) return;
-      try { window.speechSynthesis.cancel(); } catch (err) { /* already quiet */ }
-    }
-    function speakFrom(at) {
-      var lines = getLines();
-      var idx = window.Karaoke.activeLineIndex(lines, at);
-      var my = ++token;
-      var line;
-      var words;
-      var startWord = 0;
-      var text;
-      var utter;
-      var voice;
-      if (idx < 0) idx = 0;
-      line = lines[idx];
-      if (!line) {
-        playing = false;
-        return;
-      }
-      words = window.Karaoke.wordsForLine(line);
-      words.forEach(function (word, i) {
-        if (word.end <= at + 0.02) startWord = i + 1;
-      });
-      text = window.Karaoke.stripForSpeech(line.speak || line.text || "");
-      if (startWord > 0) {
-        var parts = text.match(/\S+/g) || [];
-        text = parts.slice(startWord).join(" ");
-      }
-      if (!text) {
-        if (idx + 1 < lines.length) speakFrom(lines[idx + 1].start);
-        else playing = false;
-        return;
-      }
-      offset = at;
-      origin = performance.now();
-      if (!speechSupported()) return;
-      utter = new SpeechSynthesisUtterance(text);
-      utter.rate = (window.Karaoke.SPEECH_RATE || 0.95) * (getSpeed() || 1);
-      utter.lang = "en-US";
-      voice = pickVoice();
-      if (voice) {
-        utter.voice = voice;
-        if (voice.lang) utter.lang = voice.lang;
-      }
-      utter.onboundary = function (event) {
-        if (my !== token) return;
-        if (event.name && event.name !== "word") return;
-        var spoken = text.slice(0, event.charIndex || 0);
-        var n = (spoken.match(/\S+/g) || []).length;
-        var word = words[startWord + n];
-        if (!word) return;
-        offset = word.start;
-        origin = performance.now();
-      };
-      utter.onend = function () {
-        if (my !== token || !playing) return;
-        if (idx + 1 < lines.length) speakFrom(lines[idx + 1].start);
-        else {
-          playing = false;
-          offset = line.end;
-        }
-      };
-      try { window.speechSynthesis.speak(utter); } catch (err) { /* timer still moves the highlight */ }
-    }
-    return {
-      time: time,
-      play: function () {
-        playing = true;
-        origin = performance.now();
-        speakFrom(offset);
-      },
-      pause: function () {
-        offset = time();
-        playing = false;
-        stopUtter();
-      },
-      seek: function (at) {
-        offset = at;
-        origin = performance.now();
-        if (playing) speakFrom(at);
-      },
-      stop: function () {
-        playing = false;
-        stopUtter();
-      },
-      playing: function () { return playing; },
-    };
-  }
-
   function createAudio(audio, getSpeed) {
     var playing = false;
     var fallback = 0;
@@ -537,93 +428,6 @@
         try { audio.pause(); } catch (err) { /* noop */ }
       },
       playing: function () { return playing; },
-    };
-  }
-
-  function cardApi(opts) {
-    var speed = 1;
-    var revealed = !!opts.revealed;
-    var card = opts.card;
-    var row = opts.row || null;
-    var engine;
-    function lines() {
-      return window.Karaoke.cardLines(card, row, { revealed: revealed, rate: window.Karaoke.SPEECH_RATE });
-    }
-    engine = createSpeech(lines, function () { return speed; });
-    function paintFoot(el) {
-      el.textContent = "";
-      if (!revealed) {
-        var reveal = document.createElement("button");
-        reveal.type = "button";
-        reveal.className = "karaoke-go";
-        reveal.textContent = "Reveal answer";
-        reveal.addEventListener("click", function () {
-          revealed = true;
-          if (opts.onReveal) opts.onReveal();
-          var next = lines();
-          var answer = next.filter(function (line) { return line.label === "Answer"; })[0];
-          renderLines();
-          paintTitle();
-          engine.seek(answer ? answer.start : 0);
-          engine.play();
-          paintFoot(el);
-        });
-        el.appendChild(reveal);
-        return;
-      }
-      ["good", "known"].forEach(function (which) {
-        var button = document.createElement("button");
-        button.type = "button";
-        button.className = "karaoke-go " + which;
-        button.textContent = which === "good" ? "Good" : "Mark as known";
-        button.addEventListener("click", function () {
-          if (opts.onRate) opts.onRate(which);
-        });
-        el.appendChild(button);
-      });
-    }
-    return {
-      kind: "card",
-      hasSource: false,
-      lines: lines,
-      title: function () {
-        var emoji = row && row.emoji ? row.emoji + "  " : "";
-        return emoji + (card && card.question ? card.question : "Card");
-      },
-      getTime: function () { return engine.time(); },
-      seek: function (t) { engine.seek(t); },
-      play: function () { engine.play(); },
-      pause: function () { engine.pause(); },
-      playing: function () { return engine.playing(); },
-      rate: function () { return speed; },
-      setRate: function (value) {
-        if (SPEEDS.indexOf(value) === -1) return;
-        speed = value;
-        engine.pause();
-        engine.play();
-      },
-      stop: function () { engine.stop(); },
-      footer: paintFoot,
-      showCard: function (nextCard, nextRow, nextRevealed) {
-        card = nextCard;
-        row = nextRow || null;
-        revealed = !!nextRevealed;
-        speed = speed || 1;
-        renderLines();
-        paintTitle();
-        engine.seek(0);
-        engine.play();
-        paintFoot($("karaoke-foot"));
-      },
-      onStep: function (dir, idx, line) {
-        var all = lines();
-        if (dir > 0 && idx === all.length - 1 && line && engine.time() >= line.end - 0.05 && !revealed) {
-          var revealBtn = document.querySelector("#karaoke-foot .karaoke-go");
-          if (revealBtn) revealBtn.click();
-          return;
-        }
-        engine.seek(line.start);
-      },
     };
   }
 
@@ -724,6 +528,7 @@
     if (!current) return;
     event.preventDefault();
     if (window.FilmStudy) window.FilmStudy.close();
+    if (window.TeleprompterView) window.TeleprompterView.close(true);
     window.KaraokeView.openSession(current, "mine");
   });
 
@@ -738,19 +543,10 @@
       return !!(ov && !ov.hidden);
     },
     kind: function () { return live ? live.kind : ""; },
-    openCard: function (opts) {
-      var api = cardApi(opts || {});
-      open(api);
-      api.play();
-    },
     openSession: function (session, which) {
       var api = sessionApi(session, which);
       open(api);
       api.play();
-    },
-    showCard: function (card, row, revealed) {
-      if (!live || live.kind !== "card" || !live.showCard) return;
-      live.showCard(card, row, revealed);
     },
   };
 })();

@@ -63,17 +63,6 @@ var html = Karaoke.lineHtml("So um I paused.");
 assert.ok(html.indexOf("is-filler") !== -1);
 assert.ok(html.indexOf("data-w=") !== -1);
 
-var card = Karaoke.cardLines(
-  { question: "What ships? 🚢", answer: "The harness." },
-  { emoji: "🚢", story: "Keep the **harness**.\n\nSecond beat.", takeaway: "Own the weights." },
-  { revealed: true }
-);
-assert.deepStrictEqual(card.map(function (line) { return line.label; }), ["Question", "Answer", "Story", "Story", "Takeaway"]);
-assert.ok(card[0].text.indexOf("🚢") !== -1);
-assert.ok(card[0].speak.indexOf("🚢") === -1);
-var hidden = Karaoke.cardLines({ question: "Only the prompt" }, null, { revealed: false });
-assert.strictEqual(hidden.length, 1);
-
 var scoresOnly = Karaoke.curvesFromScores({ scores: { volume: 3, endingPitch: 2 } }, mine);
 assert.strictEqual(scoresOnly.source, "scores");
 var again = Karaoke.curvesFromScores({ scores: { volume: 3, endingPitch: 2 } }, mine);
@@ -126,12 +115,14 @@ assert.deepStrictEqual(trend.map(function (row) { return row.slug; }), ["demo-re
 assert.ok(trend[1].vocal > trend[0].vocal);
 assert.ok(Karaoke.sparkPath([2, null, 4], 80, 28).indexOf("M") === 0);
 
+// Speaking-first default routing + Scripts tab routing
+assert.strictEqual(Karaoke.appMode(""), "speaking");
+assert.strictEqual(Karaoke.appMode("#"), "speaking");
 assert.strictEqual(Karaoke.appMode("#speak"), "speaking");
 assert.strictEqual(Karaoke.appMode("#speak/session/demo-standup"), "speaking");
-assert.strictEqual(Karaoke.appMode("#/deck/aws-clf-c02"), "cards");
-assert.strictEqual(Karaoke.appMode(""), "cards");
-assert.strictEqual(Karaoke.deckFromLocation("#/deck/aws-clf-c02", ""), "aws-clf-c02");
-assert.strictEqual(Karaoke.deckFromLocation("", "?deck=aws-clf-c02"), "aws-clf-c02");
+assert.strictEqual(Karaoke.appMode("#scripts"), "scripts");
+assert.strictEqual(Karaoke.appMode("#scripts/vocal-pauses-white-space"), "scripts");
+assert.strictEqual(Karaoke.appMode("#/deck/aws-clf-c02"), "speaking");
 
 var demo = Karaoke.demoBundle();
 assert.ok(Array.isArray(demo.index.sessions));
@@ -139,24 +130,36 @@ assert.ok(demo.sessions["demo-standup"].transcript.segments[0].start != null);
 assert.ok(demo.sessions["demo-standup"].perfectVersion);
 assert.ok(Karaoke.audioCandidates(demo.sessions["demo-standup"]).indexOf("audio/demo-standup.mp3") !== -1);
 
+// Speaking-first shell HTML & zero Cards/Decks static invariants
 var appHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 var appJs = fs.readFileSync(path.join(__dirname, "app.js"), "utf8");
-assert.ok(appHtml.indexOf('data-mode="cards"') !== -1);
 assert.ok(appHtml.indexOf('data-mode="speaking"') !== -1);
+assert.ok(appHtml.indexOf('data-mode="scripts"') !== -1);
+assert.strictEqual(appHtml.indexOf('data-mode="cards"'), -1, "Cards switcher must be removed");
+assert.strictEqual(appHtml.indexOf('id="cards-main"'), -1, "Cards main must be removed");
+assert.strictEqual(appHtml.indexOf('id="deck-select"'), -1, "Deck dropdown must be removed");
+assert.strictEqual(appHtml.indexOf('id="goal-ring"'), -1, "Cards goal ring must be removed");
+assert.strictEqual(appHtml.indexOf('id="view-decks"'), -1, "Decks view must be removed");
 assert.ok(appHtml.indexOf('id="speaking-root"') !== -1);
-assert.ok(appHtml.indexOf('id="karaoke-btn"') !== -1);
+assert.ok(appHtml.indexOf('id="scripts-root"') !== -1);
 assert.ok(appHtml.indexOf('dong-topbar nav-glass') !== -1);
-assert.ok(appHtml.indexOf('id="app-title" href="/"') !== -1 || appHtml.indexOf('href="/"') !== -1);
+assert.ok(appHtml.indexOf('href="/"') !== -1);
 assert.ok(appHtml.indexOf('class="af-topbar-title" id="app-title" href="/"') !== -1, "title links back to Hub");
+assert.ok(appHtml.indexOf(">Speaking</a>") !== -1, "clickable title is Speaking");
 assert.strictEqual(appHtml.indexOf("← Hub"), -1, "no separate ← Hub button");
 assert.strictEqual(appHtml.indexOf("af-hub-link"), -1);
+assert.ok(appHtml.indexOf('/dong-ui/theme.css?v=8') !== -1);
+assert.ok(appHtml.indexOf('/dong-ui/theme.js?v=7') !== -1);
+assert.ok(appHtml.indexOf("app.css?v=9") !== -1);
 assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1, "theme toggle lives only in the Hub");
-assert.ok(appJs.indexOf("deckFromLocation") !== -1);
 assert.ok(appJs.indexOf('data-mode') !== -1);
-assert.ok(appJs.indexOf("KaraokeView") !== -1);
+assert.ok(appJs.indexOf("TeleprompterView") !== -1);
 assert.ok(appJs.indexOf("dong-ui-theme") !== -1);
 assert.strictEqual(appJs.indexOf("Math.random"), -1);
 assert.strictEqual(fs.readFileSync(path.join(__dirname, "karaoke.js"), "utf8").indexOf("Math.random"), -1);
+assert.strictEqual(fs.readFileSync(path.join(__dirname, "scripts-core.js"), "utf8").indexOf("Math.random"), -1);
+assert.strictEqual(fs.readFileSync(path.join(__dirname, "voice.js"), "utf8").indexOf("Math.random"), -1);
+assert.strictEqual(fs.readFileSync(path.join(__dirname, "teleprompter.js"), "utf8").indexOf("Math.random"), -1);
 
 assert.strictEqual(Karaoke.formatClock(0), "0:00");
 assert.strictEqual(Karaoke.formatClock(65), "1:05");
@@ -188,11 +191,6 @@ assert.strictEqual(prog.visualTotal, 4);
 assert.strictEqual(prog.visualAvg, 4.5);
 
 var hubHtml = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-assert.strictEqual(hubHtml.indexOf('data-tile="audio"'), -1);
 assert.ok(hubHtml.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
-assert.strictEqual(hubHtml.indexOf('data-tile="aws"'), -1);
-assert.ok(hubHtml.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"') !== -1);
-assert.strictEqual(hubHtml.indexOf("speaking-analysis"), -1);
-assert.strictEqual(hubHtml.indexOf(">Cards<"), -1);
 
 console.log("karaoke.test.js ok");

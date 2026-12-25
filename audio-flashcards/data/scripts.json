@@ -1,0 +1,632 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-23T15:00:00+00:00",
+  "owner": "usopp",
+  "cues": [
+    "[PAUSE]",
+    "[SLOW]",
+    "[EMPHASIZE]",
+    "[DROP PITCH]",
+    "[LOUDER]",
+    "[BREATHE]"
+  ],
+  "categories": [
+    {
+      "id": "vocal-drills",
+      "name": "Vinh Giang Vocal & Delivery",
+      "emoji": "🎙️",
+      "description": "Train one vocal dial at a time: pauses, ending pitch, volume, pace, and cutting fillers."
+    },
+    {
+      "id": "career-genai",
+      "name": "Career & GenAI/RAG",
+      "emoji": "🤖",
+      "description": "Interview pitches and STAR/PREP openings grounded in real facts — zero fabricated metrics."
+    },
+    {
+      "id": "story-social",
+      "name": "Storytelling & Social",
+      "emoji": "🔥",
+      "description": "Warm intros, scene-first stories, and keeping conversations flowing naturally."
+    },
+    {
+      "id": "referee-presence",
+      "name": "Referee & Presence",
+      "emoji": "⚽",
+      "description": "Calm authority on the pitch, de-escalation under heat, and recovering when you blank."
+    }
+  ],
+  "scripts": [
+    {
+      "id": "vocal-pauses-white-space",
+      "categoryId": "vocal-drills",
+      "title": "The 1-Second Pause (White Space)",
+      "lang": "en",
+      "durationSec": 45,
+      "dial": "Pauses",
+      "framework": "Vocal Drill",
+      "coachNote": "Trade every urge to say 'um' for one full silent second. Silence feels long to you, and confident to them.",
+      "lines": [
+        "[BREATHE] Most people rush because silence feels uncomfortable. [PAUSE]",
+        "When you rush, [SLOW] every idea blurs into the next one. [PAUSE]",
+        "Our brains crave [EMPHASIZE] white space. [PAUSE]",
+        "A pause is not a mistake. [DROP PITCH] [PAUSE]",
+        "A pause is a paragraph break [SLOW] for the listener's ear. [PAUSE]",
+        "Every time I feel an 'um' coming, [PAUSE] I close my mouth for one beat. [DROP PITCH] [PAUSE]",
+        "People who pause more are perceived as [EMPHASIZE] more confident, [PAUSE] not less. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: double the length of every [PAUSE]. It'll feel too slow — it's just unfamiliar.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/vocal-pauses-white-space.mp3",
+      "audioDurationSec": 29.74,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 4.879
+        },
+        {
+          "start": 4.879,
+          "end": 9.712
+        },
+        {
+          "start": 9.712,
+          "end": 12.979
+        },
+        {
+          "start": 12.979,
+          "end": 15.261
+        },
+        {
+          "start": 15.261,
+          "end": 19.157
+        },
+        {
+          "start": 19.157,
+          "end": 24.459
+        },
+        {
+          "start": 24.459,
+          "end": 29.683
+        }
+      ]
+    },
+    {
+      "id": "vocal-ending-pitch-full-stop",
+      "categoryId": "vocal-drills",
+      "title": "Drop the Ending Pitch (Kill Uptalk)",
+      "lang": "en",
+      "durationSec": 45,
+      "dial": "Ending pitch",
+      "framework": "Vocal Drill",
+      "coachNote": "Land the last word of every sentence downward, like setting a cup firmly on a table.",
+      "lines": [
+        "[BREATHE] When my voice floats up at the end, I sound like I'm asking permission. [DROP PITCH] [PAUSE]",
+        "Even when I know the answer, uptalk makes me sound unsure. [DROP PITCH] [PAUSE]",
+        "Today, every sentence ends with a [EMPHASIZE] full stop. [DROP PITCH] [PAUSE]",
+        "I am not a bad communicator. [DROP PITCH] [PAUSE]",
+        "I am just upgrading [EMPHASIZE] one habit at a time. [DROP PITCH] [PAUSE]",
+        "Declarative sentences remove the guesswork. [DROP PITCH] [PAUSE]",
+        "[SLOW] Say it like you mean it. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: exaggerate the downward drop on every [DROP PITCH] until it feels slightly too serious.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/vocal-ending-pitch-full-stop.mp3",
+      "audioDurationSec": 23.52,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 5.022
+        },
+        {
+          "start": 5.022,
+          "end": 9.482
+        },
+        {
+          "start": 9.482,
+          "end": 13.274
+        },
+        {
+          "start": 13.274,
+          "end": 15.585
+        },
+        {
+          "start": 15.585,
+          "end": 18.449
+        },
+        {
+          "start": 18.449,
+          "end": 22.236
+        },
+        {
+          "start": 22.236,
+          "end": 23.465
+        }
+      ]
+    },
+    {
+      "id": "vocal-volume-and-pace",
+      "categoryId": "vocal-drills",
+      "title": "Fill the Room: Volume & Pace Contrast",
+      "lang": "en",
+      "durationSec": 50,
+      "dial": "Volume & Pace",
+      "framework": "Vocal Drill",
+      "coachNote": "Not shouting — send your voice to the far wall, then slow down on the key line so it lands.",
+      "lines": [
+        "[BREATHE] [LOUDER] Volume isn't just about being heard. [PAUSE]",
+        "[SLOW] [EMPHASIZE] It's about being felt. [DROP PITCH] [PAUSE]",
+        "When my voice is small, people assume my ideas are small too. [PAUSE]",
+        "[LOUDER] When my voice carries, my conviction carries with it. [DROP PITCH] [PAUSE]",
+        "I don't need to talk fast to sound smart. [PAUSE]",
+        "I move cleanly through the setup, [PAUSE] [SLOW] and I slow right down [EMPHASIZE] on the point that matters. [DROP PITCH] [PAUSE]",
+        "[LOUDER] Full breath. [PAUSE] Open mouth. [PAUSE] Own the space. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: turn your volume up two notches on every [LOUDER] line, without speeding up.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/vocal-volume-and-pace.mp3",
+      "audioDurationSec": 27.43,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 3.385
+        },
+        {
+          "start": 3.385,
+          "end": 5.425
+        },
+        {
+          "start": 5.425,
+          "end": 9.891
+        },
+        {
+          "start": 9.891,
+          "end": 14.298
+        },
+        {
+          "start": 14.298,
+          "end": 17.173
+        },
+        {
+          "start": 17.173,
+          "end": 23.103
+        },
+        {
+          "start": 23.103,
+          "end": 27.371
+        }
+      ]
+    },
+    {
+      "id": "career-tell-me-about-yourself",
+      "categoryId": "career-genai",
+      "title": "60-Second 'Tell Me About Yourself'",
+      "lang": "en",
+      "durationSec": 60,
+      "dial": "Structure (PREP)",
+      "framework": "PREP",
+      "coachNote": "Lead with your identity in one clean line, then walk past → present → future with zero filler.",
+      "lines": [
+        "[BREATHE] [LOUDER] I'm an AI engineer focused on [EMPHASIZE] retrieval, evals, and agents. [DROP PITCH] [PAUSE]",
+        "I care about building LLM systems that don't just sound good, [SLOW] they can prove they got the right answer. [DROP PITCH] [PAUSE]",
+        "In my master's thesis at UMinho, I worked on anomaly detection in grouped telecom time-series data. [PAUSE]",
+        "Because real incident labels were scarce, I used Grammatical Evolution to search aggregation hierarchies and scored candidates with Matrix Profile. [DROP PITCH] [PAUSE]",
+        "That taught me to treat [EMPHASIZE] evaluation as the core of the system, not an afterthought. [DROP PITCH] [PAUSE]",
+        "Right now, I'm designing and building [EMPHASIZE] wiki-search — turning a personal LLM wiki into an evals-first search API on AWS, with hybrid search, citations, and a plain agent loop. [PAUSE]",
+        "[SLOW] Next, I want to join a team shipping production GenAI where retrieval quality and honest evals drive every release. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: hide the screen and say the same 4 beats in your own words — keep every ending pitch down.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/career-tell-me-about-yourself.mp3",
+      "audioDurationSec": 59.23,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 6.088
+        },
+        {
+          "start": 6.088,
+          "end": 13.161
+        },
+        {
+          "start": 13.161,
+          "end": 20.029
+        },
+        {
+          "start": 20.029,
+          "end": 30.464
+        },
+        {
+          "start": 30.464,
+          "end": 36.179
+        },
+        {
+          "start": 36.179,
+          "end": 50.052
+        },
+        {
+          "start": 50.052,
+          "end": 59.171
+        }
+      ]
+    },
+    {
+      "id": "career-thesis-star-opening",
+      "categoryId": "career-genai",
+      "title": "MEGSI Thesis: Label-Free Evaluation (STAR)",
+      "lang": "en",
+      "durationSec": 55,
+      "dial": "Structure (STAR)",
+      "framework": "STAR",
+      "coachNote": "Keep the problem crisp in two lines so the interviewer immediately feels why your method mattered.",
+      "lines": [
+        "[BREATHE] In my thesis, we had real telecom network time-series data with a classic monitoring problem. [PAUSE]",
+        "Look only at the global view, and [EMPHASIZE] local anomalies disappear. [PAUSE]",
+        "Disaggregate everything, and the series become costly and sparse. [DROP PITCH] [PAUSE]",
+        "My task was to find the right aggregation hierarchy [SLOW] without relying on scarce expert labels. [DROP PITCH] [PAUSE]",
+        "So I held the Matrix Profile detector fixed, and used a formal grammar with Grammatical Evolution to search candidate hierarchies. [PAUSE]",
+        "To score each candidate honestly, I injected synthetic anomalies from a VAE-LSTM and used AUC on the discord scores as a label-free fitness signal. [DROP PITCH] [PAUSE]",
+        "[SLOW] The biggest lesson I carry into GenAI work is simple: [PAUSE] [EMPHASIZE] keep the evaluation loop clean, change one variable at a time, and let the signal guide the design. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: cut 10 seconds off your time by pausing cleanly between Situation, Task, Action, and Takeaway.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/career-thesis-star-opening.mp3",
+      "audioDurationSec": 58.42,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 7.615
+        },
+        {
+          "start": 7.615,
+          "end": 12.506
+        },
+        {
+          "start": 12.506,
+          "end": 18.307
+        },
+        {
+          "start": 18.307,
+          "end": 26.126
+        },
+        {
+          "start": 26.126,
+          "end": 34.868
+        },
+        {
+          "start": 34.868,
+          "end": 46.561
+        },
+        {
+          "start": 46.561,
+          "end": 58.357
+        }
+      ]
+    },
+    {
+      "id": "career-evals-agents-pitch",
+      "categoryId": "career-genai",
+      "title": "How I Design RAG Evals & Agents (PREP)",
+      "lang": "en",
+      "durationSec": 50,
+      "dial": "Ending pitch",
+      "framework": "PREP",
+      "coachNote": "Sound like an engineer who owns the trade-offs. Use 'I'm designing' and 'I'd' with full conviction.",
+      "lines": [
+        "[BREATHE] [LOUDER] I treat AI evals like [EMPHASIZE] unit tests, not vibes. [DROP PITCH] [PAUSE]",
+        "If you don't measure your retrieval and your judge, you're just guessing whether a prompt change helped or broke something. [DROP PITCH] [PAUSE]",
+        "For my wiki-search project, I'm designing a golden set that runs before changes ship. [PAUSE]",
+        "Instead of blindly trusting an LLM judge, I'd measure the judge against hand labels first, [SLOW] grade from retrieved receipts with small yes-no checks, and escalate only uncertain cases to a bigger model. [DROP PITCH] [PAUSE]",
+        "On the search path itself, I'd split off a small query-and-rerank step so only top evidence reaches the main agent. [PAUSE]",
+        "[SLOW] Simple loop, grounded receipts, [EMPHASIZE] measurable progress on every change. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: deliver this with zero restarts — once a sentence starts, finish it cleanly.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/career-evals-agents-pitch.mp3",
+      "audioDurationSec": 47.33,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 4.802
+        },
+        {
+          "start": 4.802,
+          "end": 11.433
+        },
+        {
+          "start": 11.433,
+          "end": 17.616
+        },
+        {
+          "start": 17.616,
+          "end": 33.531
+        },
+        {
+          "start": 33.531,
+          "end": 41.699
+        },
+        {
+          "start": 41.699,
+          "end": 47.277
+        }
+      ]
+    },
+    {
+      "id": "social-warm-intro",
+      "categoryId": "story-social",
+      "title": "Warm 20-Second Intro + Easy Hook",
+      "lang": "en",
+      "durationSec": 30,
+      "dial": "Volume & Warmth",
+      "framework": "Conversation STAR",
+      "coachNote": "Smile before the first word — your face is the remote control for warmth in your voice.",
+      "lines": [
+        "[BREATHE] Hey, I'm Dong! [PAUSE]",
+        "I'm based here in Guimarães — wrapping up my master's in AI and building search tools on the side. [PAUSE]",
+        "Outside the screen, I'm usually doing calisthenics, learning piano, or refereeing football on weekends. [DROP PITCH] [PAUSE]",
+        "[SLOW] What about you — [PAUSE] what's been keeping you busy lately, work stuff or something fun outside work? [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: slow down your name and pause half a second after 'Hey, I'm Dong!' so it lands warmly.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/social-warm-intro.mp3",
+      "audioDurationSec": 22.82,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 2.636
+        },
+        {
+          "start": 2.636,
+          "end": 9.371
+        },
+        {
+          "start": 9.371,
+          "end": 16.818
+        },
+        {
+          "start": 16.818,
+          "end": 22.771
+        }
+      ]
+    },
+    {
+      "id": "story-relive-the-moment",
+      "categoryId": "story-social",
+      "title": "Relive, Don't Report (3-Beat Mini-Story)",
+      "lang": "en",
+      "durationSec": 50,
+      "dial": "Relive vs Report",
+      "framework": "Scene → Moment → Takeaway",
+      "coachNote": "Drop the listener straight into the time and place. Present tense makes a story feel alive.",
+      "lines": [
+        "[BREATHE] It's 08:45 in the morning. [PAUSE] Phone is in the other room. [PAUSE]",
+        "I've got a Zara shift later in the afternoon, so I know my whole day depends on these next two hours. [DROP PITCH] [PAUSE]",
+        "I open my thesis, and my brain immediately wants to check ten other things. [PAUSE]",
+        "Instead of fighting the whole chapter, I tell myself: [SLOW] [EMPHASIZE] 'Just finish one small piece you can verify.' [PAUSE]",
+        "Two hours later, I close the laptop — not because everything is done, [PAUSE] but because I actually moved the needle without dragging unfinished stress into my shift. [DROP PITCH] [PAUSE]",
+        "[SLOW] That's what I've learned about discipline: [PAUSE] [EMPHASIZE] shrink the block, protect the start, and leave cleanly. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: change your voice slightly on the quoted line so we hear the shift from narrator to moment.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/story-relive-the-moment.mp3",
+      "audioDurationSec": 42.5,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 5.117
+        },
+        {
+          "start": 5.117,
+          "end": 11.631
+        },
+        {
+          "start": 11.631,
+          "end": 17.399
+        },
+        {
+          "start": 17.399,
+          "end": 24.97
+        },
+        {
+          "start": 24.97,
+          "end": 36.31
+        },
+        {
+          "start": 36.31,
+          "end": 42.456
+        }
+      ]
+    },
+    {
+      "id": "social-bridge-and-keep-going",
+      "categoryId": "story-social",
+      "title": "Keep Conversations Flowing (Bridge + Options)",
+      "lang": "en",
+      "durationSec": 40,
+      "dial": "Pauses",
+      "framework": "Topic Bridging",
+      "coachNote": "Pick one keyword or emotion they just shared, reflect it, and offer two easy paths instead of a heavy open question.",
+      "lines": [
+        "[BREATHE] That sounds like a huge week — [PAUSE] what was the moment it actually clicked for you? [DROP PITCH] [PAUSE]",
+        "Wait, you mentioned you just started that recently. [PAUSE] Was it something you planned for a while, or a spontaneous jump? [DROP PITCH] [PAUSE]",
+        "I love that. [PAUSE] That actually reminds me of something I'm trying right now — [SLOW] getting comfortable looking like a beginner again. [DROP PITCH] [PAUSE]",
+        "If you ever want to trade notes on it, [PAUSE] we can grab a quick coffee this week or just swap messages — whichever's easier. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: after each question line, hold a real 2-second silent pause as if you're waiting for their answer.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/social-bridge-and-keep-going.mp3",
+      "audioDurationSec": 28.75,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 5.288
+        },
+        {
+          "start": 5.288,
+          "end": 13.05
+        },
+        {
+          "start": 13.05,
+          "end": 21.348
+        },
+        {
+          "start": 21.348,
+          "end": 28.694
+        }
+      ]
+    },
+    {
+      "id": "ref-captain-talk-pt",
+      "categoryId": "referee-presence",
+      "title": "Palestra aos Capitães (Pré-Jogo)",
+      "lang": "pt-PT",
+      "durationSec": 35,
+      "dial": "Calm Authority",
+      "framework": "Captain Talk",
+      "coachNote": "Firme mas humano. Frases curtas, tom calmo, sem pressa e sem 'obrigado' — a autoridade está na pausa.",
+      "lines": [
+        "[BREATHE] Boa tarde aos dois. [PAUSE]",
+        "Queremos um bom jogo e respeito dentro de campo. [DROP PITCH] [PAUSE]",
+        "Se houver alguma dúvida, falam comigo os capitães, [SLOW] com calma e sem me rodearem. [DROP PITCH] [PAUSE]",
+        "Eu vou ouvir-vos, [PAUSE] mas a decisão final é minha e o jogo segue. [DROP PITCH] [PAUSE]",
+        "Ajudem-me a manter as equipas focadas na bola. [PAUSE]",
+        "[LOUDER] Bom jogo para os dois. [DROP PITCH]"
+      ],
+      "redoPrompt": "Ronda 2: baixa ligeiramente o ritmo e olha em frente em cada [PAUSE], como se estivesses entre os dois capitães.",
+      "voice": "pt-PT-DuarteNeural",
+      "audioUrl": "audio/scripts/ref-captain-talk-pt.mp3",
+      "audioDurationSec": 20.64,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 2.397
+        },
+        {
+          "start": 2.397,
+          "end": 5.46
+        },
+        {
+          "start": 5.46,
+          "end": 11.197
+        },
+        {
+          "start": 11.197,
+          "end": 16.013
+        },
+        {
+          "start": 16.013,
+          "end": 19.028
+        },
+        {
+          "start": 19.028,
+          "end": 20.568
+        }
+      ]
+    },
+    {
+      "id": "ref-deescalate-heat",
+      "categoryId": "referee-presence",
+      "title": "Pause to De-Escalate Under Heat",
+      "lang": "en",
+      "durationSec": 35,
+      "dial": "Calm Authority",
+      "framework": "Pause → Breathe → Reflect",
+      "coachNote": "Never match someone's speed when they're heated. Drop your pace, drop your pitch, and offer two clear options.",
+      "lines": [
+        "[PAUSE] [BREATHE]",
+        "[SLOW] I hear that you're frustrated with how that played out. [DROP PITCH] [PAUSE]",
+        "Give me one second, and let's handle this clearly. [DROP PITCH] [PAUSE]",
+        "Right now, we have two options. [PAUSE]",
+        "Option A: we reset right here and move forward cleanly. [DROP PITCH] [PAUSE]",
+        "Option B: we pause for a minute and sort out the exact point calmly. [DROP PITCH] [PAUSE]",
+        "[SLOW] Which one works better for you? [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: start with a full 2-second silent breath before saying a single word.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/ref-deescalate-heat.mp3",
+      "audioDurationSec": 22.63,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 1.4
+        },
+        {
+          "start": 1.4,
+          "end": 4.563
+        },
+        {
+          "start": 4.563,
+          "end": 8.194
+        },
+        {
+          "start": 8.194,
+          "end": 10.695
+        },
+        {
+          "start": 10.695,
+          "end": 15.58
+        },
+        {
+          "start": 15.58,
+          "end": 20.985
+        },
+        {
+          "start": 20.985,
+          "end": 22.579
+        }
+      ]
+    },
+    {
+      "id": "presence-reset-when-blank",
+      "categoryId": "referee-presence",
+      "title": "Reset Cleanly When You Lose Your Thread",
+      "lang": "en",
+      "durationSec": 35,
+      "dial": "Restarts & Fillers",
+      "framework": "Pause to Reset",
+      "coachNote": "Freezing just means you care. Don't apologize or restart three times — pause, name the reset, and land the core point.",
+      "lines": [
+        "[PAUSE] [BREATHE]",
+        "[SLOW] Let me pause for one second so I give you the clearest version. [DROP PITCH] [PAUSE]",
+        "The core point is simple. [PAUSE]",
+        "[LOUDER] First, here's what actually happened. [DROP PITCH] [PAUSE]",
+        "Second, here's why it mattered. [DROP PITCH] [PAUSE]",
+        "And third, here's what I'd do next. [DROP PITCH] [PAUSE]",
+        "[SLOW] That's the headline — happy to zoom into whichever part is most useful. [DROP PITCH]"
+      ],
+      "redoPrompt": "Round 2: say the first line like you're completely in control — zero apology in your tone.",
+      "voice": "en-US-AndrewMultilingualNeural",
+      "audioUrl": "audio/scripts/presence-reset-when-blank.mp3",
+      "audioDurationSec": 21.65,
+      "lineTimings": [
+        {
+          "start": 0.0,
+          "end": 1.4
+        },
+        {
+          "start": 1.4,
+          "end": 6.043
+        },
+        {
+          "start": 6.043,
+          "end": 8.213
+        },
+        {
+          "start": 8.213,
+          "end": 10.897
+        },
+        {
+          "start": 10.897,
+          "end": 13.535
+        },
+        {
+          "start": 13.535,
+          "end": 16.612
+        },
+        {
+          "start": 16.612,
+          "end": 21.583
+        }
+      ]
+    }
+  ]
+}

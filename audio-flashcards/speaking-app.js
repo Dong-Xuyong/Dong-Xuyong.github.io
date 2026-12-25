@@ -1,8 +1,9 @@
 /**
- * Speaking Coach Analysis — static SPA shell
- * Hash routes: #/  |  #/session/<slug>
- * Data: data/index.json, data/sessions/<slug>.json
- * Practice state: localStorage key speaking-coach-practice (see coach.js)
+ * Speaking Coach Analysis + Compass Prompts + Focused Speaking Prompt Practice.
+ * Default app view at /audio-flashcards/ (#speak | #speak/session/<slug>).
+ * Data: speaking-data/data/index.json, data/sessions/<slug>.json, data/reps.json.
+ * Read-only Compass prompts come from app.js via setCompassPrompts() (never writes compass.json).
+ * Practice logs write to audio-flashcards.json via window.SpeakingProgress.
  */
 
 (function () {
@@ -10,13 +11,29 @@
 
   const root = document.getElementById("speaking-root");
   const headerMeta = document.getElementById("header-meta");
-  const APP_NAME = "Speaking Coach Analysis";
+  const APP_NAME = "Speaking";
 
   let catalogCache = null;
+  let catalogError = null;
   let detailCache = new Map();
   let loadedSessions = [];
   let homeQuery = "";
   let chartSeriesId = "all";
+
+  let compassPrompts = [];
+  let compassLoaded = false;
+
+  // Focused Speaking Prompt Practice state
+  let activePrompt = null;
+  let promptFromDeepLink = false;
+  let timerPresetSec = 60;
+  let timerRemainingSec = 60;
+  let timerRunning = false;
+  let timerInterval = 0;
+  let promptSpeaking = false;
+  let repSpeakingKey = "";
+  let unmountPromptVoicePicker = null;
+  let unmountRepVoicePicker = null;
 
   const TIER_RANK = { rookie: 1, "pretty good": 2, natural: 3 };
 
@@ -30,10 +47,11 @@
   }
 
   function parseRoute() {
-    const hash = (location.hash || "").replace(/^#/, "");
+    const hash = (location.hash || "").replace(/^#/, "").trim();
+    if (!hash || hash === "speak") return { name: "home" };
     const parts = hash.split("/").filter(Boolean);
-    if (parts[0] !== "speak") return { name: "inactive" };
-    if (parts[1] === "session" && parts[2]) {
+    if (parts[0] === "scripts") return { name: "inactive" };
+    if (parts[0] === "speak" && parts[1] === "session" && parts[2]) {
       return { name: "session", slug: decodeURIComponent(parts[2]) };
     }
     return { name: "home" };
@@ -65,17 +83,11 @@
   }
 
   function setLoading(msg) {
-    root.innerHTML = `<div class="state-panel dx-card">${escapeHtml(msg || "Loading…")}</div>`;
+    root.innerHTML = `<div class="state-panel ui-card dx-card">${escapeHtml(msg || "Loading…")}</div>`;
   }
 
   function setError(msg) {
-    root.innerHTML = `<div class="state-panel error dx-card">${escapeHtml(msg)}</div>`;
-  }
-
-  function statusBadge(status) {
-    const s = (status || "full").toLowerCase();
-    const label = s === "provisional" ? "provisional" : "full";
-    return `<span class="badge ${label}">${escapeHtml(label)}</span>`;
+    root.innerHTML = `<div class="state-panel error ui-card dx-card">${escapeHtml(msg)}</div>`;
   }
 
   function formatDate(iso) {
@@ -105,44 +117,25 @@
     return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
   }
 
+  function formatTimer(sec) {
+    const s = Math.max(0, Math.ceil(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
   function updateHeaderMeta(text) {
     if (headerMeta) headerMeta.textContent = text || "";
   }
 
   function catalogStats(catalog) {
-    const sessions = Array.isArray(catalog.sessions) ? catalog.sessions : [];
-    const count = catalog.sessionCount ?? sessions.length;
+    const sessions = catalog && Array.isArray(catalog.sessions) ? catalog.sessions : [];
+    const count = (catalog && catalog.sessionCount) ?? sessions.length;
     const full = sessions.filter((s) => (s.status || "full").toLowerCase() !== "provisional").length;
-    const gen = catalog.generated
+    const gen = catalog && catalog.generated
       ? new Date(catalog.generated).toLocaleDateString(undefined, { month: "short", day: "numeric" })
       : "—";
     return { sessions, count, full, gen };
-  }
-
-  function renderHero(catalog, lede) {
-    const { count, full, gen } = catalogStats(catalog);
-    return `
-      <section class="learning-hero" aria-labelledby="learning-title">
-        <div class="hero-topline">
-          <span class="eyebrow">Speaking archive</span>
-        </div>
-        <h1 id="learning-title">${escapeHtml(APP_NAME)}</h1>
-        <p>${escapeHtml(lede)}</p>
-        <div class="status-stats">
-          <div>
-            <strong>${count}</strong>
-            <span>Session${count === 1 ? "" : "s"}</span>
-          </div>
-          <div>
-            <strong>${full}</strong>
-            <span>Full</span>
-          </div>
-          <div>
-            <strong>${escapeHtml(gen)}</strong>
-            <span>Updated</span>
-          </div>
-        </div>
-      </section>`;
   }
 
   function sectionHead(eyebrow, title) {
@@ -222,37 +215,6 @@
       </section>`;
   }
 
-  function renderFocus(focusNext) {
-    const items = Array.isArray(focusNext) ? focusNext : [];
-    if (items.length === 0) return "";
-    const lis = items
-      .map((item, i) => {
-        const title = typeof item === "string" ? item : item.title || item.focus || "";
-        const why = typeof item === "object" ? item.why || "" : "";
-        const drill = typeof item === "object" ? item.drill || "" : "";
-        const concepts = typeof item === "object" && Array.isArray(item.concepts) ? item.concepts : [];
-        const chips = concepts
-          .map((c) => `<span class="concept-chip">${escapeHtml(c)}</span>`)
-          .join("");
-        return `
-          <li class="focus-card">
-            <span class="focus-num">${String(i + 1).padStart(2, "0")}</span>
-            <div class="focus-body">
-              <h3>${escapeHtml(title)}</h3>
-              ${why ? `<p class="focus-why">${escapeHtml(why)}</p>` : ""}
-              ${drill ? `<p class="focus-drill">${escapeHtml(drill)}</p>` : ""}
-              ${chips ? `<div class="concept-chips">${chips}</div>` : ""}
-            </div>
-          </li>`;
-      })
-      .join("");
-    return `
-      <section class="focus-block">
-        ${sectionHead("Focus next", "Practice priorities")}
-        <ol class="focus-list">${lis}</ol>
-      </section>`;
-  }
-
   function renderScores(scores) {
     if (!scores) return "";
     const layers = scores.layers || {};
@@ -296,18 +258,6 @@
       </div>`;
   }
 
-  function overallHint(session) {
-    const levels = session.scores?.levels || {};
-    const ranks = Object.values(levels)
-      .map((t) => TIER_RANK[String(t).toLowerCase()] || 0)
-      .filter(Boolean);
-    if (ranks.length === 0) return "";
-    const avg = ranks.reduce((a, b) => a + b, 0) / ranks.length;
-    if (avg < 1.6) return "rookie-leaning";
-    if (avg < 2.4) return "building pretty-good";
-    return "natural-leaning";
-  }
-
   function coachApi() {
     return window.SpeakingCoach || null;
   }
@@ -331,429 +281,6 @@
         <p class="tip-why">${escapeHtml(why)}</p>
         <ul class="tip-cites">${cites}</ul>
       </div>`;
-  }
-
-  function chartSeries(agg) {
-    const Coach = coachApi();
-    const points = agg.timeline.filter((p) => p.date);
-    const series = [
-      {
-        id: "overall",
-        label: "Overall",
-        scale: "score",
-        values: points.map((p) => p.overall),
-      },
-    ];
-    (Coach ? Coach.SKILLS : []).forEach((skill) => {
-      series.push({
-        id: skill.id,
-        label: skill.label,
-        scale: "score",
-        values: points.map((p) => (p.skills ? p.skills[skill.id] : null)),
-      });
-      if (skill.id === "vocal") {
-        (Coach.VOCAL_PARTS || []).forEach((part) => {
-          series.push({
-            id: part.id,
-            label: part.label,
-            scale: "score",
-            values: points.map((p) => (p.subs ? p.subs[part.id] : null)),
-          });
-        });
-      }
-    });
-    if (points.some((p) => p.wpm != null)) {
-      series.push({
-        id: "wpm",
-        label: "Pace (WPM)",
-        scale: "auto",
-        values: points.map((p) => p.wpm),
-      });
-    }
-    if (points.some((p) => p.fillerRate != null)) {
-      series.push({
-        id: "fillerRate",
-        label: "Filler rate",
-        scale: "auto",
-        values: points.map((p) => p.fillerRate),
-      });
-    }
-    return { points, series };
-  }
-
-  function activeSeries(pack) {
-    if (chartSeriesId === "all") {
-      return pack.series.filter((s) => s.scale === "score" && s.values.some((v) => v != null));
-    }
-    const one = pack.series.find((s) => s.id === chartSeriesId);
-    return one ? [one] : pack.series.slice(0, 1);
-  }
-
-  function renderLineChart(pack) {
-    const shown = activeSeries(pack);
-    const dates = pack.points.map((p) => p.date);
-    if (!dates.length || !shown.length || !shown.some((s) => s.values.some((v) => v != null))) {
-      const focused = shown.length === 1 ? shown[0] : null;
-      if (focused && (focused.id === "volume" || focused.id === "endingPitch" || focused.id === "vocal")) {
-        return `<p class="chart-empty">${escapeHtml(focused.label)} is not recorded on these sessions.</p>`;
-      }
-      return `<p class="chart-empty">No scored sessions yet. A voice memo with no transcript or scores still counts toward the streak.</p>`;
-    }
-
-    const w = 360;
-    const h = 188;
-    const pad = { l: 34, r: 12, t: 14, b: 32 };
-    const innerW = w - pad.l - pad.r;
-    const innerH = h - pad.t - pad.b;
-    const times = dates.map((d) => {
-      const parts = d.split("-").map(Number);
-      return new Date(parts[0], parts[1] - 1, parts[2]).getTime();
-    });
-    const t0 = Math.min.apply(null, times);
-    const t1 = Math.max.apply(null, times);
-    const xAt = (i) =>
-      t1 === t0 ? pad.l + innerW / 2 : pad.l + (innerW * (times[i] - t0)) / (t1 - t0);
-
-    const auto = shown.some((s) => s.scale === "auto");
-    let yMin = 0;
-    let yMax = 5;
-    if (auto) {
-      const vals = shown.flatMap((s) => s.values.filter((v) => v != null && Number.isFinite(v)));
-      yMin = Math.min.apply(null, vals);
-      yMax = Math.max.apply(null, vals);
-      if (yMin === yMax) {
-        yMin -= 1;
-        yMax += 1;
-      }
-      const span = yMax - yMin || 1;
-      yMin -= span * 0.15;
-      yMax += span * 0.15;
-    }
-    const yAt = (v) => pad.t + innerH * (1 - (v - yMin) / (yMax - yMin || 1));
-
-    const gridVals = auto ? [yMin, (yMin + yMax) / 2, yMax] : [0, 2.5, 5];
-    const grid = gridVals
-      .map((v) => {
-        const y = yAt(v);
-        const label = auto ? (Math.round(v * 10) / 10).toString() : String(v);
-        return `
-          <line class="grid" x1="${pad.l}" y1="${y}" x2="${w - pad.r}" y2="${y}"></line>
-          <text class="axis" x="${pad.l - 6}" y="${y + 3}" text-anchor="end">${escapeHtml(label)}</text>`;
-      })
-      .join("");
-
-    const lines = shown
-      .map((series) => {
-        const segs = [];
-        let cur = [];
-        series.values.forEach((v, i) => {
-          if (v == null || !Number.isFinite(v)) {
-            if (cur.length) segs.push(cur);
-            cur = [];
-          } else {
-            cur.push(i);
-          }
-        });
-        if (cur.length) segs.push(cur);
-        const polys = segs
-          .map((seg) => {
-            const pts = seg.map((i) => `${xAt(i).toFixed(1)},${yAt(series.values[i]).toFixed(1)}`).join(" ");
-            return `<polyline class="chart-line s-${escapeHtml(series.id)}" pathLength="1" points="${pts}"></polyline>`;
-          })
-          .join("");
-        const dots = series.values
-          .map((v, i) => {
-            if (v == null || !Number.isFinite(v)) return "";
-            return `<circle class="chart-dot s-${escapeHtml(series.id)}" cx="${xAt(i).toFixed(1)}" cy="${yAt(v).toFixed(1)}" r="3.5"><title>${escapeHtml(series.label)} ${escapeHtml(formatScore(v))} · ${escapeHtml(shortDate(dates[i]))}</title></circle>`;
-          })
-          .join("");
-        return polys + dots;
-      })
-      .join("");
-
-    const labelIdx = dates.length <= 4 ? dates.map((_, i) => i) : [0, dates.length - 1];
-    const xLabels = labelIdx
-      .map((i) => {
-        const anchor = i === 0 ? "start" : i === dates.length - 1 ? "end" : "middle";
-        const x = i === 0 ? pad.l : i === dates.length - 1 ? w - pad.r : xAt(i);
-        return `<text class="axis x" x="${x}" y="${h - 8}" text-anchor="${anchor}">${escapeHtml(shortDate(dates[i]))}</text>`;
-      })
-      .join("");
-
-    const summary = shown
-      .map((s) => {
-        const vals = s.values.filter((v) => v != null);
-        if (!vals.length) return "";
-        return `${s.label} ${formatScore(vals[vals.length - 1])}`;
-      })
-      .filter(Boolean)
-      .join(", ");
-
-    return `
-      <svg class="chart-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Progress chart. ${escapeHtml(summary)}">
-        ${grid}
-        ${lines}
-        ${xLabels}
-      </svg>`;
-  }
-
-  function chartCaption(agg, pack) {
-    const scored = agg.timeline.filter((p) => p.scored);
-    if (!scored.length) {
-      return "Audio-only memos count toward the streak. Scores show up here after a session is analysed.";
-    }
-    const hasWpm = agg.timeline.some((p) => p.wpm != null);
-    const hasFiller = agg.timeline.some((p) => p.fillerRate != null);
-    const missing = [];
-    if (!hasWpm) missing.push("pace in words per minute");
-    if (!hasFiller) missing.push("filler-word rate");
-    const tail = missing.length
-      ? ` ${missing[0].charAt(0).toUpperCase()}${missing.join(" and ").slice(1)} will plot when a session records them. Until then, pace and filler words follow the delivery score.`
-      : "";
-    const shown = activeSeries(pack);
-    const focus = shown[0];
-    let delta = "";
-    if (focus && chartSeriesId !== "all") {
-      const vals = focus.values.filter((v) => v != null && Number.isFinite(v));
-      if (vals.length >= 2) {
-        const change = Math.round((vals[vals.length - 1] - vals[0]) * 10) / 10;
-        const sign = change > 0 ? "+" : "";
-        delta = ` ${focus.label} ${sign}${change} from the first scored session.`;
-      }
-    }
-    const vocalNote = agg.timeline.some((p) => p.subs && (p.subs.volume != null || p.subs.endingPitch != null))
-      ? ""
-      : " Volume and ending pitch are not recorded on these sessions.";
-    return `Overall averages structure, delivery, and authority. Clarity blends structure with the words tier; vocal delivery averages the volume and ending-pitch scores that were recorded; storytelling blends authority with the words tier.${vocalNote}${tail}${delta}`;
-  }
-
-  function renderChartCard(agg) {
-    const pack = chartSeries(agg);
-    const chips = [{ id: "all", label: "All" }]
-      .concat(pack.series.map((s) => ({ id: s.id, label: s.label })))
-      .map((chip) => {
-        const pressed = chip.id === chartSeriesId ? "true" : "false";
-        return `<button type="button" class="chart-chip" data-chart="${escapeHtml(chip.id)}" aria-pressed="${pressed}">${escapeHtml(chip.label)}</button>`;
-      })
-      .join("");
-    return `
-      <section class="chart-card" aria-labelledby="chart-title">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">Progress</span>
-            <h2 id="chart-title">Scores over time</h2>
-          </div>
-        </div>
-        <div class="chart-chips" role="group" aria-label="Chart metric">${chips}</div>
-        <div class="chart-frame">${renderLineChart(pack)}</div>
-        <ul class="chart-legend">
-          ${activeSeries(pack)
-            .map(
-              (s) =>
-                `<li><span class="swatch s-${escapeHtml(s.id)}" aria-hidden="true"></span>${escapeHtml(s.label)}</li>`
-            )
-            .join("")}
-        </ul>
-        <p class="chart-note">${escapeHtml(chartCaption(agg, pack))}</p>
-      </section>`;
-  }
-
-  function renderSkillCards(summary) {
-    const cards = summary
-      .map((skill) => {
-        const missing = skill.avg == null;
-        const pct = missing ? 0 : Math.max(0, Math.min(100, (skill.avg / 5) * 100));
-        const tier = missing ? "not recorded" : skill.tier || "—";
-        const tierCss = missing ? "tier-unscored" : tierClass(skill.tier);
-        const meta = missing
-          ? ""
-          : `${formatScore(skill.avg)} avg · ${skill.samples} session${skill.samples === 1 ? "" : "s"}`;
-        const parts = (skill.parts || [])
-          .map((part) => {
-            const partText = part.avg == null ? "not recorded" : `${formatScore(part.avg)} · ${part.tier}`;
-            return `
-              <p class="skill-sub">
-                <span>${escapeHtml(part.label)}</span>
-                <span>${escapeHtml(partText)}</span>
-                ${tipButton("tip-part-" + part.id, part.label)}
-              </p>
-              ${tipPop("tip-part-" + part.id, part.why, part.sources)}`;
-          })
-          .join("");
-        return `
-          <article class="skill-card" data-skill="${escapeHtml(skill.id)}">
-            <div class="skill-card-top">
-              <h3>${escapeHtml(skill.label)}</h3>
-              ${tipButton("tip-skill-" + skill.id, skill.label)}
-            </div>
-            <p class="skill-tier ${tierCss}">${escapeHtml(tier)}</p>
-            <div class="score-track" aria-hidden="true"><div class="score-fill" style="width:${pct}%"></div></div>
-            ${meta ? `<p class="skill-meta">${escapeHtml(meta)}</p>` : ""}
-            ${parts}
-            <p class="skill-hint">${escapeHtml(skill.hint)}</p>
-            ${tipPop("tip-skill-" + skill.id, skill.why, skill.sources)}
-          </article>`;
-      })
-      .join("");
-    return cards;
-  }
-
-  function renderBadges(badges, mechanic) {
-    const items = badges
-      .map((badge) => {
-        const state = badge.earned ? "is-earned" : "is-locked";
-        return `
-          <li class="badge-item ${state}">
-            <div class="badge-copy">
-              <strong>${escapeHtml(badge.label)}</strong>
-              <span>${escapeHtml(badge.detail)}</span>
-            </div>
-            ${tipButton("tip-badge-" + badge.id, badge.label)}
-            ${tipPop("tip-badge-" + badge.id, badge.why, badge.sources)}
-          </li>`;
-      })
-      .join("");
-    return `
-      <section class="badges-block" aria-labelledby="badges-title">
-        <div class="tip-wrap">
-          <div class="section-heading">
-            <div>
-              <span class="eyebrow">Habits logged</span>
-              <h2 id="badges-title">Badges</h2>
-            </div>
-            ${tipButton("tip-badges", mechanic.label)}
-          </div>
-          ${tipPop("tip-badges", mechanic.why, mechanic.sources)}
-        </div>
-        <ul class="badge-list">${items}</ul>
-      </section>`;
-  }
-
-  function renderCoach(sessions) {
-    const Coach = coachApi();
-    if (!Coach) return "";
-    const today = Coach.todayIso();
-    const state = Coach.loadState();
-    const collected = Coach.collectPracticeDays(sessions, state);
-    const streak = Coach.currentStreak(collected.days, today);
-    const best = Coach.bestStreak(collected.days);
-    const logged = Object.keys(collected.days).length;
-    const windowCount = Coach.countInWindow(collected.days, today, 21);
-    const audioDays = Object.keys(collected.audioDays);
-    const audioWindow = Coach.maxInAnyWindow(collected.audioDays, 7);
-    const agg = Coach.aggregate(sessions);
-    const week = Coach.challengeForDate(today);
-    const challenge = week.challenge;
-    const challengeOn = Coach.challengeDone(state, week.week.id, challenge.id);
-    const practisedToday = !!collected.days[today];
-    const dots = Coach.lastDays(today, 7)
-      .map((iso) => {
-        const on = collected.days[iso] ? " is-on" : "";
-        const now = iso === today ? " is-today" : "";
-        return `
-          <li>
-            <span class="day-dot${on}${now}" title="${escapeHtml(iso)}"></span>
-            <span class="day-label">${escapeHtml(Coach.weekdayInitial(iso))}</span>
-          </li>`;
-      })
-      .join("");
-    const monday = (() => {
-      const parts = today.split("-").map(Number);
-      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-      const day = dt.getDay() || 7;
-      dt.setDate(dt.getDate() - day + 1);
-      return Coach.todayIso(dt);
-    })();
-    const sunday = Coach.addDays(monday, 6);
-    const tiers = agg.summary.map((s) => s.tier).filter(Boolean);
-    const badges = Coach.evaluateBadges({
-      audioDayCount: audioDays.length,
-      audioWindow: audioWindow,
-      practiceDayCount: logged,
-      completed: Coach.completedChallengeIds(state),
-      pauseRestartClean: Coach.whiteSpaceEarned(state, sessions),
-      tiers: tiers,
-    });
-    const weekRestarts = challenge.id === "pause-restart" ? Coach.restartsInWeek(sessions, week.week.id) : null;
-    const restartLine =
-      challenge.id === "pause-restart"
-        ? weekRestarts == null
-          ? "Restarts this week: not recorded. Each repeated opening is a miss."
-          : `Restarts this week: ${weekRestarts}. Each one is a miss.`
-        : "";
-    const checkLabel = practisedToday ? "Practised today" : "I practised today";
-
-    return `
-      <section class="coach-panel" id="coach-panel" aria-label="Practice">
-        <article class="streak-card">
-          <div class="tip-wrap">
-            <div class="streak-head">
-              <div>
-                <span class="eyebrow">Daily rep · while you drive</span>
-                <p class="streak-figure" aria-live="polite">
-                  <strong>${streak}</strong>
-                  <span>day streak</span>
-                </p>
-              </div>
-              ${tipButton("tip-streak", Coach.MECHANICS.streak.label)}
-            </div>
-            ${tipPop("tip-streak", Coach.MECHANICS.streak.why, Coach.MECHANICS.streak.sources)}
-          </div>
-          <p class="streak-lede">Two minutes, hands-free. A tap or a memo with no transcript or scores keeps the chain.</p>
-          <ol class="week-dots" aria-label="Last seven days">${dots}</ol>
-          <button type="button" class="checkin-btn${practisedToday ? " is-done" : ""}" data-checkin aria-pressed="${practisedToday ? "true" : "false"}">${escapeHtml(checkLabel)}</button>
-          <div class="streak-stats">
-            <div><strong>${best}</strong><span>Best</span></div>
-            <div><strong>${logged}</strong><span>Days logged</span></div>
-            <div><strong>${windowCount}/21</strong><span>This window</span></div>
-          </div>
-          <div class="install-line">
-            <span>${windowCount} of the last 21 days</span>
-            ${tipButton("tip-install", Coach.MECHANICS.install.label)}
-          </div>
-          ${tipPop("tip-install", Coach.MECHANICS.install.why, Coach.MECHANICS.install.sources)}
-        </article>
-
-        ${renderChartCard(agg)}
-
-        <article class="challenge-card">
-          <div class="tip-wrap">
-            <div class="challenge-head">
-              <div>
-                <span class="eyebrow">This week · ${escapeHtml(shortDate(monday))} – ${escapeHtml(shortDate(sunday))}</span>
-                <h2>${escapeHtml(challenge.label)}</h2>
-              </div>
-              ${tipButton("tip-challenge", challenge.label)}
-            </div>
-            ${tipPop("tip-challenge", challenge.why, challenge.sources)}
-          </div>
-          <p class="challenge-detail">${escapeHtml(challenge.detail)}</p>
-          ${restartLine ? `<p class="restart-line">${escapeHtml(restartLine)}</p>` : ""}
-          <button
-            type="button"
-            class="challenge-btn${challengeOn ? " is-done" : ""}"
-            data-challenge="${escapeHtml(challenge.id)}"
-            data-week="${escapeHtml(week.week.id)}"
-            aria-pressed="${challengeOn ? "true" : "false"}"
-          >${challengeOn ? "Logged for this week" : "I did this in my reps"}</button>
-        </article>
-
-        <section class="skills-block" aria-labelledby="skills-title">
-          <div class="tip-wrap">
-            <div class="section-heading">
-              <div>
-                <span class="eyebrow">From every scored session</span>
-                <h2 id="skills-title">Skill levels</h2>
-              </div>
-              ${tipButton("tip-levels", Coach.MECHANICS.levels.label)}
-            </div>
-            ${tipPop("tip-levels", Coach.MECHANICS.levels.why, Coach.MECHANICS.levels.sources)}
-          </div>
-          <div class="skill-grid">${renderSkillCards(agg.summary)}</div>
-        </section>
-
-        ${renderBadges(badges, Coach.MECHANICS.badges)}
-      </section>`;
   }
 
   function renderRestartBlock(session) {
@@ -831,10 +358,257 @@
       </section>`;
   }
 
-  function renderCatalog(catalog, query) {
-    const { sessions } = catalogStats(catalog);
+  /* ---------- Compass Prompts section (strictly read-only from compass.json) ---------- */
+
+  function isPromptPracticedToday(id) {
+    return !!(window.SpeakingProgress && window.SpeakingProgress.isPracticedToday && window.SpeakingProgress.isPracticedToday(id));
+  }
+
+  function renderCompassPromptsSection() {
+    if (!compassLoaded) {
+      return `<section class="ui-card home-card dx-card" id="compass-prompts">
+        <div class="compass-head">
+          <h2 class="mini-head">Compass prompts</h2>
+        </div>
+        <p class="chart-note">Loading prompts…</p>
+      </section>`;
+    }
+
+    if (!compassPrompts.length) {
+      return `<section class="ui-card home-card dx-card" id="compass-prompts">
+        <div class="compass-head">
+          <h2 class="mini-head">Compass prompts</h2>
+        </div>
+        <p class="chart-note">No active Compass prompts loaded. Sync with Hub or open a prompt link from Compass or Interview Prep.</p>
+      </section>`;
+    }
+
+    const items = compassPrompts.map((item) => {
+      const done = isPromptPracticedToday(item.id);
+      const pinChip = item.pinned ? '<span class="cp-pill cp-pill--pin">Pinned</span>' : "";
+      const catChip = item.category && item.category !== "Compass"
+        ? `<span class="cp-pill">${escapeHtml(item.category)}</span>`
+        : "";
+      const doneChip = done ? '<span class="cp-pill cp-pill--done">Practiced ✓</span>' : "";
+      return `
+        <li>
+          <button type="button" class="cp-item" data-compass-practice="${escapeHtml(item.id)}">
+            <div class="cp-item-top">
+              <div class="cp-pills">${pinChip}${catChip}${doneChip}</div>
+              <span class="cp-go" aria-hidden="true">Practice →</span>
+            </div>
+            <p class="cp-prompt">${escapeHtml(item.prompt || item.question)}</p>
+          </button>
+        </li>`;
+    }).join("");
+
+    return `
+      <section class="ui-card home-card dx-card" id="compass-prompts" aria-label="Compass prompts">
+        <div class="compass-head">
+          <h2 class="mini-head">Compass prompts</h2>
+          <span class="cp-count">${compassPrompts.length} active</span>
+        </div>
+        <ul class="cp-list">${items}</ul>
+      </section>`;
+  }
+
+  function refreshCompassSection() {
+    if (activePrompt) return;
+    const box = document.getElementById("compass-prompts");
+    if (!box) return;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = renderCompassPromptsSection();
+    if (tmp.firstElementChild) box.replaceWith(tmp.firstElementChild);
+  }
+
+  /* ---------- Focused Speaking Prompt Practice view ---------- */
+
+  function stopPromptTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = 0;
+    }
+    timerRunning = false;
+  }
+
+  function stopAllVoice() {
+    promptSpeaking = false;
+    repSpeakingKey = "";
+    if (window.SpeakingVoice && window.SpeakingVoice.stop) {
+      window.SpeakingVoice.stop();
+    }
+  }
+
+  function cleanupPickers() {
+    if (unmountPromptVoicePicker) {
+      unmountPromptVoicePicker();
+      unmountPromptVoicePicker = null;
+    }
+    if (unmountRepVoicePicker) {
+      unmountRepVoicePicker();
+      unmountRepVoicePicker = null;
+    }
+  }
+
+  function paintPromptTimer() {
+    const clock = document.getElementById("pp-clock");
+    const toggle = document.getElementById("pp-timer-toggle");
+    if (clock) {
+      clock.textContent = formatTimer(timerRemainingSec);
+      clock.classList.toggle("is-done", timerRemainingSec <= 0);
+    }
+    if (toggle) {
+      toggle.textContent = timerRunning ? "Pause" : (timerRemainingSec < timerPresetSec && timerRemainingSec > 0 ? "Resume" : "Start timer");
+    }
+    document.querySelectorAll("[data-pp-dur]").forEach((btn) => {
+      const on = Number(btn.getAttribute("data-pp-dur")) === timerPresetSec;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function startPromptTimer() {
+    if (timerRemainingSec <= 0) timerRemainingSec = timerPresetSec;
+    timerRunning = true;
+    const started = performance.now();
+    const startVal = timerRemainingSec;
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      const elapsed = (performance.now() - started) / 1000;
+      timerRemainingSec = Math.max(0, startVal - elapsed);
+      if (timerRemainingSec <= 0) {
+        stopPromptTimer();
+      }
+      paintPromptTimer();
+    }, 150);
+    paintPromptTimer();
+  }
+
+  function nextCompassPrompt(currentId) {
+    if (!compassPrompts.length) return null;
+    const idx = compassPrompts.findIndex((p) => p.id === currentId);
+    if (idx === -1) return compassPrompts[0] || null;
+    if (compassPrompts.length <= 1) return null;
+    return compassPrompts[(idx + 1) % compassPrompts.length];
+  }
+
+  function paintPromptListenBtn() {
+    const btn = document.getElementById("pp-listen");
+    if (!btn) return;
+    btn.textContent = promptSpeaking ? "Stop voice" : "Listen to prompt";
+    btn.setAttribute("aria-pressed", promptSpeaking ? "true" : "false");
+  }
+
+  function renderPromptPracticeView() {
+    if (!activePrompt) return;
+    cleanupPickers();
+    stopPromptTimer();
+    timerRemainingSec = timerPresetSec;
+    root.classList.add("is-detail");
+    updateHeaderMeta(activePrompt.sourceType === "interview" ? "Interview Prep" : "Compass");
+    document.title = `Practice · ${APP_NAME}`;
+
+    const sourceLabel = activePrompt.sourceType === "interview" ? "Interview Prep" : "Compass";
+    const done = isPromptPracticedToday(activePrompt.id);
+    const showCat = activePrompt.category && activePrompt.category !== sourceLabel;
+    const nextItem = activePrompt.sourceType === "compass" ? nextCompassPrompt(activePrompt.id) : null;
+    const canSpeak = !!(window.SpeakingVoice && window.SpeakingVoice.isSupported());
+
+    root.innerHTML = `
+      <div class="pp-wrap" id="prompt-practice" data-prompt-source="${escapeHtml(activePrompt.sourceType || "compass")}">
+        <button type="button" class="back-link dx-on-bg pp-back" id="pp-back">← Back to Speaking</button>
+        <article class="ui-card home-card dx-card pp-card">
+          <div class="pp-badges">
+            <span class="cp-pill cp-pill--source">${escapeHtml(sourceLabel)}</span>
+            ${activePrompt.pinned ? '<span class="cp-pill cp-pill--pin">Pinned</span>' : ""}
+            ${showCat ? `<span class="cp-pill">${escapeHtml(activePrompt.category)}</span>` : ""}
+            ${done ? '<span class="cp-pill cp-pill--done" id="pp-done-pill">Practiced today ✓</span>' : '<span class="cp-pill cp-pill--done" id="pp-done-pill" hidden>Practiced today ✓</span>'}
+          </div>
+          ${activePrompt.title ? `<p class="pp-subtitle">${escapeHtml(activePrompt.title)}</p>` : ""}
+          <h1 class="pp-prompt">${escapeHtml(activePrompt.prompt || activePrompt.question)}</h1>
+          ${activePrompt.context || activePrompt.answer ? `
+            <div class="pp-cue-box">
+              <span class="mini-head">Delivery cue</span>
+              <p class="pp-cue-text">${escapeHtml(activePrompt.context || activePrompt.answer)}</p>
+            </div>` : ""}
+
+          ${canSpeak ? `
+            <div class="pp-voice-row">
+              <button type="button" class="mini-btn mini-btn--ghost" id="pp-listen" aria-pressed="false">Listen to prompt</button>
+              <div id="pp-voice-picker" class="pp-voice-picker-slot" hidden></div>
+            </div>` : ""}
+
+          <div class="pp-timer-box" aria-label="Speaking timer">
+            <div class="pp-timer-head">
+              <span class="mini-head">Speaking timer</span>
+              <div class="pp-dur-chips" role="group" aria-label="Timer length">
+                <button type="button" class="ui-chip pp-dur" data-pp-dur="45">45s</button>
+                <button type="button" class="ui-chip pp-dur is-on" data-pp-dur="60">60s</button>
+                <button type="button" class="ui-chip pp-dur" data-pp-dur="90">90s</button>
+                <button type="button" class="ui-chip pp-dur" data-pp-dur="120">2m</button>
+              </div>
+            </div>
+            <p class="pp-clock" id="pp-clock" aria-live="polite">${formatTimer(timerPresetSec)}</p>
+            <div class="pp-timer-actions">
+              <button type="button" class="mini-btn mini-btn--ghost" id="pp-timer-toggle">Start timer</button>
+              <button type="button" class="mini-btn mini-btn--ghost" id="pp-timer-reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="pp-actions">
+            <button type="button" class="ui-btn af-primary pp-mark${done ? " is-done" : ""}" id="pp-mark-practiced">
+              ${done ? "Practiced today ✓" : "Mark practiced"}
+            </button>
+            ${nextItem ? `<button type="button" class="ui-btn ui-btn-ghost pp-next" data-pp-next="${escapeHtml(nextItem.id)}">Next Compass prompt →</button>` : ""}
+          </div>
+        </article>
+      </div>
+    `;
+
+    paintPromptTimer();
+    const pickerSlot = document.getElementById("pp-voice-picker");
+    if (pickerSlot && window.SpeakingVoice && window.SpeakingVoice.mountPicker) {
+      unmountPromptVoicePicker = window.SpeakingVoice.mountPicker(pickerSlot, { lang: "en" });
+    }
+  }
+
+  function openPromptPractice(item, opts) {
+    if (!item) return;
+    stopAllVoice();
+    stopPromptTimer();
+    activePrompt = item;
+    promptFromDeepLink = !!(opts && opts.fromDeepLink);
+    timerPresetSec = 60;
+    timerRemainingSec = 60;
+    renderPromptPracticeView();
+  }
+
+  function closePromptPractice(silent) {
+    const wasDeep = promptFromDeepLink;
+    stopAllVoice();
+    stopPromptTimer();
+    cleanupPickers();
+    activePrompt = null;
+    promptFromDeepLink = false;
+    if (wasDeep && window.location.search) {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        ["source", "promptId", "prompt", "context", "title", "category"].forEach((k) => params.delete(k));
+        const qs = params.toString();
+        const nextUrl = window.location.pathname + (qs ? "?" + qs : "") + (window.location.hash || "");
+        history.replaceState(null, "", nextUrl);
+      } catch (err) { /* ignore */ }
+    }
+    if (!silent) showHome();
+  }
+
+  /* ---------- Speaking home catalog ---------- */
+
+  function renderCatalog(catalog, query, errState) {
+    cleanupPickers();
     updateHeaderMeta("");
     root.classList.remove("is-detail");
+    const { sessions } = catalogStats(catalog);
     const sorted = [...sessions].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
     const latest = sorted[0];
     const older = sorted.slice(1);
@@ -862,7 +636,25 @@
             ${renderRatingPanel(latest.slug, derived)}
           </details>
         </section>`;
+    } else if (errState) {
+      const msg = errState.noAccess
+        ? "Sessions are private (Dong-Xuyong/speaking-data). Add your Hub sync token to load recordings, or open Scripts to drill right away."
+        : "Could not load recordings right now.";
+      latestHtml = `<section class="ui-card home-card dx-card">
+          <h2 class="mini-head">Sessions</h2>
+          <p class="chart-note">${escapeHtml(msg)}</p>
+          <div class="speak-launch">
+            <a class="mini-btn mini-btn--primary" href="#scripts">Open Scripts</a>
+            <a class="mini-btn mini-btn--ghost" href="?demo=1">Preview demo</a>
+          </div>
+        </section>`;
+    } else {
+      latestHtml = `<section class="ui-card home-card dx-card">
+          <h2 class="mini-head">Sessions</h2>
+          <p class="chart-note">No recorded sessions yet.</p>
+        </section>`;
     }
+
     const list = older.length
       ? `<section class="ui-card home-list dx-card"><h2 class="mini-head">Older sessions</h2><ul class="compact-list">${older
           .map((s) => {
@@ -871,9 +663,11 @@
           })
           .join("")}</ul></section>`
       : "";
+
     root.innerHTML = `
-      ${latestHtml || `<p class="chart-note dx-on-bg">No sessions yet</p>`}
+      ${latestHtml}
       <section class="ui-card home-card dx-card" id="voice-of-day"><h2 class="mini-head">Voice of the day</h2><p class="chart-note">Loading…</p></section>
+      ${renderCompassPromptsSection()}
       ${list}
     `;
     renderVoiceOfDay();
@@ -894,9 +688,14 @@
     } catch (err) {}
     renderVoiceOfDay();
   });
+
   async function renderVoiceOfDay() {
     const box = document.getElementById("voice-of-day");
     if (!box) return;
+    if (unmountRepVoicePicker) {
+      unmountRepVoicePicker();
+      unmountRepVoicePicker = null;
+    }
     try {
       if (!repsCache) {
         const reps = await fetchJson("data/reps.json");
@@ -924,11 +723,15 @@
             reflectionQuestion: typeof rep.reflectionQuestion === "string" && rep.reflectionQuestion.trim() ? rep.reflectionQuestion.trim() : null,
             compassQuestion: rep.compassQuestion && rep.compassQuestion.text ? rep.compassQuestion : null,
           };
+      const canSpeak = !!(window.SpeakingVoice && window.SpeakingVoice.isSupported());
       const promptBlocks = [];
       if (q.reflectionQuestion) {
         promptBlocks.push(
           `<div class="rep-prompt rep-prompt--reflection" data-rep-reflection>
-            <div class="rep-prompt-head"><span class="rep-prompt-label">Reflection</span></div>
+            <div class="rep-prompt-head">
+              <span class="rep-prompt-label">Reflection</span>
+              ${canSpeak ? `<button type="button" class="rep-speak-btn" data-rep-speak="reflection" data-speak-text="${escapeHtml(q.reflectionQuestion)}" aria-label="Listen to reflection prompt">Listen</button>` : ""}
+            </div>
             <p class="rep-prompt-text">${escapeHtml(q.reflectionQuestion)}</p>
           </div>`
         );
@@ -941,14 +744,20 @@
           `<div class="rep-prompt rep-prompt--compass" data-rep-compass="${escapeHtml(q.compassQuestion.id || "")}">
             <div class="rep-prompt-head">
               <span class="rep-prompt-label">Compass</span>
-              ${q.compassQuestion.category ? `<span class="rep-prompt-cat">${escapeHtml(q.compassQuestion.category)}</span>` : ""}
+              <div class="rep-prompt-head-right">
+                ${q.compassQuestion.category ? `<span class="rep-prompt-cat">${escapeHtml(q.compassQuestion.category)}</span>` : ""}
+                ${canSpeak ? `<button type="button" class="rep-speak-btn" data-rep-speak="compass" data-speak-text="${escapeHtml(q.compassQuestion.text)}" aria-label="Listen to compass prompt">Listen</button>` : ""}
+              </div>
             </div>
             <p class="rep-prompt-text">${escapeHtml(q.compassQuestion.text)}</p>
-            <a class="rep-prompt-action" href="${escapeHtml(href)}">Practice prompt →</a>
+            <a class="rep-prompt-action" href="${escapeHtml(href)}" data-rep-practice-compass="1" data-compass-id="${escapeHtml(q.compassQuestion.id || "")}" data-compass-text="${escapeHtml(q.compassQuestion.text)}" data-compass-cat="${escapeHtml(q.compassQuestion.category || "")}">Practice prompt →</a>
           </div>`
         );
       }
-      el.innerHTML = `<h2 class="mini-head">Voice of the day</h2>
+      el.innerHTML = `<div class="rep-head-row">
+          <h2 class="mini-head">Voice of the day</h2>
+          <div id="rep-voice-picker" class="rep-voice-picker-slot" hidden></div>
+        </div>
         <p class="latest-title">${escapeHtml(rep.title)}</p>
         <p class="rep-meta">Focus: ${escapeHtml(rep.focus)}</p>
         ${promptBlocks.length ? `<div class="rep-prompts">${promptBlocks.join("")}</div>` : ""}
@@ -956,12 +765,17 @@
         ${text ? `<details class="fold"><summary>Transcript</summary><p class="rep-transcript">${escapeHtml(text)}</p></details>` : ""}
         ${manual || auto ? "" : `<button type="button" class="mini-btn" data-rep-done="${escapeHtml(rep.date)}">Done ✓</button>`}`;
       window.PrivateData.hydrateAudio(el);
+      const repPicker = document.getElementById("rep-voice-picker");
+      if (repPicker && promptBlocks.length && window.SpeakingVoice && window.SpeakingVoice.mountPicker) {
+        unmountRepVoicePicker = window.SpeakingVoice.mountPicker(repPicker, { lang: "en" });
+      }
     } catch (e) {
-      box.innerHTML = `<h2 class="mini-head">Voice of the day</h2><p class="chart-note">${e && e.noAccess ? "Private. Add your sync token to load reps." : "Could not load reps."}</p>`;
+      box.innerHTML = `<h2 class="mini-head">Voice of the day</h2><p class="chart-note">${e && e.noAccess ? "Private. Add your sync token to load daily voice reps." : "Could not load daily reps."}</p>`;
     }
   }
 
   function renderSession(session) {
+    cleanupPickers();
     updateHeaderMeta(session.date ? formatDate(session.date) : "");
     root.classList.add("is-detail");
     const fix = (session.top_fixes || session.scores?.top_fixes || [])[0];
@@ -1203,8 +1017,145 @@
     panel.replaceWith(tmp.firstElementChild);
   }
 
+  /* ---------- Delegated interactions inside #speaking-root ---------- */
+
   document.addEventListener("click", (e) => {
     if (!e.target.closest || !e.target.closest("#speaking-root")) return;
+
+    // Speaking Prompt Practice interactions
+    if (e.target.closest("#pp-back")) {
+      e.preventDefault();
+      closePromptPractice(false);
+      return;
+    }
+
+    const durBtn = e.target.closest("[data-pp-dur]");
+    if (durBtn) {
+      stopPromptTimer();
+      timerPresetSec = Number(durBtn.getAttribute("data-pp-dur")) || 60;
+      timerRemainingSec = timerPresetSec;
+      paintPromptTimer();
+      return;
+    }
+
+    if (e.target.closest("#pp-timer-toggle")) {
+      if (timerRunning) stopPromptTimer();
+      else startPromptTimer();
+      paintPromptTimer();
+      return;
+    }
+
+    if (e.target.closest("#pp-timer-reset")) {
+      stopPromptTimer();
+      timerRemainingSec = timerPresetSec;
+      paintPromptTimer();
+      return;
+    }
+
+    if (e.target.closest("#pp-listen")) {
+      if (!activePrompt || !window.SpeakingVoice) return;
+      if (promptSpeaking) {
+        stopAllVoice();
+        paintPromptListenBtn();
+      } else {
+        stopAllVoice();
+        promptSpeaking = true;
+        paintPromptListenBtn();
+        window.SpeakingVoice.speak(activePrompt.prompt || activePrompt.question || "", {
+          lang: "en",
+          onEnd: function () {
+            promptSpeaking = false;
+            paintPromptListenBtn();
+          },
+        });
+      }
+      return;
+    }
+
+    if (e.target.closest("#pp-mark-practiced")) {
+      if (!activePrompt) return;
+      if (window.SpeakingProgress && window.SpeakingProgress.logPractice) {
+        window.SpeakingProgress.logPractice(
+          activePrompt.id,
+          activePrompt.deckSlug || (activePrompt.sourceType === "interview" ? "interview-speaking" : "compass-speaking")
+        );
+      }
+      const btn = document.getElementById("pp-mark-practiced");
+      if (btn) {
+        btn.classList.add("is-done");
+        btn.textContent = "Practiced today ✓";
+      }
+      const pill = document.getElementById("pp-done-pill");
+      if (pill) pill.hidden = false;
+      return;
+    }
+
+    const nextBtn = e.target.closest("[data-pp-next]");
+    if (nextBtn) {
+      const nextId = nextBtn.getAttribute("data-pp-next");
+      const found = compassPrompts.find((p) => p.id === nextId);
+      if (found) openPromptPractice(found, { fromDeepLink: false });
+      return;
+    }
+
+    // Compass Prompts section tap -> open Speaking Prompt Practice
+    const cpBtn = e.target.closest("[data-compass-practice]");
+    if (cpBtn) {
+      const id = cpBtn.getAttribute("data-compass-practice");
+      const found = compassPrompts.find((p) => p.id === id);
+      if (found) openPromptPractice(found, { fromDeepLink: false });
+      return;
+    }
+
+    // Voice of the day -> Compass practice link opens Prompt Practice directly
+    const repCompassLink = e.target.closest("[data-rep-practice-compass]");
+    if (repCompassLink) {
+      e.preventDefault();
+      const cid = repCompassLink.getAttribute("data-compass-id") || "";
+      const ctext = repCompassLink.getAttribute("data-compass-text") || "";
+      const ccat = repCompassLink.getAttribute("data-compass-cat") || "";
+      const resolved = window.CompassBridge
+        ? window.CompassBridge.resolveDeepLinkPrompt(
+            { source: "compass", isCompass: true, promptId: cid, prompt: ctext, category: ccat },
+            compassPrompts
+          )
+        : null;
+      if (resolved) openPromptPractice(resolved, { fromDeepLink: false });
+      return;
+    }
+
+    // Voice of the day -> natural male Listen button
+    const repSpeak = e.target.closest("[data-rep-speak]");
+    if (repSpeak && window.SpeakingVoice) {
+      const key = repSpeak.getAttribute("data-rep-speak");
+      const txt = repSpeak.getAttribute("data-speak-text") || "";
+      const resetLabels = () => {
+        document.querySelectorAll("[data-rep-speak]").forEach((b) => {
+          b.textContent = "Listen";
+          b.setAttribute("aria-pressed", "false");
+        });
+      };
+      if (repSpeakingKey === key) {
+        stopAllVoice();
+        resetLabels();
+      } else {
+        stopAllVoice();
+        resetLabels();
+        repSpeakingKey = key;
+        repSpeak.textContent = "Stop";
+        repSpeak.setAttribute("aria-pressed", "true");
+        window.SpeakingVoice.speak(txt, {
+          lang: "en",
+          onEnd: function () {
+            repSpeakingKey = "";
+            resetLabels();
+          },
+        });
+      }
+      return;
+    }
+
+    // Ratings
     const saveBtn = e.target.closest("[data-rate-save]");
     if (saveBtn) {
       e.preventDefault();
@@ -1231,6 +1182,7 @@
       updateRatedBadge(slug, r);
     }
   });
+
   document.addEventListener("input", (e) => {
     if (!e.target.closest || !e.target.closest("#speaking-root")) return;
     const t = e.target.closest("[data-rate-note]");
@@ -1247,6 +1199,7 @@
       saveBtn.classList.remove("is-saved");
     }
   });
+
   document.addEventListener("change", (e) => {
     if (!e.target.closest || !e.target.closest("#speaking-root")) return;
     const f = e.target.closest("[data-rate-import]");
@@ -1281,24 +1234,31 @@
   }
 
   async function showHome() {
-    setLoading("Loading sessions…");
+    if (activePrompt) {
+      renderPromptPracticeView();
+      return;
+    }
+    if (!catalogCache && !catalogError) {
+      setLoading("Loading speaking…");
+    }
     root.classList.remove("is-detail");
     try {
       const catalog = await loadCatalog();
+      catalogError = null;
       loadedSessions = await loadAllSessions(catalog);
-      renderCatalog(catalog, homeQuery);
+      if (activePrompt) return;
+      renderCatalog(catalog, homeQuery, null);
     } catch (err) {
-      if (err && err.noAccess) {
-        setError("Speaking data is private (repo Dong-Xuyong/speaking-data). Save a sync token that can read it under localStorage key dong-gh-sync, then reload.");
-      } else {
-        console.error(err);
-        setError("Could not load data/index.json. Is the archive synced?");
-      }
-      updateHeaderMeta("");
+      catalogError = err || { noAccess: false };
+      if (activePrompt) return;
+      renderCatalog(null, homeQuery, catalogError);
     }
   }
 
   async function showSession(slug) {
+    stopAllVoice();
+    stopPromptTimer();
+    activePrompt = null;
     setLoading("Loading session…");
     try {
       const session = await fetchJson(`data/sessions/${encodeURIComponent(slug)}.json`);
@@ -1337,7 +1297,7 @@
     if (!catalogCache) return;
     const input = document.getElementById("catalog-search");
     if (input) homeQuery = input.value;
-    renderCatalog(catalogCache, homeQuery);
+    renderCatalog(catalogCache, homeQuery, null);
   }
 
   document.addEventListener("click", (event) => {
@@ -1414,6 +1374,13 @@
 
   window.SpeakingApp = {
     route: route,
+    setCompassPrompts: function (prompts, loaded) {
+      compassPrompts = Array.isArray(prompts) ? prompts.slice() : [];
+      compassLoaded = !!loaded;
+      refreshCompassSection();
+    },
+    openPromptPractice: openPromptPractice,
+    closePromptPractice: closePromptPractice,
     currentSession: function () {
       const r = parseRoute();
       if (r.name !== "session") return null;
@@ -1424,9 +1391,4 @@
       return detailCache.get(slug) || loadedSessions.find((x) => x && x.slug === slug) || null;
     },
   };
-
-  window.addEventListener("hashchange", () => {
-    if (parseRoute().name === "inactive") return;
-    route();
-  });
 })();

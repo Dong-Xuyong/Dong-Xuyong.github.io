@@ -42,10 +42,10 @@
   }
 
   function appMode(hash) {
-    var h = String(hash || "");
+    var h = String(hash || "").trim();
     if (h.charAt(0) === "#") h = h.slice(1);
-    if (h === "speak" || h.indexOf("speak/") === 0) return "speaking";
-    return "cards";
+    if (h === "scripts" || h.indexOf("scripts/") === 0) return "scripts";
+    return "speaking";
   }
 
   function deckFromLocation(hash, search) {
@@ -78,9 +78,10 @@
   }
 
   function stripForSpeech(text) {
-    var live = typeof globalThis !== "undefined" ? globalThis.CardOverlay : null;
-    if (live && typeof live.stripSpeech === "function") return live.stripSpeech(text);
+    var voice = typeof globalThis !== "undefined" ? globalThis.SpeakingVoice : null;
+    if (voice && typeof voice.stripCueTokens === "function") return voice.stripCueTokens(text);
     var s = String(text == null ? "" : text);
+    s = s.replace(/\[(?:PAUSE|SLOW|EMPHASIZE|DROP PITCH|LOUDER|BREATHE)\]/gi, " ");
     s = s.replace(/\*\*/g, "");
     try { s = s.replace(/\p{Extended_Pictographic}/gu, ""); } catch (err) { /* keep text */ }
     s = s.replace(/[\u200D\uFE0E\uFE0F]/g, "");

@@ -926,6 +926,310 @@ html.dark #speaking-root .s-fillerRate { stroke: #f0a598; background: #f0a598; f
   font-variant-numeric: tabular-nums;
 }
 
+/* Voice of the day header & Listen button */
+#speaking-root .rep-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#speaking-root .rep-head-row .mini-head {
+  margin-bottom: 0;
+}
+
+#speaking-root .rep-prompt-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#speaking-root .rep-speak-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--accent);
+  font: 700 0.74rem/1 var(--font);
+  cursor: pointer;
+}
+
+#speaking-root .rep-speak-btn:hover {
+  border-color: var(--accent);
+}
+
+/* Compass Prompts section inside Speaking */
+#speaking-root .compass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#speaking-root .compass-head .mini-head {
+  margin-bottom: 0;
+}
+
+#speaking-root .cp-count {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-mute);
+}
+
+#speaking-root .cp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#speaking-root .cp-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+
+#speaking-root .cp-item:hover {
+  border-color: var(--accent);
+}
+
+#speaking-root .cp-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#speaking-root .cp-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#speaking-root .cp-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  color: var(--text-mute);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#speaking-root .cp-pill--pin {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+#speaking-root .cp-pill--source {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+#speaking-root .cp-pill--done {
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
+}
+
+#speaking-root .cp-go {
+  flex: 0 0 auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+#speaking-root .cp-prompt {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.42;
+  color: var(--text);
+}
+
+/* Focused Speaking Prompt Practice view (Compass + Interview deep links) */
+#speaking-root .pp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#speaking-root .pp-back {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+#speaking-root .pp-card {
+  gap: 14px;
+  padding: 18px 16px;
+}
+
+#speaking-root .pp-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#speaking-root .pp-subtitle {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-mute);
+}
+
+#speaking-root .pp-prompt {
+  margin: 0;
+  font-size: clamp(1.18rem, 4.6vw, 1.48rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.32;
+  color: var(--text);
+}
+
+#speaking-root .pp-cue-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+}
+
+#speaking-root .pp-cue-box .mini-head {
+  margin-bottom: 4px;
+}
+
+#speaking-root .pp-cue-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+#speaking-root .pp-voice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#speaking-root .pp-timer-box {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#speaking-root .pp-timer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#speaking-root .pp-timer-head .mini-head {
+  margin-bottom: 0;
+}
+
+#speaking-root .pp-dur-chips {
+  display: inline-flex;
+  gap: 6px;
+}
+
+#speaking-root .pp-dur {
+  min-width: 44px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text-mute);
+  font: 700 0.78rem/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#speaking-root .pp-dur.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+#speaking-root .pp-clock {
+  margin: 2px 0;
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+#speaking-root .pp-clock.is-done {
+  color: var(--success);
+}
+
+#speaking-root .pp-timer-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#speaking-root .pp-timer-box .mini-btn--ghost {
+  background: var(--bg-raised);
+  border-color: var(--border);
+}
+
+#speaking-root .pp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#speaking-root .pp-mark,
+#speaking-root .pp-next {
+  width: 100%;
+  min-height: 48px;
+}
+
+#speaking-root .pp-mark.is-done {
+  background: var(--success-soft);
+  color: var(--success);
+  border: 1px solid var(--success);
+}
+
 @media (max-width: 420px) {
   #speaking-root .level-grid {
     grid-template-columns: 1fr;
