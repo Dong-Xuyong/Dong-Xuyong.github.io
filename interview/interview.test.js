@@ -74,8 +74,9 @@ test("interview/index.html enforces dong-ui contract and zero theme toggles", fu
   assert.match(html, /\/dong-ui\/theme\.js/);
   assert.match(html, /\/dong-ui\/gh-sync\.js/);
   assert.match(html, /class="dong-topbar nav-glass"/);
-  assert.match(html, /href="\/"[^>]*>← Hub</);
-  assert.match(html, /<h1 class="dong-topbar__title">Interview<\/h1>/);
+  assert.match(html, /<h1 class="dong-topbar__title"><a href="\/" aria-label="Back to Hub"[^>]*>Interview<\/a><\/h1>/);
+  assert.doesNotMatch(html, /← Hub/);
+  assert.doesNotMatch(html, /dong-topbar__back/);
   assert.strictEqual(html.indexOf("data-dong-theme-toggle"), -1, "Must contain 0 theme toggles");
   assert.strictEqual(html.indexOf("dong-theme-toggle"), -1, "Must contain 0 theme toggle classes");
 });

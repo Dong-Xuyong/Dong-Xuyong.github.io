@@ -1,5 +1,5 @@
-// Renders the home with today-check data. The missing sheet and the daily-goal
-// Go banner stay off. Pendentes and the Mandarin tile count stay.
+// Renders the home with today-check data. The missing sheet, the daily-goal
+// Go banner, and the Pendentes deadline list stay off. The Mandarin tile count stays.
 var assert = require("assert");
 
 function makeEl(tag) {
@@ -71,23 +71,41 @@ function lisbonToday() {
 }
 
 function mount() {
-  var ids = ["greet-hello", "today-date", "journal-card", "journal-line", "missions", "today-weather"];
+  var ids = ["greet-hello", "today-date", "journal-card", "journal-line", "today-weather"];
   var byId = {};
   var mandarinCount = makeEl("span");
   var mandarinTile = makeEl("a");
+  var extraTiles = [];
+  function addTile(key, fallback) {
+    var count = makeEl("span");
+    var tile = makeEl("a");
+    count.className = "tile-count";
+    count.textContent = fallback;
+    tile.setAttribute("data-tile", key);
+    tile.appendChild(count);
+    tile.querySelector = function (sel) {
+      return sel === ".tile-count" ? count : null;
+    };
+    extraTiles.push(tile);
+    return tile;
+  }
   ids.forEach(function (id) {
     var node = makeEl("div");
     node.id = id;
     byId[id] = node;
   });
   mandarinCount.className = "tile-count";
-  mandarinCount.textContent = "—";
+  mandarinCount.textContent = "Cards";
   mandarinTile.setAttribute("data-tile", "mandarin");
   mandarinTile.appendChild(mandarinCount);
   mandarinTile.querySelector = function (sel) {
     return sel === ".tile-count" ? mandarinCount : null;
   };
   byId.mandarinTile = mandarinTile;
+  byId.placesTile = addTile("places", "New places");
+  byId.lifeAdminTile = addTile("life-admin", "Renewals & docs");
+  byId.booksTile = addTile("books", "Books & notes");
+  byId.thesisTile = addTile("thesis-sprint", "MEGSI sprints");
   global.document = {
     readyState: "complete",
     getElementById: function (id) { return byId[id] || null; },
@@ -95,7 +113,7 @@ function mount() {
     createTextNode: function (text) { return { nodeType: 3, textContent: String(text), children: [] }; },
     querySelector: function () { return null; },
     querySelectorAll: function (sel) {
-      return sel === "[data-tile]" ? [mandarinTile] : [];
+      return sel === "[data-tile]" ? [mandarinTile].concat(extraTiles) : [];
     },
     addEventListener: function () {},
   };
@@ -127,6 +145,18 @@ function mount() {
         piano: { sessions: {} },
         "referee-games": { games: [] },
         career: { jobs: [] },
+        notes: { notes: [{ id: "hoje", updatedAt: today + "T08:00:00Z", markdown: "- [ ] Gym" }] },
+        interview: { stories: [], drills: [] },
+        skills: { skills: [{ level: 2, status: "ok" }] },
+        compass: { better: [] },
+        people: { people: [] },
+        places: { places: [{ id: "p1", visitedOn: today }] },
+        "life-admin": { items: [{ id: "due", dueDate: today, status: "open", recurrence: "none" }] },
+        books: { yearlyGoal: 12, books: [{ id: "b1", status: "reading" }] },
+        "thesis-sprint": {
+          chapters: [{ id: "ch_intro", status: "done", wordCount: 2000, wordTarget: 2000, tasks: [] }],
+          sprints: [{ id: "s1" }],
+        },
         mirror: { days: {} },
       };
       return Promise.resolve(Object.prototype.hasOwnProperty.call(files, appId) ? files[appId] : null);
@@ -137,12 +167,6 @@ function mount() {
   return byId;
 }
 
-function walk(node, visit) {
-  if (!node || node.nodeType === 3) return;
-  visit(node);
-  (node.children || []).forEach(function (child) { walk(child, visit); });
-}
-
 function flush() {
   return new Promise(function (resolve) { setTimeout(resolve, 30); });
 }
@@ -150,56 +174,38 @@ function flush() {
 mount();
 flush().then(function () {
   var Hub = require("./hub.js");
-  var missions = document.getElementById("missions");
-  var mandarinTile = document.querySelectorAll("[data-tile]")[0];
-  var classes = [];
-  var sheetLabels = ["Journal", "Health", "Study", "Mandarin", "Practice", "Referee"];
-  walk(missions, function (node) {
-    if (node.className) classes.push(node.className);
-  });
+  var tiles = document.querySelectorAll("[data-tile]");
+  var mandarinTile = tiles[0];
+  var placesTile = tiles[1];
+  var lifeAdminTile = tiles[2];
+  var booksTile = tiles[3];
+  var thesisTile = tiles[4];
+  var greetHello = document.getElementById("greet-hello");
+  var todayDate = document.getElementById("today-date");
+  var journalLine = document.getElementById("journal-line");
 
   assert.strictEqual(document.getElementById("alerts"), null);
   assert.strictEqual(document.getElementById("bundle"), null);
-  assert.strictEqual(missions.hidden, false);
-  assert.ok(/^Pendentes · \d+ · (overdue|today|next in \d+d)$/.test(missions.children[0].children[0].getAttribute("aria-label")));
-  assert.ok(missions.textContent.indexOf("Pendentes · ") !== -1);
-  assert.ok(missions.textContent.indexOf("Renew AF Braga referee medical exam (EMD)") !== -1);
-  assert.ok(missions.textContent.indexOf("File the harbour form") !== -1);
-  assert.ok(missions.textContent.indexOf("Admin") !== -1);
-  assert.ok(missions.textContent.indexOf("Crew") !== -1);
-  assert.strictEqual(missions.textContent.indexOf("missing"), -1);
-  assert.ok(classes.indexOf("sheet missions-details") !== -1);
-  assert.strictEqual(classes.filter(function (name) { return name.indexOf("alert-group") !== -1; }).length, 0);
-  assert.strictEqual(missions.children[0].getAttribute("open"), null);
-
-  sheetLabels.forEach(function (area) {
-    assert.strictEqual(missions.textContent.indexOf(area + " · "), -1, area);
-  });
-
-  var todayLabels = [
-    "Morning journal",
-    "Evening journal",
-    "Habits not ticked",
-    "Meals not logged",
-    "Training not logged",
-    "Wiki cards",
-    "Mandarin cards",
-    "Speaking practice",
-    "Piano practice",
-    "All done today",
-    "Connect sync",
-    "Checking today",
-  ];
-  var shown = todayLabels.filter(function (label) {
-    return missions.textContent.indexOf(label) !== -1;
-  });
-  assert.deepStrictEqual(shown, []);
+  assert.strictEqual(document.getElementById("missions"), null);
+  assert.ok(greetHello.textContent.indexOf("Good ") === 0, greetHello.textContent);
+  assert.ok(todayDate.textContent.length > 0, todayDate.textContent);
+  assert.strictEqual(journalLine.textContent, "Journal · write today");
   assert.strictEqual(document.getElementById("focus"), null);
-  assert.strictEqual(classes.filter(function (name) { return name.indexOf("focus-card") !== -1 || name === "go"; }).length, 0);
-  assert.strictEqual(missions.textContent.indexOf("Go"), -1);
   assert.ok(mandarinTile.textContent.indexOf("left") !== -1, mandarinTile.textContent);
   assert.strictEqual(mandarinTile.children[0].getAttribute("data-count-state"), "active");
-  assert.strictEqual(Hub.missionHeadline([{ days: -1 }]), "Pendentes · 1 · overdue");
+  assert.notStrictEqual(mandarinTile.textContent, "Open");
+  assert.notStrictEqual(mandarinTile.textContent, "—");
+  assert.strictEqual(placesTile.children[0].textContent, "1 this year");
+  assert.strictEqual(lifeAdminTile.children[0].textContent, "1 due soon");
+  assert.strictEqual(booksTile.children[0].textContent, "1 reading");
+  assert.strictEqual(thesisTile.children[0].textContent, "100% done");
+  [placesTile, lifeAdminTile, booksTile, thesisTile].forEach(function (tile) {
+    assert.notStrictEqual(tile.children[0].textContent, "Open");
+    assert.notStrictEqual(tile.children[0].textContent, "open");
+    assert.notStrictEqual(tile.children[0].textContent, "—");
+    assert.ok(tile.children[0].textContent);
+  });
+  assert.strictEqual(Hub.missionHeadline, undefined);
   console.log("hub.render.test.js: ok");
 }).catch(function (err) {
   console.error(err);

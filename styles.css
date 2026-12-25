@@ -477,19 +477,11 @@ html.dark .badge.badge-soon {
   gap: 8px;
 }
 
-/* Pendentes disclosure */
-.missions {
-  margin-top: 12px;
-}
-
-.bundle > .alerts,
-.bundle > .missions {
+.bundle > .alerts {
   padding: 0 8px 8px;
 }
 
-.alerts:empty,
-.missions:empty,
-.missions[hidden] {
+.alerts:empty {
   display: none;
   margin-top: 0;
   padding: 0;
@@ -506,7 +498,6 @@ html.dark .badge.badge-soon {
 }
 
 .alert-group summary,
-.missions-details summary,
 .bundle > summary,
 .all-apps summary {
   display: flex;
@@ -521,21 +512,18 @@ html.dark .badge.badge-soon {
 }
 
 .alert-group summary::-webkit-details-marker,
-.missions-details summary::-webkit-details-marker,
 .bundle > summary::-webkit-details-marker,
 .all-apps summary::-webkit-details-marker {
   display: none;
 }
 
 .alert-group summary::marker,
-.missions-details summary::marker,
 .bundle > summary::marker,
 .all-apps summary::marker {
   content: "";
 }
 
 .alert-group summary::after,
-.missions-details summary::after,
 .bundle > summary::after,
 .all-apps summary::after {
   content: "›";
@@ -548,32 +536,9 @@ html.dark .badge.badge-soon {
 }
 
 .alert-group[open] > summary::after,
-.missions-details[open] > summary::after,
 .bundle[open] > summary::after,
 .all-apps[open] > summary::after {
   transform: rotate(90deg);
-}
-
-.missions-details summary.is-soon {
-  color: var(--soon-ink);
-  background: linear-gradient(
-    90deg,
-    hsl(0 78% 55% / 0.1) 0%,
-    hsl(0 78% 55% / 0.02) 55%,
-    transparent 100%
-  );
-}
-
-.missions-details summary.is-soon .row-label::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 9px;
-  border-radius: var(--pill-radius);
-  background: currentColor;
-  vertical-align: 1px;
-  box-shadow: 0 0 0 3px hsl(0 78% 55% / 0.2);
 }
 
 summary.is-soon,
@@ -610,10 +575,6 @@ summary.is-soon::after {
   vertical-align: 0;
 }
 
-.missions-details .area-block {
-  border-top: 1px solid var(--surface-border);
-}
-
 .line-list {
   list-style: none;
   margin: 0;
@@ -635,7 +596,7 @@ summary.is-soon::after {
   border-top: 1px solid hsl(var(--border) / 0.55);
 }
 
-/* Primary 12-tile app launcher grid */
+/* Primary app launcher grid, ordered by daily use. */
 .tiles {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -643,7 +604,7 @@ summary.is-soon::after {
   margin-top: 12px;
 }
 
-/* Uniform card height across all 12 tiles: icon left, title + status/strip right. */
+/* Uniform card height across tiles: icon left, title + status/strip right. */
 .tile {
   position: relative;
   container-type: inline-size;
@@ -741,12 +702,6 @@ html.dark .tile-art {
 /* Each tile already renders its illustrated app icon beside the label. */
 .tile-name .row-emoji {
   display: none;
-}
-
-/* Tiles without a second-row status (Speaking) center the label beside the icon. */
-.tile:not(:has(.tile-copy)) .tile-name {
-  grid-row: 1 / span 2;
-  align-self: center;
 }
 
 .tile-copy {
@@ -911,7 +866,6 @@ html.dark .all-apps a {
   }
 
   .alert-group summary:hover,
-  .missions-details summary:hover,
   .bundle > summary:hover,
   .all-apps summary:hover,
   .line:hover {
@@ -947,7 +901,6 @@ summary:focus-visible,
   .tile::before,
   .tile-art,
   .all-apps a,
-  .missions-details summary::after,
   .all-apps summary::after {
     transition: none;
   }
@@ -1036,10 +989,6 @@ summary:focus-visible,
 
   .journal-line {
     font-size: 0.96rem;
-  }
-
-  .missions {
-    margin-top: 14px;
   }
 
   .tiles {

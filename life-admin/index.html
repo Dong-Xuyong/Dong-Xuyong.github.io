@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta name="description" content="Life Admin — calm tracker for renewals, deadlines, and bureaucracy." />
+  <title>Life Admin</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="/dong-ui/theme.js?v=7"></script>
+</head>
+<body>
+  <header class="dong-topbar nav-glass">
+    <h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub" title="Back to Hub">Life Admin</a></h1>
+    <div class="dong-topbar__actions">
+      <span id="sync-status" class="ui-pill la-sync-pill" role="status">Loading…</span>
+      <button id="sync-refresh" type="button" class="la-icon-btn" aria-label="Sync life admin" title="Refresh from progress-sync" hidden>↻</button>
+      <button id="btn-add" type="button" class="ui-btn la-add-btn">+ Add</button>
+    </div>
+  </header>
+
+  <main class="la-main">
+    <div id="demo-banner" class="la-banner" role="note" hidden>
+      <span class="la-banner__dot" aria-hidden="true"></span>
+      <p class="la-banner__text">Demo preview · Connect token to sync private <code>life-admin.json</code></p>
+      <button id="demo-banner-dismiss" type="button" class="la-banner__close" aria-label="Dismiss preview banner">×</button>
+    </div>
+
+    <section class="ui-card la-hero" aria-labelledby="hero-title">
+      <p class="la-eyebrow">Renewals · Deadlines · Bureaucracy</p>
+      <h2 id="hero-title">Keep every important date in view</h2>
+      <p class="la-hero-lead">A calm queue for IDs, health visits, tokens, contracts, and home tasks — so nothing slips.</p>
+    </section>
+
+    <section class="la-buckets" aria-label="Urgency buckets">
+      <button type="button" class="ui-card la-bucket la-bucket--overdue" data-bucket="overdue" aria-pressed="false">
+        <span class="la-bucket-label">Overdue</span>
+        <strong id="stat-overdue" class="la-bucket-val tnum">0</strong>
+        <span class="la-bucket-sub">past due</span>
+      </button>
+      <button type="button" class="ui-card la-bucket la-bucket--soon" data-bucket="dueSoon" aria-pressed="false">
+        <span class="la-bucket-label">Due Soon</span>
+        <strong id="stat-due-soon" class="la-bucket-val tnum">0</strong>
+        <span class="la-bucket-sub tnum">≤14 days</span>
+      </button>
+      <button type="button" class="ui-card la-bucket la-bucket--upcoming" data-bucket="upcoming" aria-pressed="false">
+        <span class="la-bucket-label">Upcoming</span>
+        <strong id="stat-upcoming" class="la-bucket-val tnum">0</strong>
+        <span class="la-bucket-sub">later</span>
+      </button>
+      <button type="button" class="ui-card la-bucket la-bucket--done" data-bucket="completed" aria-pressed="false">
+        <span class="la-bucket-label">Completed</span>
+        <strong id="stat-completed" class="la-bucket-val tnum">0</strong>
+        <span class="la-bucket-sub">one-off done</span>
+      </button>
+    </section>
+
+    <section class="la-toolbar" aria-label="Search and filters">
+      <div class="la-search-wrap">
+        <svg class="la-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <label class="sr-only" for="search-input">Search items</label>
+        <input id="search-input" type="search" placeholder="Search items…" autocomplete="off" enterkeyhint="search" />
+        <button id="search-clear" type="button" class="la-search-clear" aria-label="Clear search" hidden>×</button>
+      </div>
+      <div id="category-filters" class="la-chips" role="group" aria-label="Filter by category">
+        <button type="button" class="ui-chip is-active" data-category="all" aria-pressed="true">All <span class="la-chip-count tnum" data-cat-count="all">0</span></button>
+        <button type="button" class="ui-chip" data-category="bureaucracy" aria-pressed="false">Bureaucracy &amp; IDs <span class="la-chip-count tnum" data-cat-count="bureaucracy">0</span></button>
+        <button type="button" class="ui-chip" data-category="health" aria-pressed="false">Health &amp; Exams <span class="la-chip-count tnum" data-cat-count="health">0</span></button>
+        <button type="button" class="ui-chip" data-category="tech" aria-pressed="false">Tech &amp; Tokens <span class="la-chip-count tnum" data-cat-count="tech">0</span></button>
+        <button type="button" class="ui-chip" data-category="finance" aria-pressed="false">Finance &amp; Contracts <span class="la-chip-count tnum" data-cat-count="finance">0</span></button>
+        <button type="button" class="ui-chip" data-category="home" aria-pressed="false">Home &amp; Car <span class="la-chip-count tnum" data-cat-count="home">0</span></button>
+        <button type="button" class="ui-chip" data-category="other" aria-pressed="false">Other <span class="la-chip-count tnum" data-cat-count="other">0</span></button>
+      </div>
+    </section>
+
+    <div id="bucket-sections" class="la-sections" aria-live="polite"></div>
+  </main>
+
+  <div id="item-sheet" class="la-modal" hidden aria-hidden="true">
+    <button type="button" class="la-backdrop" data-close-modal="item-sheet" aria-label="Close item form"></button>
+    <section class="la-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="item-sheet-title">
+      <div class="la-sheet-handle" aria-hidden="true"></div>
+      <div class="la-sheet-head">
+        <div>
+          <p id="item-sheet-eyebrow" class="la-eyebrow">New item</p>
+          <h2 id="item-sheet-title">Add item</h2>
+        </div>
+        <button type="button" class="la-close-btn" data-close-modal="item-sheet" aria-label="Close">×</button>
+      </div>
+
+      <form id="item-form" class="la-form" novalidate>
+        <input type="hidden" id="item-id" />
+
+        <div class="la-field">
+          <label class="la-label" for="item-title">Title</label>
+          <input id="item-title" type="text" maxlength="160" required autocomplete="off" placeholder="e.g. Renew residence appointment" />
+          <p id="item-title-err" class="la-field-error" hidden>Please enter a title.</p>
+        </div>
+
+        <div class="la-field">
+          <span class="la-label">Category</span>
+          <div id="item-category-chips" class="la-choice-row" role="group" aria-label="Choose category">
+            <button type="button" class="ui-chip is-active" data-item-cat="bureaucracy" aria-pressed="true">Bureaucracy &amp; IDs</button>
+            <button type="button" class="ui-chip" data-item-cat="health" aria-pressed="false">Health &amp; Exams</button>
+            <button type="button" class="ui-chip" data-item-cat="tech" aria-pressed="false">Tech &amp; Tokens</button>
+            <button type="button" class="ui-chip" data-item-cat="finance" aria-pressed="false">Finance &amp; Contracts</button>
+            <button type="button" class="ui-chip" data-item-cat="home" aria-pressed="false">Home &amp; Car</button>
+            <button type="button" class="ui-chip" data-item-cat="other" aria-pressed="false">Other</button>
+          </div>
+        </div>
+
+        <div class="la-field-row">
+          <div class="la-field">
+            <label class="la-label" for="item-due">Due date</label>
+            <input id="item-due" type="date" required />
+            <p id="item-due-err" class="la-field-error" hidden>Please choose a due date.</p>
+          </div>
+          <div class="la-field">
+            <label class="la-label" for="item-lead">Reminder lead-time (days)</label>
+            <input id="item-lead" type="number" min="0" max="365" inputmode="numeric" value="14" />
+          </div>
+        </div>
+
+        <div class="la-lead-presets" role="group" aria-label="Reminder lead-time presets">
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="0">0d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="3">3d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="7">7d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="14">14d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="30">30d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="60">60d</button>
+          <button type="button" class="ui-chip la-mini-chip" data-lead-preset="90">90d</button>
+        </div>
+
+        <div class="la-field">
+          <span class="la-label">Recurrence</span>
+          <div id="item-recurrence-chips" class="la-choice-row" role="group" aria-label="Choose recurrence">
+            <button type="button" class="ui-chip is-active" data-item-rec="none" aria-pressed="true">One-off</button>
+            <button type="button" class="ui-chip" data-item-rec="monthly" aria-pressed="false">Monthly</button>
+            <button type="button" class="ui-chip" data-item-rec="quarterly" aria-pressed="false">Quarterly</button>
+            <button type="button" class="ui-chip" data-item-rec="yearly" aria-pressed="false">Yearly</button>
+            <button type="button" class="ui-chip" data-item-rec="biennial" aria-pressed="false">Every 2 years</button>
+          </div>
+        </div>
+
+        <div class="la-field">
+          <label class="la-label" for="item-checklist">Checklist sub-steps (one per line)</label>
+          <textarea id="item-checklist" rows="4" maxlength="1200" placeholder="Gather documents&#10;Book slot&#10;Submit"></textarea>
+        </div>
+
+        <div class="la-field">
+          <label class="la-label" for="item-notes">Notes</label>
+          <textarea id="item-notes" rows="3" maxlength="2000" placeholder="What to remember before the due date…"></textarea>
+        </div>
+
+        <div class="la-field">
+          <label class="la-label" for="item-portal">Portal URL</label>
+          <input id="item-portal" type="url" maxlength="400" autocomplete="off" placeholder="https://example.com/portal" />
+        </div>
+
+        <div class="la-form-actions">
+          <button type="button" id="item-delete-btn" class="ui-btn ui-btn-ghost la-btn-danger" hidden>Delete</button>
+          <div class="la-form-actions-right">
+            <button type="button" class="ui-btn ui-btn-ghost" data-close-modal="item-sheet">Cancel</button>
+            <button type="submit" id="item-submit-btn" class="ui-btn">Add item</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="toast" class="la-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

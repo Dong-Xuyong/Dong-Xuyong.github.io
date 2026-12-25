@@ -191,13 +191,16 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=18") !== -1, "app.js cache version bumped to v=18");
+assert.ok(htmlSrc.indexOf("app.js?v=19") !== -1, "app.js cache version bumped to v=19");
 assert.ok(htmlSrc.indexOf("styles.css?v=11") !== -1, "styles.css cache version bumped to v=11");
 assert.ok(appSrc.indexOf('fetch("data/music.json?v=2")') !== -1, "music.json cache version bumped to v=2");
-assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=6") !== -1, "loads canonical dong-ui theme.css?v=6");
+assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
 assert.ok(htmlSrc.indexOf('class="dong-topbar nav-glass"') !== -1, "uses shared dong-topbar nav-glass header");
-assert.ok(htmlSrc.indexOf('href="/"') !== -1 && htmlSrc.indexOf("← Hub") !== -1, "topbar links back to Hub");
+assert.ok(htmlSrc.indexOf('<h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub"') !== -1, "title links back to Hub");
+assert.ok(htmlSrc.indexOf(">Music</a>") !== -1, "Music title is the Hub link");
+assert.ok(htmlSrc.indexOf("← Hub") === -1, "no separate ← Hub button");
+assert.ok(htmlSrc.indexOf('id="back-btn"') !== -1, "in-app Back control remains");
 assert.ok(htmlSrc.indexOf("data-dong-theme-toggle") === -1 && htmlSrc.indexOf("dong-theme-toggle") === -1, "no theme toggle button in Music topbar");
 
 // Background-play escape hatches: "Play on YouTube" opens the filtered queue

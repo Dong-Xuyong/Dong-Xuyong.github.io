@@ -6,9 +6,9 @@
   var GOALS = ["thesis", "training", "applications", "mood"];
   var GOAL_LABELS = { thesis: "Thesis", training: "Training", applications: "Applications", mood: "Mood" };
   var PILLARS = ["people", "places", "learning"];
-  var PILLAR_LABELS = { people: "People", places: "Places", learning: "Learning" };
+  var PILLAR_LABELS = { people: "New People", places: "New Places", learning: "New Things Learned" };
   var GROWTH_KEYS = ["people", "places", "learned"];
-  var GROWTH_LABELS = { people: "People met", places: "Places visited", learned: "Things learned" };
+  var GROWTH_LABELS = { people: "New People", places: "New Places", learned: "New Things Learned" };
   var GROWTH_EMPTY = {
     people: "No confirmed new people logged yet — add a line in your evening journal to track people, places & things learned",
     places: "No confirmed new places logged yet — add a line in your evening journal to track people, places & things learned",
@@ -29,6 +29,7 @@
     places: /\b(visit|visited|visiting|trip|travel|travelled|traveled|explored|explore|city|town|hike|hiked|trail|beach|museum|library|restaurant|concert|festival|event|stadium|park|flight|train|roadtrip|weekend in|hall|porto|lisbon|lisboa|braga|famalic[aã]o|s[aã]o mamede|ger[eê]s|guimar[aã]es|coimbra|madrid|london|paris|viajei|visitei|cidade|praia|trilho|passeio|lugar|lugares)\b/i,
     learning: /\b(learn|learned|learning|book|books|read|reading|course|paper|thesis|skill|skills|study|studied|studying|mandarin|chinese|piano|aws|coding|code|research|podcast|breakthrough|insight|insights|workshop|practice|speaking|eval|evals|architecture|harness|shipped|built|experiment|aprendi|aprender|livro|livros|curso|tese|estudo|estudei|pr[aá]tica)\b/i,
   };
+  var HEALTH_NOTE = /\b(gym|treino|training sessions?|training session|squat|protein|no training|ran \d|km run|\d+(?:\.\d+)?\s*km)\b/i;
 
   function isRecord(value) {
     return !!value && typeof value === "object" && !Array.isArray(value);
@@ -250,6 +251,95 @@
     return String(value || "").replace(/\s+/g, " ").trim();
   }
 
+  function isHealthNote(note) {
+    var text = noteText(note);
+    if (!text) return false;
+    if (PILLAR_PATTERNS.people.test(text) || PILLAR_PATTERNS.places.test(text) || PILLAR_PATTERNS.learning.test(text)) {
+      return false;
+    }
+    return HEALTH_NOTE.test(text) || /^(mood average \d)(, no training)?$/i.test(text);
+  }
+
+  function weekTouchesMonth(n, month) {
+    var span = weekSpan(n);
+    var start;
+    var end;
+    var cursor;
+    if (!span || month === "all" || month == null || month === "") return true;
+    month = +month;
+    if (month < 1 || month > 12) return true;
+    start = parseDay(span.start);
+    end = parseDay(span.end);
+    if (!start || !end) return false;
+    cursor = new Date(start.getTime());
+    while (cursor <= end) {
+      if (cursor.getUTCMonth() + 1 === month) return true;
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    return false;
+  }
+
+  function weekNumberForDay(day) {
+    var n;
+    if (!parseDay(day)) return currentWeek();
+    for (n = 1; n <= WEEK_COUNT; n++) {
+      var span = weekSpan(n);
+      if (day >= span.start && day <= span.end) return n;
+    }
+    return day < YEAR + "-01-01" ? 1 : WEEK_COUNT;
+  }
+
+  function makeId(prefix) {
+    return prefix + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function sanitizeMilestone(raw, index) {
+    var pillar;
+    var text;
+    var date;
+    var week;
+    var item;
+    if (!isRecord(raw)) return null;
+    pillar = raw.pillar === "learned" ? "learning" : raw.pillar;
+    if (PILLARS.indexOf(pillar) === -1) return null;
+    text = typeof raw.text === "string" ? noteText(raw.text).slice(0, 280) : "";
+    if (!text && typeof raw.name === "string") text = noteText(raw.name).slice(0, 280);
+    if (!text) return null;
+    date = parseDay(raw.date) ? raw.date : "";
+    week = typeof raw.week === "string" && weekSortKey(raw.week) != null ? raw.week.trim() : (date ? weekCode(weekNumberForDay(date)) : "");
+    item = copyRecord(raw);
+    item.id = typeof raw.id === "string" && raw.id.trim() ? raw.id.trim() : ("ms_" + (index + 1));
+    item.pillar = pillar;
+    item.text = text;
+    item.date = date;
+    item.week = week;
+    item.createdAt = validTimestamp(raw.createdAt) ? raw.createdAt : "";
+    item.source = raw.source === "dong" || raw.source === "auto" ? raw.source : "dong";
+    return item;
+  }
+
+  function sanitizeMilestones(raw) {
+    var out = [];
+    var seen = {};
+    if (!Array.isArray(raw)) return [];
+    raw.forEach(function (entry, index) {
+      var item = sanitizeMilestone(entry, index);
+      if (!item || seen[item.id]) return;
+      seen[item.id] = true;
+      out.push(item);
+    });
+    return out;
+  }
+
+  function milestonesForWeek(milestones, n) {
+    var code = weekCode(n);
+    return (milestones || []).filter(function (item) {
+      if (item.week && item.week === code) return true;
+      if (item.date) return weekNumberForDay(item.date) === n;
+      return false;
+    });
+  }
+
   function cleanList(value) {
     var out = [];
     var seen = {};
@@ -289,6 +379,8 @@
       _dirtyWeeks: { value: {}, writable: true, enumerable: false },
       _dirtyLists: { value: {}, writable: true, enumerable: false },
       _experimentDirty: { value: false, writable: true, enumerable: false },
+      _milestonesDirty: { value: false, writable: true, enumerable: false },
+      _hadMilestones: { value: false, writable: true, enumerable: false },
     });
     return state;
   }
@@ -321,7 +413,10 @@
     state.doMore = state.doMoreStored.length ? state.doMoreStored.slice() : derive(state.weeks, "+");
     state.doLess = state.doLessStored.length ? state.doLessStored.slice() : derive(state.weeks, "-");
     state.experiment = normalizeExperiment(source.experiment);
-    return addMeta(state);
+    state.milestones = sanitizeMilestones(source.milestones);
+    state = addMeta(state);
+    state._hadMilestones = Array.isArray(source.milestones);
+    return state;
   }
 
   function cloneState(state) {
@@ -329,6 +424,9 @@
     next._dirtyWeeks = copyRecord(state._dirtyWeeks);
     next._dirtyLists = copyRecord(state._dirtyLists);
     next._experimentDirty = state._experimentDirty;
+    next._milestonesDirty = state._milestonesDirty;
+    next._hadMilestones = state._hadMilestones;
+    next.milestones = sanitizeMilestones(state.milestones);
     return next;
   }
 
@@ -371,6 +469,29 @@
     next.weeks[n - 1].source = "auto";
     next.weeks[n - 1].updatedAt = validTimestamp(stamp) ? stamp : lisbonNow();
     next._dirtyWeeks[n] = true;
+    return next;
+  }
+
+  function addMilestone(state, input, stamp) {
+    var next;
+    var item;
+    var day;
+    if (!isRecord(input)) return state;
+    item = sanitizeMilestone({
+      id: typeof input.id === "string" && input.id.trim() ? input.id.trim() : makeId("ms"),
+      pillar: input.pillar,
+      text: input.text,
+      date: parseDay(input.date) ? input.date : lisbonDay(),
+      createdAt: validTimestamp(stamp) ? stamp : lisbonNow(),
+      source: "dong",
+    }, (state.milestones || []).length);
+    if (!item) return state;
+    next = cloneState(state);
+    next.milestones = (next.milestones || []).concat([item]);
+    next._milestonesDirty = true;
+    next._hadMilestones = true;
+    day = item.date;
+    if (day) item.week = weekCode(weekNumberForDay(day));
     return next;
   }
 
@@ -465,7 +586,27 @@
     if (!Array.isArray(merged.doMore)) merged.doMore = local.doMoreStored.slice();
     if (!Array.isArray(merged.doLess)) merged.doLess = local.doLessStored.slice();
     if (!isRecord(merged.experiment)) merged.experiment = copyRecord(local.experiment);
+    merged.milestones = mergeMilestones(local.milestones, remote.milestones, isRecord(localRaw) && Array.isArray(localRaw.milestones), Array.isArray(remoteRaw.milestones));
+    if (!merged.milestones) delete merged.milestones;
     return normalize(merged);
+  }
+
+  function mergeMilestones(localList, remoteList, localHad, remoteHad) {
+    var byId = {};
+    var order = [];
+    function take(list) {
+      (list || []).forEach(function (item) {
+        if (!item || !item.id) return;
+        if (!byId[item.id]) order.push(item.id);
+        if (!byId[item.id] || (validTimestamp(item.createdAt) && (!validTimestamp(byId[item.id].createdAt) || Date.parse(item.createdAt) >= Date.parse(byId[item.id].createdAt)))) {
+          byId[item.id] = item;
+        }
+      });
+    }
+    if (!localHad && !remoteHad) return null;
+    take(remoteList);
+    take(localList);
+    return order.map(function (id) { return byId[id]; });
   }
 
   function serialize(state, stamp) {
@@ -501,6 +642,11 @@
     out.doMore = state.doMoreStored.slice();
     out.doLess = state.doLessStored.slice();
     out.experiment = normalizeExperiment(state.experiment);
+    if (state._hadMilestones || (state.milestones && state.milestones.length)) {
+      out.milestones = sanitizeMilestones(state.milestones);
+    } else {
+      delete out.milestones;
+    }
     return out;
   }
 
@@ -515,6 +661,10 @@
       merged[key] = state[key].slice();
     });
     if (state._experimentDirty) merged.experiment = normalizeExperiment(state.experiment);
+    if (state._milestonesDirty) {
+      merged.milestones = sanitizeMilestones(state.milestones);
+      merged._hadMilestones = true;
+    }
     return serialize(merged, stamp);
   }
 
@@ -738,12 +888,13 @@
     return byWeek;
   }
 
-  function classifyWeekPillars(week, growthRaw) {
+  function classifyWeekPillars(week, growthRaw, milestones) {
     var flags = { people: false, places: false, learning: false };
     var moments = [];
     var seenMoment = {};
     var text = week && typeof week.note === "string" ? noteText(week.note) : "";
     var weekGrowth = growthRaw ? growthByWeek(growthRaw)[week && week.n] : null;
+    var weekMilestones = milestonesForWeek(milestones, week && week.n);
 
     function pushMoment(pillar, label) {
       var clean = noteText(label);
@@ -788,6 +939,11 @@
       });
     }
 
+    weekMilestones.forEach(function (item) {
+      flags[item.pillar] = true;
+      pushMoment(item.pillar, item.text);
+    });
+
     if (text) {
       PILLARS.forEach(function (pillar) {
         if (!flags[pillar] && PILLAR_PATTERNS[pillar].test(text)) flags[pillar] = true;
@@ -804,26 +960,90 @@
     };
   }
 
-  function weekMatchesFilter(week, filter, growthRaw) {
+  function weekMatchesFilter(week, filter, growthRaw, milestones, month) {
+    if (!weekTouchesMonth(week && week.n, month)) return false;
     if (!filter || filter === "all") return true;
     if (filter === "+" || filter === "-") return week.mark === filter;
     if (PILLARS.indexOf(filter) !== -1) {
-      return !!classifyWeekPillars(week, growthRaw)[filter];
+      return !!classifyWeekPillars(week, growthRaw, milestones)[filter];
     }
     return true;
   }
 
-  function filterWeeks(weeks, filter, growthRaw) {
+  function filterWeeks(weeks, filter, growthRaw, milestones, month) {
     return (weeks || []).filter(function (week) {
-      return weekMatchesFilter(week, filter, growthRaw);
+      return weekMatchesFilter(week, filter, growthRaw, milestones, month);
     });
   }
 
-  function growthStory(state, nowWeek) {
+  function peopleSummary(raw) {
+    var people = 0;
+    var interactions = 0;
+    var met = 0;
+    if (!isRecord(raw)) return { present: false, people: 0, interactions: 0, met: 0 };
+    (Array.isArray(raw.people) ? raw.people : []).forEach(function (person) {
+      if (!isRecord(person) || person.deleted === true) return;
+      people += 1;
+      if (parseDay(person.metOn) && String(person.metOn).slice(0, 4) === String(YEAR)) met += 1;
+    });
+    (Array.isArray(raw.interactions) ? raw.interactions : []).forEach(function (row) {
+      if (!isRecord(row) || row.deleted === true) return;
+      if (parseDay(row.date) && String(row.date).slice(0, 4) === String(YEAR)) interactions += 1;
+    });
+    return { present: true, people: people, interactions: interactions, met: met };
+  }
+
+  function placesSummary(raw) {
+    var items = [];
+    var count = 0;
+    function take(list) {
+      if (!Array.isArray(list)) return;
+      list.forEach(function (item) {
+        if (!isRecord(item) || item.deleted === true || item.confirmed === false) return;
+        if (item.date && parseDay(item.date) && String(item.date).slice(0, 4) !== String(YEAR)) return;
+        if (typeof item.name === "string" && noteText(item.name)) count += 1;
+        else if (typeof item.title === "string" && noteText(item.title)) count += 1;
+        else if (typeof item.place === "string" && noteText(item.place)) count += 1;
+      });
+    }
+    if (!isRecord(raw)) return { present: false, places: 0 };
+    take(raw.places);
+    take(raw.items);
+    take(raw.visits);
+    if (isRecord(raw.categories) && isRecord(raw.categories.places)) take(raw.categories.places.items);
+    items = count;
+    return { present: true, places: items };
+  }
+
+  function weekReflection(week, growthRaw, milestones) {
+    var info = classifyWeekPillars(week, growthRaw, milestones);
+    var note = noteText(week && week.note);
+    var healthOnly = isHealthNote(note);
+    var growthBits = info.moments.map(function (item) { return item.text; });
+    var reflection;
+    if (growthBits.length) reflection = growthBits.slice(0, 3).join(" · ");
+    else if (note && !healthOnly) reflection = note;
+    else if (week && week.mark === "+") reflection = "A good week. Log who you met, somewhere new, or something you learned.";
+    else if (week && week.mark === "-") reflection = "A hard week. Capture one personal-development moment if you can.";
+    else reflection = "Not reviewed yet — log a person, a place, or something learned.";
+    return {
+      reflection: reflection,
+      note: note,
+      showNote: !!(note && (healthOnly || (growthBits.length && note !== reflection))),
+      noteLabel: healthOnly ? "Health signal" : "Week note",
+      healthOnly: healthOnly,
+      info: info,
+    };
+  }
+
+  function growthStory(state, nowWeek, extras) {
     var cur = nowWeek || currentWeek();
     var q = quarterOf(cur);
     var stats = summary(state);
     var gModel = growthModel(state.growth);
+    var milestones = state.milestones || [];
+    var peopleExt = extras && extras.people ? extras.people : peopleSummary(null);
+    var placesExt = extras && extras.places ? extras.places : placesSummary(null);
     var confirmed = {
       people: gModel.categories[0].confirmedCount,
       places: gModel.categories[1].confirmedCount,
@@ -831,14 +1051,20 @@
     };
     var weekCounts = { people: 0, places: 0, learning: 0 };
     var momentCounts = { people: 0, places: 0, learning: 0 };
+    var milestoneCounts = { people: 0, places: 0, learning: 0 };
     var qPlus = 0;
     var qReviewed = 0;
     var qPillars = { people: 0, places: 0, learning: 0 };
     var latestQuarterHighlight = null;
     var reviewed = 0;
 
+    milestones.forEach(function (item) {
+      if (milestoneCounts[item.pillar] != null) milestoneCounts[item.pillar] += 1;
+    });
+
     state.weeks.forEach(function (week) {
-      var info = classifyWeekPillars(week, state.growth);
+      var info = classifyWeekPillars(week, state.growth, milestones);
+      var view = weekReflection(week, state.growth, milestones);
       var hasContent = !!(week.mark || noteText(week.note) || info.tags.length);
       if (week.mark || noteText(week.note)) reviewed += 1;
       PILLARS.forEach(function (pillar) {
@@ -853,11 +1079,11 @@
         PILLARS.forEach(function (pillar) {
           if (info[pillar]) qPillars[pillar] += 1;
         });
-        if (hasContent && (noteText(week.note) || info.moments.length)) {
+        if (info.moments.length || (noteText(week.note) && !view.healthOnly)) {
           latestQuarterHighlight = {
             n: week.n,
             span: weekSpan(week.n).label,
-            note: noteText(week.note) || info.moments[0].text,
+            note: info.moments.length ? info.moments[0].text : noteText(week.note),
             tags: info.tags,
           };
         }
@@ -865,9 +1091,9 @@
     });
 
     var totals = {
-      people: Math.max(confirmed.people, momentCounts.people, weekCounts.people),
-      places: Math.max(confirmed.places, momentCounts.places, weekCounts.places),
-      learning: Math.max(confirmed.learning, momentCounts.learning, weekCounts.learning),
+      people: Math.max(confirmed.people, momentCounts.people, weekCounts.people, milestoneCounts.people, peopleExt.met || 0),
+      places: Math.max(confirmed.places, momentCounts.places, weekCounts.places, milestoneCounts.places, placesExt.places || 0),
+      learning: Math.max(confirmed.learning, momentCounts.learning, weekCounts.learning, milestoneCounts.learning),
     };
 
     var reflection;
@@ -884,6 +1110,9 @@
       totals: totals,
       weekCounts: weekCounts,
       confirmed: confirmed,
+      milestoneCounts: milestoneCounts,
+      peopleExternal: peopleExt,
+      placesExternal: placesExt,
       quarter: {
         q: q.q,
         label: q.label,
@@ -978,6 +1207,9 @@
         verdict: null,
         goal: "mood",
       },
+      milestones: [
+        { id: "ms_demo1", pillar: "learning", text: "Finished a systems reading sprint", date: "2026-02-08", week: "2026-W06", createdAt: stamp, source: "dong" },
+      ],
       growth: {
         updatedAt: stamp,
         source: "auto",
@@ -1047,7 +1279,10 @@
     var state = normalize(null);
     var selected = currentWeek();
     var activeFilter = "all";
+    var activeMonth = "all";
+    var quickPillar = "people";
     var saving = false;
+    var external = { people: peopleSummary(null), places: placesSummary(null) };
     var demoMode = isDemoSearch(root.location ? root.location.search : "");
     var view = root.location && (root.location.hash === "#growth" || /(?:^|[?&])view=growth(?:&|$)/.test(root.location.search || ""))
       ? "growth" : "weeks";
@@ -1105,23 +1340,31 @@
     }
 
     function renderStory() {
-      var story = growthStory(state, currentWeek());
-      document.getElementById("story-plus-count").textContent = String(story.plus);
-      document.getElementById("story-reviewed-meta").textContent = story.reviewed + " of " + WEEK_COUNT + " reviewed";
+      var story = growthStory(state, currentWeek(), external);
+      var support = document.getElementById("story-support");
+      var extra = document.getElementById("story-external");
+      var bits = [];
       document.getElementById("story-people-count").textContent = String(story.totals.people);
       document.getElementById("story-people-sub").textContent = growthPhrase(story.weekCounts.people, "week", "weeks");
       document.getElementById("story-places-count").textContent = String(story.totals.places);
       document.getElementById("story-places-sub").textContent = growthPhrase(story.weekCounts.places, "week", "weeks");
       document.getElementById("story-learning-count").textContent = String(story.totals.learning);
       document.getElementById("story-learning-sub").textContent = growthPhrase(story.weekCounts.learning, "week", "weeks");
+      if (support) support.textContent = story.plus + " good weeks · " + story.reviewed + " of " + WEEK_COUNT + " reviewed";
+      if (extra) {
+        if (story.peopleExternal.present) bits.push(story.peopleExternal.met + " people met · " + story.peopleExternal.interactions + " conversations in People");
+        if (story.placesExternal.present) bits.push(story.placesExternal.places + " places in Places");
+        extra.hidden = !bits.length;
+        extra.textContent = bits.join(" · ");
+      }
 
       document.getElementById("quarter-badge").textContent = story.quarter.label + " · " + story.quarter.range;
       document.getElementById("quarter-label").textContent = story.quarter.label + " reflection · Weeks " + story.quarter.start + "–" + story.quarter.end;
       document.getElementById("quarter-summary").textContent =
-        story.quarter.plus + " good · " +
         story.quarter.pillars.people + " people · " +
         story.quarter.pillars.places + " places · " +
-        story.quarter.pillars.learning + " learning";
+        story.quarter.pillars.learning + " learning · " +
+        story.quarter.plus + " good";
       document.getElementById("quarter-reflection").textContent = story.quarter.reflection;
 
       document.querySelectorAll("[data-story-filter]").forEach(function (btn) {
@@ -1131,18 +1374,18 @@
 
     function renderFilters() {
       var counts = {
-        all: WEEK_COUNT,
-        people: filterWeeks(state.weeks, "people", state.growth).length,
-        places: filterWeeks(state.weeks, "places", state.growth).length,
-        learning: filterWeeks(state.weeks, "learning", state.growth).length,
-        "+": filterWeeks(state.weeks, "+", state.growth).length,
-        "-": filterWeeks(state.weeks, "-", state.growth).length,
+        all: filterWeeks(state.weeks, "all", state.growth, state.milestones, activeMonth).length,
+        people: filterWeeks(state.weeks, "people", state.growth, state.milestones, activeMonth).length,
+        places: filterWeeks(state.weeks, "places", state.growth, state.milestones, activeMonth).length,
+        learning: filterWeeks(state.weeks, "learning", state.growth, state.milestones, activeMonth).length,
+        "+": filterWeeks(state.weeks, "+", state.growth, state.milestones, activeMonth).length,
+        "-": filterWeeks(state.weeks, "-", state.growth, state.milestones, activeMonth).length,
       };
       var labels = {
         all: "All",
-        people: "People",
-        places: "Places",
-        learning: "Learning",
+        people: "New People",
+        places: "New Places",
+        learning: "New Things Learned",
         "+": "+ Good",
         "-": "− Hard",
       };
@@ -1158,6 +1401,15 @@
           btn.appendChild(el("span", "yr-chip-count tnum", String(counts[key])));
         }
       });
+      document.querySelectorAll("#month-filters [data-month]").forEach(function (btn) {
+        var key = btn.getAttribute("data-month");
+        var on = key === String(activeMonth);
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.querySelectorAll("[data-quick-pillar]").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.getAttribute("data-quick-pillar") === quickPillar ? "true" : "false");
+      });
     }
 
     function renderSelectedDetail() {
@@ -1165,7 +1417,9 @@
       var week = state.weeks[selected - 1];
       var span = weekSpan(selected);
       var q = quarterOf(selected);
-      var info = classifyWeekPillars(week, state.growth);
+      var view = weekReflection(week, state.growth, state.milestones);
+      var info = view.info;
+      var noteNode = document.getElementById("this-week-note");
       var jobs = document.getElementById("detail-jobs");
       document.getElementById("detail-context-pill").textContent = selected === now ? "This week" : "Selected week";
       document.getElementById("detail-current").hidden = selected === now;
@@ -1175,7 +1429,9 @@
       document.getElementById("this-week-span").textContent = "Week " + selected + " · " + span.label;
       document.getElementById("this-week-mark").textContent = week.mark || "·";
       document.getElementById("this-week-mark").setAttribute("data-mark", week.mark || "blank");
-      document.getElementById("this-week-note").textContent = noteText(week.note) || "Not reviewed yet — tap Edit to add a note or personal development moment.";
+      document.getElementById("this-week-reflection").textContent = view.reflection;
+      noteNode.hidden = !view.showNote;
+      noteNode.textContent = view.showNote ? view.noteLabel + ": " + view.note : "";
       renderPillarTags(document.getElementById("detail-pillars"), info);
       renderMomentsList(document.getElementById("detail-moments"), info.moments);
       renderDots(document.getElementById("this-week-goals"), week.goalChecks);
@@ -1199,8 +1455,8 @@
         block.appendChild(head);
         for (n = q.start; n <= q.end; n++) {
           var week = state.weeks[n - 1];
-          var info = classifyWeekPillars(week, state.growth);
-          var matches = weekMatchesFilter(week, activeFilter, state.growth);
+          var info = classifyWeekPillars(week, state.growth, state.milestones);
+          var matches = weekMatchesFilter(week, activeFilter, state.growth, state.milestones, activeMonth);
           var button = el("button", "yr-week-cell");
           var markEl = el("span", "", week.mark || "·");
           var dots = el("span", "yr-cell-dots");
@@ -1231,10 +1487,12 @@
       var matches;
       if (!host) return;
       matches = state.weeks.filter(function (week) {
-        var info = classifyWeekPillars(week, state.growth);
+        var info = classifyWeekPillars(week, state.growth, state.milestones);
+        var view = weekReflection(week, state.growth, state.milestones);
         var hasData = !!(week.mark || noteText(week.note) || info.tags.length);
         if (!hasData) return false;
-        return weekMatchesFilter(week, activeFilter, state.growth);
+        if (activeFilter === "all" && view.healthOnly && !info.tags.length) return weekMatchesFilter(week, activeFilter, state.growth, state.milestones, activeMonth);
+        return weekMatchesFilter(week, activeFilter, state.growth, state.milestones, activeMonth);
       }).reverse();
 
       if (badge) badge.textContent = String(matches.length);
@@ -1256,18 +1514,22 @@
       }
 
       matches.forEach(function (week) {
-        var info = classifyWeekPillars(week, state.growth);
-        var row = el("button", "yr-highlight-row" + (week.n === selected ? " is-selected" : ""));
+        var view = weekReflection(week, state.growth, state.milestones);
+        var info = view.info;
+        var row = el("button", "yr-highlight-row" + (week.n === selected ? " is-selected" : "") + (info.moments.length ? " is-milestone" : ""));
         var mark = el("span", "yr-highlight-mark", week.mark || "·");
         var body = el("div", "yr-highlight-body");
         var meta = el("div", "yr-highlight-meta tnum");
-        var note = noteText(week.note) || (info.moments[0] ? info.moments[0].text : "Reviewed week");
+        var note = view.reflection;
         row.type = "button";
         row.setAttribute("data-highlight-week", week.n);
         mark.setAttribute("data-mark", week.mark || "blank");
         meta.appendChild(el("span", "", "W" + week.n + " · " + weekSpan(week.n).label));
+        if (view.healthOnly) meta.appendChild(el("span", "yr-highlight-kind", "Health signal"));
+        else if (info.moments.length) meta.appendChild(el("span", "yr-highlight-kind", "Growth"));
         body.appendChild(meta);
         body.appendChild(el("p", "yr-highlight-note", note));
+        if (view.showNote) body.appendChild(el("p", "yr-week-note", view.noteLabel + ": " + view.note));
         if (info.tags.length) {
           var tags = el("div", "yr-pillar-tags");
           renderPillarTags(tags, info);
@@ -1473,7 +1735,9 @@
       var week = state.weeks[n - 1];
       var sheet = document.getElementById("week-sheet");
       var jobs = document.getElementById("sheet-jobs");
-      var info = classifyWeekPillars(week, state.growth);
+      var view = weekReflection(week, state.growth, state.milestones);
+      var info = view.info;
+      var sheetNote = document.getElementById("sheet-note");
       selected = n;
       renderGrid();
       renderHighlights();
@@ -1482,7 +1746,9 @@
       document.getElementById("sheet-span").textContent = quarterOf(n).label + " · " + weekSpan(n).label;
       document.getElementById("sheet-mark").textContent = week.mark || "·";
       document.getElementById("sheet-mark").setAttribute("data-mark", week.mark || "blank");
-      document.getElementById("sheet-note").textContent = noteText(week.note) || "Not reviewed yet";
+      document.getElementById("sheet-reflection").textContent = view.reflection;
+      sheetNote.hidden = !view.showNote;
+      sheetNote.textContent = view.showNote ? view.noteLabel + ": " + view.note : "";
       renderPillarTags(document.getElementById("sheet-pillars"), info);
       renderMomentsList(document.getElementById("sheet-moments"), info.moments);
       document.getElementById("sheet-source").textContent = week.source === "dong" ? "edited by you" : "auto";
@@ -1592,7 +1858,7 @@
     }
 
     document.addEventListener("click", function (event) {
-      var target = event.target.closest && event.target.closest("button, [data-week], [data-highlight-week], [data-edit-list], [data-filter], [data-story-filter]");
+      var target = event.target.closest && event.target.closest("button, [data-week], [data-highlight-week], [data-edit-list], [data-filter], [data-story-filter], [data-month], [data-quick-pillar]");
       var catKey;
       var catNode;
       if (!target) return;
@@ -1623,6 +1889,33 @@
         activeFilter = target.getAttribute("data-filter") || "all";
         paint();
         return;
+      }
+      if (target.hasAttribute("data-month")) {
+        activeMonth = target.getAttribute("data-month") || "all";
+        paint();
+        return;
+      }
+      if (target.hasAttribute("data-quick-pillar")) {
+        quickPillar = target.getAttribute("data-quick-pillar") || "people";
+        renderFilters();
+        return;
+      }
+      if (target.id === "quick-add-save") {
+        var text = noteText(document.getElementById("quick-add-text").value);
+        var dateInput = document.getElementById("quick-add-date");
+        if (!text) {
+          document.getElementById("quick-add-text").focus();
+          return;
+        }
+        state = addMilestone(state, {
+          pillar: quickPillar,
+          text: text,
+          date: dateInput && dateInput.value ? dateInput.value : lisbonDay(),
+        });
+        document.getElementById("quick-add-text").value = "";
+        selected = weekNumberForDay(dateInput && dateInput.value ? dateInput.value : lisbonDay());
+        paint();
+        return save();
       }
       if (target.hasAttribute("data-week")) {
         selectWeek(+target.getAttribute("data-week"), true);
@@ -1745,10 +2038,33 @@
       });
     }
 
+    function fillQuickDate() {
+      var input = document.getElementById("quick-add-date");
+      if (input && !input.value) input.value = lisbonDay();
+    }
+
+    function loadExternal(cfg) {
+      if (!cfg || !root.GhSync || typeof root.GhSync.fetchJson !== "function") return Promise.resolve();
+      return Promise.all([
+        root.GhSync.fetchJson(cfg, "people").then(function (data) {
+          external.people = peopleSummary(data);
+        }, function () {
+          external.people = peopleSummary(null);
+        }),
+        root.GhSync.fetchJson(cfg, "places").then(function (data) {
+          external.places = placesSummary(data);
+        }, function () {
+          external.places = placesSummary(null);
+        }),
+      ]).then(function () {}, function () {});
+    }
+
+    fillQuickDate();
+
     if (demoMode) {
       state = normalize(demoDocument());
       selected = 51;
-      status("Preview");
+      status("Preview mode");
       paint();
       return;
     }
@@ -1772,8 +2088,10 @@
     root.GhSync.fetchJson(cfg, "year-review").then(function (data) {
       state = normalize(data);
       cache(serialize(state, state.updatedAt));
-      paint();
-      status(data ? "Up to date" : "Nothing saved yet");
+      return loadExternal(cfg).then(function () {
+        paint();
+        status(data ? "Up to date" : "Nothing saved yet");
+      });
     }, function () {
       status("Couldn’t load");
     });
@@ -1799,6 +2117,7 @@
     prepareSave: prepareSave,
     overrideWeek: overrideWeek,
     resetWeek: resetWeek,
+    addMilestone: addMilestone,
     setLists: setLists,
     resetLists: resetLists,
     derive: derive,
@@ -1814,6 +2133,11 @@
     weekMatchesFilter: weekMatchesFilter,
     filterWeeks: filterWeeks,
     growthStory: growthStory,
+    weekReflection: weekReflection,
+    isHealthNote: isHealthNote,
+    weekTouchesMonth: weekTouchesMonth,
+    peopleSummary: peopleSummary,
+    placesSummary: placesSummary,
     demoDocument: demoDocument,
   };
 

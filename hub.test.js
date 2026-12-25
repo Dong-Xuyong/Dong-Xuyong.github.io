@@ -11,14 +11,6 @@ function itemById(items, id) {
   return null;
 }
 
-function rowByLabel(rows, label) {
-  var i;
-  for (i = 0; i < rows.length; i++) {
-    if (rows[i].label === label) return rows[i];
-  }
-  return null;
-}
-
 function baseSources() {
   return {
     journal: { entries: {} },
@@ -32,43 +24,16 @@ function baseSources() {
   };
 }
 
-// 1. Overdue missions stay visible.
-assert.strictEqual(Hub.countdown(-1), "1 day overdue");
-assert.strictEqual(Hub.countdown(-3), "3 days overdue");
-var overdue = Hub.activeMissions(today, [
-  { label: "File the form", due: "2026-10-14" },
-  { label: "Not a date", due: "soon" },
-]);
-var past = rowByLabel(overdue, "File the form");
-assert.ok(past);
-assert.strictEqual(past.days, -2);
-assert.strictEqual(overdue[0], past);
-assert.strictEqual(rowByLabel(overdue, "Not a date"), null);
-
-// 2. Crew Log due jobs.
-var crew = Hub.crewMissions({
-  jobs: [
-    { id: "1", title: "2026-10-06 Thesis schedule to 31 Oct", status: "todo", due: "2026-10-31" },
-    { id: "2", title: "2026-10-01 Write chapter", status: "in_progress", due: "2026-10-20" },
-    { id: "3", title: "Finished draft", status: "complete", due: "2026-10-18" },
-    { id: "4", title: "Dropped", status: "cancelled", due: "2026-10-18" },
-    { id: "5", title: "Old done", status: "done", due: "2026-10-18" },
-    { id: "6", title: "No date", status: "todo", due: null },
-    { id: "7", title: "Bad date", status: "review", due: "31 Oct" },
-    { id: "8", title: "", status: "todo", due: "2026-10-18" },
-    { id: "9", status: "blocked", due: "2026-10-18" },
-    { id: "10", title: "Keep raw title", status: "blocked", due: "2026-10-19" },
-  ],
-});
-assert.strictEqual(crew.length, 3);
-assert.strictEqual(crew[0].label, "Thesis schedule to 31 Oct");
-assert.strictEqual(crew[0].due, "2026-10-31");
-assert.strictEqual(crew[0].href, "/crew-log/");
-assert.strictEqual(crew[1].label, "Write chapter");
-assert.strictEqual(crew[2].label, "Keep raw title");
-var thesis = rowByLabel(Hub.activeMissions(today, crew), "Thesis schedule to 31 Oct");
-assert.ok(thesis);
-assert.strictEqual(thesis.href, "/crew-log/");
+// 1. Date distance still feeds the referee tile. Pendentes helpers are gone.
+assert.strictEqual(Hub.daysLeft(today, "2026-10-19"), 3);
+assert.strictEqual(Hub.daysLeft(today, "2026-10-14"), -2);
+assert.strictEqual(Hub.daysLeft(today, "soon"), null);
+assert.strictEqual(Hub.MISSIONS, undefined);
+assert.strictEqual(Hub.activeMissions, undefined);
+assert.strictEqual(Hub.countdown, undefined);
+assert.strictEqual(Hub.crewMissions, undefined);
+assert.strictEqual(Hub.missionHeadline, undefined);
+assert.strictEqual(Hub.missionUrgent, undefined);
 
 // 3. Habits no longer double count.
 assert.strictEqual(Hub.habitsLeft(null, today), 4);
@@ -294,24 +259,14 @@ assert.strictEqual(Hub.AREA_OF.training, "Health");
 assert.strictEqual(Hub.AREA_OF.chinese, "Mandarin");
 assert.strictEqual(Hub.AREA_OF["next-game"], "Referee");
 
-// 14. Missions collapse into Admin then Crew. Within 3 days is urgent.
-assert.strictEqual(Hub.MISSIONS[0].area, "Admin");
-assert.strictEqual(crew[0].area, "Crew");
-var missionRows = Hub.activeMissions(today, crew);
-var missionGroups = Hub.groupMissions(missionRows);
-assert.deepStrictEqual(missionGroups.map(function (group) { return group.area; }), ["Admin", "Crew"]);
-assert.ok(missionGroups[0].items.length >= 1);
-assert.strictEqual(missionGroups[1].items.length, 3);
-assert.strictEqual(Hub.missionHeadline(Hub.activeMissions(today)), "Pendentes · 1 · next in 12d");
-assert.strictEqual(Hub.missionUrgent(Hub.activeMissions(today)), false);
-assert.strictEqual(Hub.missionUrgent([{ days: 3 }, { days: 11 }]), true);
-assert.strictEqual(Hub.missionUrgent([{ days: 4 }]), false);
-assert.strictEqual(Hub.missionUrgent([{ days: -1 }]), true);
-assert.strictEqual(Hub.missionHeadline([{ days: 0 }, { days: 4 }]), "Pendentes · 2 · today");
-assert.strictEqual(Hub.missionHeadline([{ days: -2 }]), "Pendentes · 1 · overdue");
-assert.deepStrictEqual(Hub.groupMissions(crew.map(function (row) {
-  return { label: row.label, due: row.due, days: 1, area: row.area };
-})).map(function (group) { return group.area; }), ["Crew"]);
+// 14. Leftover area grouping still names Admin then Crew for bundleSummary.
+assert.deepStrictEqual(Hub.groupMissions([
+  { label: "Admin row", due: "2026-10-28", days: 12, area: "Admin" },
+  { label: "Crew row", due: "2026-10-20", days: 4, area: "Crew" },
+]).map(function (group) { return group.area; }), ["Admin", "Crew"]);
+assert.deepStrictEqual(Hub.groupMissions([
+  { label: "Crew row", due: "2026-10-20", days: 4, area: "Crew" },
+]).map(function (group) { return group.area; }), ["Crew"]);
 
 // 15. Active applications ignore saved and closed. A missing file is null.
 assert.strictEqual(Hub.careerActive(null), null);
@@ -334,25 +289,25 @@ assert.strictEqual(Hub.careerActive({
 // 16. Tile counts, and a failed career read does not blank the other checks.
 var openReport = Hub.missingItems(baseSources(), today, 9);
 var openCounts = Hub.tileCounts(baseSources(), openReport, today);
-assert.strictEqual(openCounts.journal, "2 open");
-assert.strictEqual(openCounts.study, "—");
-assert.strictEqual(openCounts.health, "open");
-assert.strictEqual(openCounts.career, "—");
-assert.strictEqual(openCounts.mandarin, "—");
-assert.strictEqual(openCounts.referee, "—");
+assert.strictEqual(openCounts.journal, "2 left");
+assert.strictEqual(openCounts.study, "Cards");
+assert.strictEqual(openCounts.health, "Train today");
+assert.strictEqual(openCounts.career, "Swipe");
+assert.strictEqual(openCounts.mandarin, "Cards");
+assert.strictEqual(openCounts.referee, "Matches");
 var counted = baseSources();
 counted.career = { jobs: [{ stage: "applied" }, { stage: "saved" }, { stage: "closed" }] };
 counted.wiki = { cards: { a: { due: "2026-10-16", reps: 1, st: "learning" } } };
 counted.referee = { games: [{ date: "2026-10-19", home: "A", away: "B", time: "15:00" }] };
 var countedReport = Hub.missingItems(counted, today, 9);
 var countedTiles = Hub.tileCounts(counted, countedReport, today);
-assert.strictEqual(countedTiles.career, "1");
+assert.strictEqual(countedTiles.career, "1 active");
 assert.strictEqual(countedTiles.study, "1 left");
 assert.strictEqual(countedTiles.referee, "3d");
 assert.strictEqual(Hub.tileCounts(withMeal, Hub.missingItems(withMeal, today, 12), today).health, "1650 kcal");
 counted.careerError = true;
-assert.strictEqual(Hub.tileCounts(counted, countedReport, today).career, "—");
-assert.strictEqual(Hub.tileCounts(counted, countedReport, today).journal, "2 open");
+assert.strictEqual(Hub.tileCounts(counted, countedReport, today).career, "Swipe");
+assert.strictEqual(Hub.tileCounts(counted, countedReport, today).journal, "2 left");
 var careerFail = baseSources();
 careerFail.careerError = true;
 assert.strictEqual(Hub.missingItems(careerFail, today, 12).unknown, false);
@@ -393,6 +348,10 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/notes/",
   "/interview/",
   "/people/",
+  "/places/",
+  "/life-admin/",
+  "/books/",
+  "/thesis-sprint/",
 ].forEach(function (href) {
   assert.ok(html.indexOf('href="' + href + '"') !== -1, href);
 });
@@ -419,40 +378,45 @@ assert.strictEqual(hubSrc.indexOf(".open = true"), -1);
 assert.strictEqual(hubSrc.indexOf('setAttribute("open"'), -1);
 assert.strictEqual(hubSrc.indexOf("setAttribute('open'"), -1);
 
-// 18. Wiki Insights stays in the first two after Journal leaves the grid.
+// 18. Daily-use apps lead the grid: Music, Speaking, Mandarin, Wiki.
 var tileOrder = [];
 var tileRe = /data-tile="([^"]+)"/g;
 var tileMatch;
 while ((tileMatch = tileRe.exec(html))) tileOrder.push(tileMatch[1]);
 assert.deepStrictEqual(tileOrder, [
-  "notes",
+  "music",
+  "speaking",
+  "mandarin",
   "wiki-insights",
   "study",
-  "speaking",
+  "notes",
   "health",
-  "music",
-  "mandarin",
-  "referee",
-  "compass",
-  "skills",
   "swipe-jobs",
-  "year-review",
   "interview",
+  "year-review",
+  "skills",
+  "compass",
+  "referee",
   "people",
+  "places",
+  "life-admin",
+  "books",
+  "thesis-sprint",
 ]);
 assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
 assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>') !== -1);
 assert.ok(html.indexOf("assets/art/notes.svg") !== -1);
 assert.ok(html.indexOf('data-tile="speaking" href="/audio-flashcards/"') !== -1);
 assert.ok(html.indexOf('href="/audio-flashcards/"><span class="row-emoji" aria-hidden="true">🎤</span>Speaking</a>') !== -1);
-assert.strictEqual(html.indexOf(">Cards<"), -1);
+assert.ok(html.indexOf(">Study<") !== -1);
+assert.ok(html.indexOf('data-tile="study"') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/"><span class="row-emoji" aria-hidden="true">📚</span>Cards</a>'), -1);
 assert.strictEqual(html.indexOf('data-tile="aws" href="/audio-flashcards/?deck=aws-clf-c02"'), -1);
 assert.ok(html.indexOf('href="/audio-flashcards/?deck=aws-clf-c02"><span class="row-emoji" aria-hidden="true">☁️</span>AWS</a>') !== -1);
 assert.ok(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS Study</a>') !== -1);
 assert.strictEqual(html.indexOf('href="/wiki-flashcards/#/aws"><span class="row-emoji" aria-hidden="true">📚</span>AWS</a>'), -1);
-assert.ok(tileOrder.indexOf("wiki-insights") <= 1);
+assert.ok(tileOrder.indexOf("wiki-insights") === 3);
 assert.ok(html.indexOf('data-tile="wiki-insights" href="/wiki-flashcards/insights/"') !== -1);
 assert.ok(html.indexOf('data-tile="compass" href="/compass/"') !== -1);
 assert.ok(html.indexOf("assets/art/compass.webp") !== -1);
@@ -489,21 +453,22 @@ assert.ok(html.indexOf("assets/art/journal.webp") !== -1);
 assert.ok(html.indexOf('width="52"') !== -1);
 assert.ok(html.indexOf('height="52"') !== -1);
 assert.ok(html.indexOf('loading="lazy"') !== -1);
-assert.ok(html.indexOf("styles.css?v=31") !== -1);
+assert.ok(html.indexOf("styles.css?v=33") !== -1);
 var speakingTileAt = html.indexOf('data-tile="speaking"');
 var speakingTile = html.slice(speakingTileAt, html.indexOf("</a>", speakingTileAt));
 assert.ok(speakingTile.indexOf(">Speaking<") !== -1);
 assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
-assert.strictEqual(speakingTile.indexOf("tile-count"), -1);
+assert.ok(speakingTile.indexOf("tile-count") !== -1);
+assert.ok(speakingTile.indexOf(">Practice<") !== -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=25") !== -1);
+assert.ok(html.indexOf("hub.js?v=28") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/reps.json") !== -1);
 assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/speaking-analysis/data/index.json") !== -1);
 assert.ok(hubSrc.indexOf('getItem("speaking-done:" + today) === "1"') !== -1);
-assert.ok(hubSrc.indexOf('"?t=" + Date.now()') !== -1);
+assert.ok(hubSrc.indexOf('"t=" + Date.now()') !== -1);
 assert.strictEqual(hubSrc.indexOf('["speaking", "speaking"]'), -1);
 var css = fs.readFileSync(require("path").join(__dirname, "styles.css"), "utf8");
 var palette = JSON.parse(fs.readFileSync(require("path").join(__dirname, "assets/art/palette.json"), "utf8"));
@@ -563,14 +528,14 @@ assert.ok(html.indexOf('data-area="journal"') !== -1);
 assert.ok(html.indexOf("Journal · write today") !== -1);
 assert.ok(html.indexOf('class="greet"') < html.indexOf('id="journal-card"'));
 assert.ok(html.indexOf('id="journal-card"') < html.indexOf("data-dong-theme-toggle"));
-assert.ok(html.indexOf('id="journal-card"') < html.indexOf('id="missions"'));
+assert.ok(html.indexOf('id="journal-card"') < html.indexOf('class="tiles"'));
 assert.strictEqual((html.match(/class="journal-card"/g) || []).length, 1);
 assert.strictEqual((html.match(/class="greet"/g) || []).length, 1);
 var journalCardAt = html.indexOf('id="journal-card"');
 var journalCardTag = html.slice(html.lastIndexOf("<", journalCardAt), html.indexOf(">", journalCardAt) + 1);
 assert.ok(journalCardTag.indexOf('href="/journal/"') !== -1);
 assert.ok(journalCardTag.indexOf('class="journal-card"') !== -1);
-var journalCardHtml = html.slice(html.indexOf('id="journal-card"'), html.indexOf('id="missions"'));
+var journalCardHtml = html.slice(html.indexOf('id="journal-card"'), html.indexOf('class="tiles"'));
 assert.strictEqual(journalCardHtml.indexOf("Journal · write today"), journalCardHtml.lastIndexOf("Journal · write today"));
 assert.ok(journalCardHtml.indexOf("error") === -1);
 assert.ok(hubSrc.indexOf("event.stopPropagation()") !== -1);
@@ -618,7 +583,7 @@ assert.ok(quoteLineCss.indexOf("pre-wrap") !== -1);
 assert.ok(cssRule(css, ".alert-group summary,").indexOf(".bundle > summary") !== -1);
 assert.ok(cssRule(css, ".alert-group summary,").indexOf("min-height: 44px") !== -1);
 
-// 21. The today-checks sheet is off the home screen. Pendentes is its own list.
+// 21. The today-checks sheet and the Pendentes banner are off the home screen.
 // bundleSummary still names areas for the old header; the page no longer paints it.
 assert.strictEqual(Hub.bundleSummary(
   [{ id: "morning" }, { id: "chinese" }, { id: "next-game" }],
@@ -644,15 +609,21 @@ assert.strictEqual(html.indexOf('id="focus"'), -1);
 assert.strictEqual(html.indexOf("focus-card"), -1);
 assert.strictEqual(hubSrc.indexOf("renderFocus"), -1);
 assert.strictEqual(hubSrc.indexOf("focus-card"), -1);
-assert.ok(html.indexOf('id="journal-card"') < html.indexOf('id="missions"'));
-assert.ok(html.indexOf('id="missions"') < html.indexOf('class="tiles"'));
+assert.ok(html.indexOf('id="journal-card"') < html.indexOf('class="tiles"'));
 assert.ok(html.indexOf('data-tile="mandarin"') !== -1);
 assert.ok(html.indexOf(">Mandarin<") !== -1);
-assert.ok(html.indexOf('aria-label="Pendentes"') !== -1);
-assert.ok(hubSrc.indexOf('return "Pendentes · "') !== -1);
+assert.strictEqual(html.indexOf('id="missions"'), -1);
+assert.strictEqual(html.indexOf('aria-label="Pendentes"'), -1);
+assert.strictEqual(html.indexOf("Pendentes"), -1);
+assert.strictEqual(hubSrc.indexOf("Pendentes · "), -1);
 assert.strictEqual(hubSrc.indexOf("Missions · "), -1);
-assert.ok(hubSrc.indexOf('summary.setAttribute("aria-label", headline)') !== -1);
-assert.ok(hubSrc.indexOf('classList.toggle("is-soon", missionUrgent(bundleMissions))') !== -1);
+assert.strictEqual(hubSrc.indexOf("renderMissions"), -1);
+assert.strictEqual(hubSrc.indexOf('getElementById("missions")'), -1);
+assert.strictEqual(hubSrc.indexOf('fetchJson(cfg, "crew-log")'), -1);
+assert.strictEqual(hubSrc.indexOf("missionUrgent"), -1);
+assert.strictEqual(hubSrc.indexOf("paintBundle"), -1);
+assert.strictEqual(css.indexOf(".missions"), -1);
+assert.strictEqual(css.indexOf("missions-details"), -1);
 assert.strictEqual(hubSrc.indexOf("renderAlerts"), -1);
 assert.strictEqual(hubSrc.indexOf('getElementById("alerts")'), -1);
 assert.strictEqual(hubSrc.indexOf("alert-group"), -1);
@@ -795,17 +766,17 @@ for (fiveI = 0; fiveI < 5; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:
 for (fiveI = 0; fiveI < 4; fiveI++) fiveToday.push(insightRow("2026-12-04T06:37:33+00:00", "skipped"));
 assert.strictEqual(Hub.wikiIngestedToday(insightFile(fiveToday), "2026-12-04"), 5);
 var insightSources = baseSources();
-assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Stories");
 insightSources.wikiInsights = insightFile(fiveToday);
 assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "5 today");
 insightSources.wikiInsights = insightFile([]);
 assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "0 today");
 insightSources.wikiInsightsError = true;
 insightSources.wikiInsights = insightFile(fiveToday);
-assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Open");
+assert.strictEqual(Hub.tileCounts(insightSources, { items: [] }, "2026-12-04")["wiki-insights"], "Stories");
 var insightsTileAt = html.indexOf('data-tile="wiki-insights"');
 var insightsTile = html.slice(insightsTileAt, html.indexOf("</a>", insightsTileAt));
-assert.ok(insightsTile.indexOf(">Open<") !== -1);
+assert.ok(insightsTile.indexOf(">Stories<") !== -1);
 assert.ok(hubSrc.indexOf('["wikiInsights", "wiki-insights-agent"]') !== -1);
 
 // 24. Quote stays up until today's is published. Today is the Lisbon date.
@@ -864,7 +835,20 @@ assert.strictEqual(Hub.tileCountState("3 today"), "active");
 assert.strictEqual(Hub.tileCountState("8 left"), "active");
 assert.strictEqual(Hub.tileCountState("1420 kcal"), "active");
 assert.strictEqual(Hub.tileCountState("2d"), "active");
-assert.strictEqual(Hub.tileCountState("open"), "active");
+assert.strictEqual(Hub.tileCountState("open"), "muted");
+assert.strictEqual(Hub.tileCountState("Library"), "muted");
+assert.strictEqual(Hub.tileCountState("Practice"), "muted");
+assert.strictEqual(Hub.tileCountState("Train today"), "active");
+assert.strictEqual(Hub.tileCountState("✓ today"), "done");
+assert.strictEqual(Hub.tileCountState("All clear"), "done");
+assert.strictEqual(Hub.tileCountState("New places"), "muted");
+assert.strictEqual(Hub.tileCountState("Renewals & docs"), "muted");
+assert.strictEqual(Hub.tileCountState("Books & notes"), "muted");
+assert.strictEqual(Hub.tileCountState("MEGSI sprints"), "muted");
+assert.strictEqual(Hub.tileCountState("4 this year"), "active");
+assert.strictEqual(Hub.tileCountState("2 overdue"), "active");
+assert.strictEqual(Hub.tileCountState("1 reading"), "active");
+assert.strictEqual(Hub.tileCountState("42% done"), "active");
 
 assert.ok(html.indexOf("dong-ui/theme.css?v=6") !== -1);
 assert.ok(html.indexOf("dong-ui/theme.js?v=7") !== -1);
@@ -952,6 +936,194 @@ var themeCss = fs.readFileSync(require("path").join(__dirname, "dong-ui/theme.cs
   listeners.storage({ key: "dong-ui-theme" });
   assert.strictEqual(classes.dark, true, "cross-tab storage event updates theme");
 })();
+
+// 27. Every Hub tile has a useful fallback, and live sources fill the rest.
+["Open", "open", "—"].forEach(function (bad) {
+  var tileCountRe = /<span class="tile-count">([^<]*)<\/span>/g;
+  var match;
+  while ((match = tileCountRe.exec(html))) {
+    assert.notStrictEqual(match[1], bad, "tile subtitle " + match[1]);
+  }
+});
+assert.ok(html.indexOf('class="all-apps sheet"') !== -1);
+assert.ok(html.indexOf("<summary><span class=\"row-label\">All apps</span></summary>") !== -1);
+assert.deepStrictEqual(Hub.fallbackTiles(), {
+  music: "Library",
+  speaking: "Practice",
+  mandarin: "Cards",
+  "wiki-insights": "Stories",
+  study: "Cards",
+  notes: "Today",
+  health: "Training",
+  "swipe-jobs": "Swipe",
+  interview: "Drills",
+  skills: "Levels",
+  compass: "Focus",
+  referee: "Matches",
+  people: "Contacts",
+  places: "New places",
+  "life-admin": "Renewals & docs",
+  books: "Books & notes",
+  "thesis-sprint": "MEGSI sprints",
+});
+assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "track", moods: ["Liked"] }] }), "1 liked");
+assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "video" }] }), "1 track");
+assert.strictEqual(Hub.musicTile({ musicError: true }), "Library");
+assert.strictEqual(Hub.speakingTile({ speakingMark: true }, today), "✓ today");
+assert.strictEqual(Hub.speakingTile({
+  speakingPractice: [{ date: today, title: "Prompt" }],
+}, today), "Today's session");
+assert.strictEqual(Hub.speakingTile({
+  speakingCatalog: { sessions: [{ date: "2026-10-15" }, { date: "2026-10-14" }] },
+}, today), "2 day streak");
+assert.strictEqual(Hub.speakingTile({ speakingCards: { decks: [{ cardCount: 16 }, { cardCount: 35 }] } }, today), "51 cards");
+assert.strictEqual(Hub.speakingTile({}, today), "Practice");
+assert.strictEqual(Hub.notesTile({
+  notes: {
+    notes: [{
+      id: "hoje",
+      updatedAt: "2026-10-16T08:00:00Z",
+      markdown: "- [ ] Gym\n- [x] Cards\n- [ ] Speak",
+    }],
+  },
+}, today), "2 tasks");
+assert.strictEqual(Hub.notesTile({ notesError: true }, today), "Today");
+assert.strictEqual(Hub.jobsTile({
+  jobsFeed: { jobs: [{ id: "a" }, { id: "b" }, { id: "c", closed: true }] },
+  jobsState: { saved: [{ id: "a" }], applied: [], skipped: [] },
+}), "1 new");
+assert.strictEqual(Hub.jobsTile({ jobsError: true }), "Swipe");
+assert.strictEqual(Hub.interviewTile({
+  interview: { stories: [{ title: "A", situation: "s", task: "t", action: "a", result: "r" }], drills: [] },
+}), "1 stories");
+assert.strictEqual(Hub.interviewTile({ interview: { stories: [], drills: [{ id: "d1" }] } }), "1 drills");
+assert.strictEqual(Hub.interviewTile({ interviewError: true }), "Drills");
+assert.strictEqual(Hub.skillsTile({
+  skills: { skills: [{ level: 4, status: "ok" }, { level: 2, status: "ok" }, { level: 0, status: "pending" }] },
+}), "Lv 3");
+assert.strictEqual(Hub.skillsTile({ skillsError: true }), "Levels");
+assert.strictEqual(Hub.compassTile({
+  compass: { better: [{ date: today }, { date: "2026-10-15" }] },
+}, today), "2 day streak");
+assert.strictEqual(Hub.compassTile({ compass: { speakingPrompts: [{ id: "p1", prompt: "Go" }] } }, today), "1 queued");
+assert.strictEqual(Hub.compassTile({ compassError: true }, today), "Focus");
+assert.strictEqual(Hub.peopleTile({
+  people: { people: [{ id: "p1", lastTalked: "2026-09-01", cadenceDays: 10 }] },
+}, today), "1 due");
+assert.strictEqual(Hub.peopleTile({ people: { people: [] } }, today), "0 contacts");
+assert.strictEqual(Hub.peopleTile({ peopleError: true }, today), "Contacts");
+assert.strictEqual(Hub.placesTile({
+  places: {
+    places: [
+      { id: "p1", visitedOn: "2026-10-02" },
+      { id: "p2", visitedOn: "2026-03-11" },
+      { id: "p3", visitedOn: "2025-12-20" },
+      { id: "gone", visitedOn: "2026-10-01", deleted: true },
+    ],
+  },
+}, today), "2 this year");
+assert.strictEqual(Hub.placesTile({
+  places: { places: [{ id: "old", visitedOn: "2025-08-01" }, { id: "older", visitedOn: "2024-01-04" }] },
+}, today), "2 places");
+assert.strictEqual(Hub.placesTile({ places: { places: [] } }, today), "New places");
+assert.strictEqual(Hub.placesTile({ placesError: true }, today), "New places");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: {
+    items: [
+      { id: "a", dueDate: "2026-10-10", status: "open", recurrence: "none" },
+      { id: "b", dueDate: "2026-10-20", status: "open", recurrence: "none" },
+      { id: "c", dueDate: "2026-12-01", status: "open", recurrence: "none" },
+      { id: "done", dueDate: "2026-10-01", status: "completed", recurrence: "none" },
+    ],
+  },
+}, today), "1 overdue");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: {
+    items: [
+      { id: "soon", dueDate: "2026-10-20", status: "open", recurrence: "yearly" },
+      { id: "later", dueDate: "2026-12-01", status: "open", recurrence: "none" },
+    ],
+  },
+}, today), "1 due soon");
+assert.strictEqual(Hub.lifeAdminTile({
+  lifeAdmin: { items: [{ id: "later", dueDate: "2026-12-01", status: "open", recurrence: "none" }] },
+}, today), "All clear");
+assert.strictEqual(Hub.lifeAdminTile({ lifeAdmin: { items: [] } }, today), "Renewals & docs");
+assert.strictEqual(Hub.lifeAdminTile({ lifeAdminError: true }, today), "Renewals & docs");
+assert.strictEqual(Hub.booksTile({
+  books: {
+    yearlyGoal: 12,
+    books: [
+      { id: "r1", status: "reading" },
+      { id: "r2", status: "reading" },
+      { id: "f1", status: "finished", finishedOn: "2026-02-01" },
+    ],
+  },
+}, today), "2 reading");
+assert.strictEqual(Hub.booksTile({
+  books: {
+    yearlyGoal: 12,
+    books: [
+      { id: "f1", status: "finished", finishedOn: "2026-02-01" },
+      { id: "f2", status: "finished", finishedOn: "2026-09-18" },
+      { id: "want", status: "want" },
+    ],
+  },
+}, today), "2/12 in 2026");
+assert.strictEqual(Hub.booksTile({ books: { books: [] } }, today), "Books & notes");
+assert.strictEqual(Hub.booksTile({ booksError: true }, today), "Books & notes");
+assert.strictEqual(Hub.thesisSprintTile({
+  thesisSprint: {
+    chapters: [
+      { id: "ch_intro", status: "done", wordCount: 2000, wordTarget: 2000, tasks: [] },
+      { id: "ch_lit", status: "not_started", wordCount: 0, wordTarget: 4000, tasks: [] },
+    ],
+    sprints: [{ id: "s1" }, { id: "s2" }],
+  },
+}), "50% done");
+assert.strictEqual(Hub.thesisSprintTile({
+  thesisSprint: { chapters: [], sprints: [{ id: "s1" }, { id: "s2" }, { id: "gone", deleted: true }] },
+}), "2 sprints");
+assert.strictEqual(Hub.thesisSprintTile({ thesisSprint: { chapters: [], sprints: [] } }), "MEGSI sprints");
+assert.strictEqual(Hub.thesisSprintTile({ thesisSprintError: true }), "MEGSI sprints");
+var liveCounts = Hub.tileCounts(baseSources(), Hub.missingItems(baseSources(), today, 9), today);
+["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people", "places", "life-admin", "books", "thesis-sprint"].forEach(function (key) {
+  assert.ok(liveCounts[key], key);
+  assert.notStrictEqual(liveCounts[key], "Open", key);
+  assert.notStrictEqual(liveCounts[key], "open", key);
+  assert.notStrictEqual(liveCounts[key], "—", key);
+});
+assert.ok(hubSrc.indexOf("FETCH_TIMEOUT_MS") !== -1);
+assert.ok(hubSrc.indexOf("music/data/music.json") !== -1);
+assert.ok(hubSrc.indexOf("https://dong-xuyong.github.io/job-hunt/swipe/data/latest.json") !== -1);
+assert.ok(hubSrc.indexOf("jobs-swipe/latest.json") !== -1);
+assert.ok(hubSrc.indexOf('["notes", "notes"]') !== -1);
+assert.ok(hubSrc.indexOf('["people", "people"]') !== -1);
+assert.ok(hubSrc.indexOf('["places", "places"]') !== -1);
+assert.ok(hubSrc.indexOf('["lifeAdmin", "life-admin"]') !== -1);
+assert.ok(hubSrc.indexOf('["books", "books"]') !== -1);
+assert.ok(hubSrc.indexOf('["thesisSprint", "thesis-sprint"]') !== -1);
+assert.ok(hubSrc.indexOf("Dong-Xuyong/speaking-data") !== -1);
+assert.ok(html.indexOf('data-tile="places" href="/places/"') !== -1);
+assert.ok(html.indexOf('data-tile="life-admin" href="/life-admin/"') !== -1);
+assert.ok(html.indexOf('data-tile="books" href="/books/"') !== -1);
+assert.ok(html.indexOf('data-tile="thesis-sprint" href="/thesis-sprint/"') !== -1);
+assert.ok(html.indexOf("assets/art/places.svg") !== -1);
+assert.ok(html.indexOf("assets/art/life-admin.svg") !== -1);
+assert.ok(html.indexOf("assets/art/books.svg") !== -1);
+assert.ok(html.indexOf("assets/art/thesis-sprint.svg") !== -1);
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/places.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/life-admin.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/books.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/thesis-sprint.svg")));
+assert.ok(html.indexOf('href="/places/"><span class="row-emoji" aria-hidden="true">📍</span>Places</a>') !== -1);
+assert.ok(html.indexOf('href="/life-admin/"><span class="row-emoji" aria-hidden="true">📋</span>Life Admin</a>') !== -1);
+assert.ok(html.indexOf('href="/books/"><span class="row-emoji" aria-hidden="true">📕</span>Books</a>') !== -1);
+assert.ok(html.indexOf('href="/thesis-sprint/"><span class="row-emoji" aria-hidden="true">🎓</span>Thesis Sprint</a>') !== -1);
+assert.ok(tileOrder.indexOf("music") === 0);
+assert.ok(tileOrder.indexOf("speaking") === 1);
+assert.ok(tileOrder.indexOf("mandarin") === 2);
+assert.ok(tileOrder.indexOf("wiki-insights") === 3);
 
 console.log("hub.test.js: ok");
 require("child_process").execFileSync(process.execPath, [require("path").join(__dirname, "hub.render.test.js")], { stdio: "inherit" });
