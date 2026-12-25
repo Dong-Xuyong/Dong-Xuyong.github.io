@@ -2246,8 +2246,6 @@
     var wrap = parkPlayer();
     if (wrap) wrap.classList.toggle("is-live", !!currentId);
     document.getElementById("back-btn").hidden = !entry;
-    var hubLink = document.getElementById("hub-link");
-    if (hubLink) hubLink.hidden = !!entry;
     document.getElementById("tools").hidden = !!entry;
     document.getElementById("view").textContent = "";
     if (entry) renderDetail(entry);

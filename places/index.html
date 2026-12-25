@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4ef" />
+  <meta name="description" content="Places — track new cities, cafés, hikes, culture, and trips for the year." />
+  <title>Places</title>
+  <link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/dong-ui/theme.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=1" />
+  <script src="/dong-ui/theme.js?v=7"></script>
+</head>
+<body>
+  <header class="dong-topbar nav-glass">
+    <div class="plc-topbar-inner">
+      <h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub" title="Back to Hub">Places</a></h1>
+      <div class="dong-topbar__actions">
+        <span id="sync-status" class="ui-pill plc-sync-pill" role="status">Loading…</span>
+        <button id="sync-refresh" type="button" class="plc-icon-btn" aria-label="Sync places" title="Refresh from progress-sync" hidden>↻</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="plc-main">
+    <div id="demo-banner" class="plc-banner" role="note" hidden>
+      <span class="plc-banner__dot" aria-hidden="true"></span>
+      <p class="plc-banner__text">Demo preview · Connect token to sync private <code>places.json</code></p>
+      <button id="demo-banner-dismiss" type="button" class="plc-banner__close" aria-label="Dismiss preview banner">×</button>
+    </div>
+
+    <section class="ui-card plc-hero" aria-labelledby="hero-title">
+      <div class="plc-hero-head">
+        <div class="plc-hero-copy">
+          <p class="plc-eyebrow">Places Pillar · Year Review</p>
+          <h2 id="hero-title">New places this year</h2>
+          <p class="plc-hero-lead">Cities, cafés, trails, museums, and trips — a calm log of where you went and whether you would go back.</p>
+        </div>
+        <div class="plc-hero-actions">
+          <button id="btn-add-place" type="button" class="ui-btn">+ Add place</button>
+          <button id="btn-backup" type="button" class="ui-btn ui-btn-ghost">Backup</button>
+        </div>
+      </div>
+
+      <div class="plc-metrics" aria-label="Yearly new places summary">
+        <div class="plc-metric-tile">
+          <span class="plc-metric-label">Places logged</span>
+          <strong id="stat-total" class="plc-metric-val tnum">0</strong>
+          <span id="stat-total-sub" class="plc-metric-sub tnum">0 unique · 2026</span>
+        </div>
+        <div class="plc-metric-tile">
+          <span class="plc-metric-label">New cities</span>
+          <strong id="stat-cities" class="plc-metric-val tnum">0</strong>
+          <span id="stat-cities-sub" class="plc-metric-sub tnum">0 new countries</span>
+        </div>
+        <div class="plc-metric-tile">
+          <span class="plc-metric-label">First time</span>
+          <strong id="stat-first" class="plc-metric-val tnum">0</strong>
+          <span id="stat-first-sub" class="plc-metric-sub tnum">0 return visits</span>
+        </div>
+        <div class="plc-metric-tile">
+          <span class="plc-metric-label">Would return</span>
+          <strong id="stat-return" class="plc-metric-val tnum">0</strong>
+          <span id="stat-return-sub" class="plc-metric-sub tnum">avg 0.0 / 5</span>
+        </div>
+      </div>
+
+      <div id="category-breakdown" class="plc-breakdown" aria-label="Places by category"></div>
+    </section>
+
+    <section class="plc-explore" aria-labelledby="explore-title">
+      <div class="plc-explore-head">
+        <div class="plc-explore-title-row">
+          <div>
+            <p class="plc-eyebrow">Browse</p>
+            <h2 id="explore-title">Explore &amp; timeline</h2>
+          </div>
+          <span id="result-count" class="ui-pill tnum">0</span>
+        </div>
+
+        <div class="plc-view-tabs" role="tablist" aria-label="Places view">
+          <button type="button" id="view-explore" class="ui-chip is-active" role="tab" aria-selected="true" data-view="explore">Explore</button>
+          <button type="button" id="view-timeline" class="ui-chip" role="tab" aria-selected="false" data-view="timeline">Timeline</button>
+        </div>
+
+        <div class="plc-search-wrap">
+          <svg class="plc-search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <label class="sr-only" for="search-input">Search places</label>
+          <input id="search-input" type="search" placeholder="Search name, city, memory, or tag…" autocomplete="off" enterkeyhint="search" />
+          <button id="search-clear" type="button" class="plc-search-clear" aria-label="Clear search" hidden>×</button>
+        </div>
+
+        <div id="category-filters" class="plc-chips" role="group" aria-label="Filter places by category">
+          <button type="button" class="ui-chip is-active" data-category="all" aria-pressed="true">All</button>
+          <button type="button" class="ui-chip" data-category="city" aria-pressed="false">City</button>
+          <button type="button" class="ui-chip" data-category="food" aria-pressed="false">Food &amp; Café</button>
+          <button type="button" class="ui-chip" data-category="nature" aria-pressed="false">Nature &amp; Hike</button>
+          <button type="button" class="ui-chip" data-category="culture" aria-pressed="false">Culture</button>
+          <button type="button" class="ui-chip" data-category="trip" aria-pressed="false">Trip</button>
+          <button type="button" class="ui-chip" data-category="other" aria-pressed="false">Other</button>
+        </div>
+
+        <div class="plc-filter-row">
+          <div id="year-filters" class="plc-chips" role="group" aria-label="Filter places by year"></div>
+          <div id="return-filters" class="plc-chips" role="group" aria-label="Filter by would return">
+            <button type="button" class="ui-chip is-active" data-return="all" aria-pressed="true">Any return</button>
+            <button type="button" class="ui-chip" data-return="yes" aria-pressed="false">Would return</button>
+            <button type="button" class="ui-chip" data-return="no" aria-pressed="false">Skip next time</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="places-view" class="plc-view" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div id="place-sheet" class="plc-modal" hidden aria-hidden="true">
+    <button type="button" class="plc-backdrop" data-close-modal="place-sheet" aria-label="Close place form"></button>
+    <section class="plc-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="place-sheet-title">
+      <div class="plc-sheet-handle" aria-hidden="true"></div>
+      <div class="plc-sheet-head">
+        <div>
+          <p id="place-sheet-eyebrow" class="plc-eyebrow">New visit</p>
+          <h2 id="place-sheet-title">Add place</h2>
+        </div>
+        <button type="button" class="plc-close-btn" data-close-modal="place-sheet" aria-label="Close">×</button>
+      </div>
+
+      <form id="place-form" class="plc-form" novalidate>
+        <input type="hidden" id="place-id" />
+
+        <div class="plc-field">
+          <label class="plc-label" for="place-name">Name</label>
+          <input id="place-name" type="text" maxlength="120" required autocomplete="off" placeholder="e.g. Harbor Light Café" />
+          <p id="place-name-err" class="plc-field-error" hidden>Please enter a place name.</p>
+        </div>
+
+        <div class="plc-field-row">
+          <div class="plc-field">
+            <label class="plc-label" for="place-city">City</label>
+            <input id="place-city" type="text" maxlength="80" autocomplete="off" placeholder="Northhaven" />
+          </div>
+          <div class="plc-field">
+            <label class="plc-label" for="place-country">Country</label>
+            <input id="place-country" type="text" maxlength="80" autocomplete="off" placeholder="Portugal" />
+          </div>
+        </div>
+        <p id="place-location-err" class="plc-field-error" hidden>Add a city or country.</p>
+        <p id="place-visit-hint" class="plc-hint" hidden></p>
+
+        <div class="plc-field">
+          <span class="plc-label">Category</span>
+          <div id="place-category-chips" class="plc-choice-row" role="group" aria-label="Choose category">
+            <button type="button" class="ui-chip is-active" data-place-cat="city" aria-pressed="true">City</button>
+            <button type="button" class="ui-chip" data-place-cat="food" aria-pressed="false">Food &amp; Café</button>
+            <button type="button" class="ui-chip" data-place-cat="nature" aria-pressed="false">Nature &amp; Hike</button>
+            <button type="button" class="ui-chip" data-place-cat="culture" aria-pressed="false">Culture</button>
+            <button type="button" class="ui-chip" data-place-cat="trip" aria-pressed="false">Trip</button>
+            <button type="button" class="ui-chip" data-place-cat="other" aria-pressed="false">Other</button>
+          </div>
+        </div>
+
+        <div class="plc-field-row">
+          <div class="plc-field">
+            <label class="plc-label" for="place-date">Date visited</label>
+            <input id="place-date" type="date" required />
+            <p id="place-date-err" class="plc-field-error" hidden>Choose a valid visit date.</p>
+          </div>
+          <div class="plc-field">
+            <span class="plc-label">Rating</span>
+            <div id="place-rating" class="plc-rating" role="group" aria-label="Rating from 1 to 5">
+              <button type="button" class="plc-star" data-rating="1" aria-pressed="false" aria-label="1 star">1</button>
+              <button type="button" class="plc-star" data-rating="2" aria-pressed="false" aria-label="2 stars">2</button>
+              <button type="button" class="plc-star" data-rating="3" aria-pressed="false" aria-label="3 stars">3</button>
+              <button type="button" class="plc-star" data-rating="4" aria-pressed="false" aria-label="4 stars">4</button>
+              <button type="button" class="plc-star" data-rating="5" aria-pressed="false" aria-label="5 stars">5</button>
+            </div>
+            <p id="place-rating-err" class="plc-field-error" hidden>Pick a rating from 1 to 5.</p>
+          </div>
+        </div>
+
+        <div class="plc-field">
+          <label class="plc-label" for="place-companions">Who you went with (optional)</label>
+          <input id="place-companions" type="text" maxlength="160" autocomplete="off" placeholder="Maya, Jules, or solo" />
+        </div>
+
+        <div class="plc-field">
+          <label class="plc-label" for="place-takeaway">Short takeaway / memory</label>
+          <input id="place-takeaway" type="text" maxlength="280" autocomplete="off" placeholder="What to remember next time…" />
+        </div>
+
+        <div class="plc-field">
+          <label class="plc-label" for="place-tags">Tags (optional, comma-separated)</label>
+          <input id="place-tags" type="text" maxlength="200" autocomplete="off" placeholder="pastry, weekend, trail" />
+        </div>
+
+        <label class="plc-toggle">
+          <input id="place-would-return" type="checkbox" checked />
+          <span>Would return</span>
+        </label>
+
+        <div class="plc-form-actions">
+          <button type="button" id="place-delete-btn" class="ui-btn ui-btn-ghost plc-btn-danger" hidden>Delete</button>
+          <div class="plc-form-actions-right">
+            <button type="button" class="ui-btn ui-btn-ghost" data-close-modal="place-sheet">Cancel</button>
+            <button type="submit" id="place-submit-btn" class="ui-btn">Add place</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="backup-sheet" class="plc-modal" hidden aria-hidden="true">
+    <button type="button" class="plc-backdrop" data-close-modal="backup-sheet" aria-label="Close backup sheet"></button>
+    <section class="plc-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="backup-sheet-title">
+      <div class="plc-sheet-handle" aria-hidden="true"></div>
+      <div class="plc-sheet-head">
+        <div>
+          <p class="plc-eyebrow">JSON backup</p>
+          <h2 id="backup-sheet-title">Export or import</h2>
+        </div>
+        <button type="button" class="plc-close-btn" data-close-modal="backup-sheet" aria-label="Close">×</button>
+      </div>
+      <p class="plc-backup-lead">Download a local copy of this log, or merge a previous <code>places.json</code> backup. GitHub sync still writes to <code>progress-sync/places.json</code> when a token is connected.</p>
+      <div class="plc-backup-actions">
+        <button id="btn-export" type="button" class="ui-btn">Export JSON</button>
+        <label class="ui-btn ui-btn-ghost plc-import-label">
+          Import JSON
+          <input id="import-file" type="file" accept="application/json,.json" />
+        </label>
+      </div>
+      <p id="backup-status" class="plc-hint" role="status"></p>
+    </section>
+  </div>
+
+  <div id="toast" class="plc-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/dong-ui/gh-sync.js?v=3"></script>
+  <script src="core.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>

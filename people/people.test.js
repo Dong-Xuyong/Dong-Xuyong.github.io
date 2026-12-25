@@ -590,9 +590,10 @@ test("HTML & CSS honor canonical dong-ui design system and zero theme toggle inv
   assert.ok(html.indexOf('/dong-ui/gh-sync.js') !== -1);
   assert.ok(html.indexOf('Encode+Sans') !== -1);
   assert.ok(html.indexOf('class="dong-topbar nav-glass"') !== -1);
-  assert.ok(html.indexOf('href="/"') !== -1);
-  assert.ok(html.indexOf('>← Hub<') !== -1);
-  assert.ok(html.indexOf('>People<') !== -1);
+  assert.ok(html.indexOf('<h1 class="dong-topbar__title"><a href="/" aria-label="Back to Hub"') !== -1);
+  assert.ok(html.indexOf('>People</a>') !== -1);
+  assert.strictEqual(html.indexOf('← Hub'), -1);
+  assert.strictEqual(html.indexOf('dong-topbar__back'), -1);
 
   // CRITICAL: zero theme toggle anywhere in people/
   [html, css, appJs, coreJs].forEach(function (src) {
