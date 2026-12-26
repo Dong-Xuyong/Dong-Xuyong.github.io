@@ -21,3 +21,14 @@ For new songs, such as a NetEase import, add them to music.json, run the Deezer 
 Fills multi-label `use` tags (`driving`, `gym`, `focus`, `rest`, `workout`, `karaoke`, `party`) in `music/data/music.json` from playlists, genres, moods, artist/title cues, and lyrics availability.
 
 Run `python3 music/tools/build_uses.py` for a dry-run audit, or `python3 music/tools/build_uses.py --write` to update `music/data/music.json`.
+
+# Chinese lyrics enrichment
+
+Audits Chinese songs against LRCLIB with Simplified/Traditional folding, then fills `music/data/lyrics-fallback.json` from NetEase Cloud Music or QQ Music when LRCLIB has no high-confidence match.
+
+```
+python3 music/tools/enrich_zh_lyrics.py
+python3 music/tools/enrich_zh_lyrics.py --write
+```
+
+Requires OpenCC (`t2s` / `s2t`). Cached HTTP responses go in `lyrics-work/`. Fallback lyrics are loaded by the app only when a song page needs them.

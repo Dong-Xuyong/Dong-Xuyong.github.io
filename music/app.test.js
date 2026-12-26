@@ -191,9 +191,9 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=20") !== -1, "app.js cache version bumped to v=20");
+assert.ok(htmlSrc.indexOf("app.js?v=21") !== -1, "app.js cache version bumped to v=21");
 assert.ok(htmlSrc.indexOf("styles.css?v=12") !== -1, "styles.css cache version bumped to v=12");
-assert.ok(appSrc.indexOf('fetch("data/music.json?v=2")') !== -1, "music.json cache version bumped to v=2");
+assert.ok(appSrc.indexOf('fetch("data/music.json?v=3")') !== -1, "music.json cache version bumped to v=3");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
 assert.ok(htmlSrc.indexOf('class="dong-topbar nav-glass"') !== -1, "uses shared dong-topbar nav-glass header");
@@ -518,7 +518,7 @@ assert.ok(/\.karaoke-line \{[^}]*max-width: 40rem;[^}]*margin-left: auto;[^}]*ma
 
 // Plain LRCLIB hits must not block a synced record of the same song, and
 // unsynced karaoke must not use the centred-line padding.
-assert.ok(appSrc.indexOf("music-lyrics:v2:") !== -1, "lyrics cache key bumped so plain-only caches refetch");
+assert.ok(appSrc.indexOf("music-lyrics:v3:") !== -1, "lyrics cache key bumped so stale misses refetch");
 assert.ok(appSrc.indexOf('note.textContent = "Unsynced lyrics"') !== -1, "unsynced karaoke says so");
 assert.ok(/\.karaoke-body\.is-plain \{[^}]*padding: 0\.85rem 1\.1rem 2\.5rem/.test(cssSrc), "unsynced karaoke starts at the top");
 assert.ok(appSrc.indexOf("if (hasSyncedLyrics(found)) return null;") !== -1, "search continues while the hit has no timestamps");
@@ -887,4 +887,68 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
     }
   });
   console.log("USE classification & chip count tests ok:", useGroup.chips.map(function (c) { return c.value + "=" + c.count; }).join(", "));
+})();
+
+// Simplified library titles/artists must match Traditional LRCLIB records.
+(function () {
+  var OpenCC = require("./opencc-t2cn.js");
+  Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
+  var simpTitle = "陪你度过漫长岁月";
+  var tradTitle = "陪你度過漫長歲月";
+  var simpArtist = "陈奕迅";
+  var tradArtist = "陳奕迅";
+  var entry = { id: "yt-8s0JQVvkkfU", title: simpTitle, artist: simpArtist };
+  var tradRec = { id: 42816990, trackName: tradTitle, artistName: tradArtist, duration: 242, syncedLyrics: "[00:10.81] 走过了人来人往", plainLyrics: "走过了人来人往" };
+  assert.ok(Music.titleSimilarity(simpTitle, tradTitle) >= 0.85, "Simplified title matches Traditional LRCLIB title");
+  assert.ok(Music.artistSimilarity(simpArtist, tradArtist) >= 0.75, "Simplified artist matches Traditional LRCLIB artist");
+  var sc = Music.lyricsCandidateScore(entry, tradRec, Music.lyricsTitleVariants(entry));
+  assert.ok(sc.ts >= 0.85 && sc.ar >= 0.75, "candidate score accepts Traditional LRCLIB row for Simplified catalog song");
+  assert.ok(Music.lyricsCandidateOk(sc, true), "strict lyrics match accepts 陪你度过漫长岁月 / 陈奕迅 vs Traditional record");
+  assert.strictEqual(
+    Music.bestSearchHit(entry, Music.lyricsTitleVariants(entry), null, [tradRec], 242).id,
+    42816990,
+    "search hit picker keeps the Traditional synced record"
+  );
+  var queries = Music.lyricsSearchQueries(entry, Music.lyricsTitleVariants(entry));
+  assert.ok(queries.indexOf(simpTitle) !== -1, "CJK search cascade includes q=<title>");
+  Music.setSimplifier(null);
+  assert.ok(Music.titleSimilarity(simpTitle, tradTitle) < 0.85, "without OpenCC, Traditional characters do not collapse");
+  Music.setSimplifier(OpenCC.Converter({ from: "tw", to: "cn" }));
+  console.log("Simplified/Traditional lyrics matching tests ok");
+})();
+
+// NetEase/QQ fallback lyrics load only when LRCLIB has no match.
+(function () {
+  var fallbackPath = path.join(__dirname, "data/lyrics-fallback.json");
+  assert.ok(appSrc.indexOf("data/lyrics-fallback.json") !== -1, "app loads fallback lyrics from data/");
+  assert.ok(appSrc.indexOf("loadFallbackLyrics(entry)") !== -1, "lookup falls back to enriched lyrics");
+  assert.ok(htmlSrc.indexOf("lyrics-fallback.json") === -1, "fallback lyrics are not loaded eagerly from index.html");
+  Music.setFallbackLyrics({
+    "yt-demo-fallback": {
+      synced: "[00:01.00] 陪你把沿路感想活出了答案",
+      plain: "陪你把沿路感想活出了答案",
+      src: "netease",
+    },
+  });
+  var rec = Music.fallbackLyricsRecord(
+    { id: "yt-demo-fallback", title: "陪你度过漫长岁月", artist: "陈奕迅" },
+    { "yt-demo-fallback": { synced: "[00:01.00] 陪你把沿路感想活出了答案", plain: "陪你把沿路感想活出了答案", src: "netease" } }
+  );
+  assert.ok(rec && rec.fallback, "fallback record is marked as fallback");
+  assert.strictEqual(rec.syncedLyrics, "[00:01.00] 陪你把沿路感想活出了答案");
+  assert.strictEqual(Music.hasSyncedLyrics(rec), true, "fallback synced lyrics keep karaoke timestamps");
+  assert.strictEqual(Music.parseSyncedLyrics(rec.syncedLyrics)[0].text, "陪你把沿路感想活出了答案");
+  assert.strictEqual(Music.fallbackLyricsRecord({ id: "missing" }, { "yt-demo-fallback": { plain: "x" } }), null);
+  if (fs.existsSync(fallbackPath)) {
+    var fallback = JSON.parse(fs.readFileSync(fallbackPath, "utf8"));
+    assert.ok(fallback && typeof fallback === "object" && !Array.isArray(fallback), "fallback lyrics file is a map keyed by song id");
+    Object.keys(fallback).forEach(function (id) {
+      var row = fallback[id];
+      assert.ok(row && (row.synced || row.plain), "fallback row has lyrics: " + id);
+      assert.ok(!row.plainLyrics && !row.syncedLyrics, "fallback file uses compact keys");
+    });
+  }
+  Music.setFallbackLyrics(null);
+  Music.setSimplifier(null);
+  console.log("fallback lyrics tests ok");
 })();

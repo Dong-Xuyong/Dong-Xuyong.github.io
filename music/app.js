@@ -246,14 +246,36 @@
         var O = root.OpenCC;
         if (O && O.Converter) simp.convert = O.Converter({ from: "tw", to: "cn" });
       } catch (err) {}
-      if (!simp.convert) { simp.failed = true; return; }
+      if (!simp.convert) { simp.failed = true; flushSimplifierWaiters(); return; }
       onSimplifierReady();
+      flushSimplifierWaiters();
     };
     sc.onerror = function () {
       simp.loading = false;
       simp.failed = true; // CDN failed: keep showing the original text.
+      flushSimplifierWaiters();
     };
     document.head.appendChild(sc);
+  }
+
+  var simpWaiters = [];
+  function flushSimplifierWaiters() {
+    var q = simpWaiters;
+    simpWaiters = [];
+    q.forEach(function (fn) { fn(); });
+  }
+
+  // Lyrics matching for CJK songs needs OpenCC before Traditional LRCLIB
+  // titles/artists can be compared with Simplified library entries.
+  function whenSimplifierReady(text) {
+    if (simp.convert || simp.failed) return Promise.resolve();
+    if (typeof document === "undefined") return Promise.resolve();
+    if (!simp.loading && text != null && !hasCjk(text)) return Promise.resolve();
+    return new Promise(function (resolve) {
+      simpWaiters.push(resolve);
+      ensureSimplifier(hasCjk(text) ? text : "\u6c49\u5b57");
+      if (!simp.loading && (simp.convert || simp.failed)) flushSimplifierWaiters();
+    });
   }
 
   // Re-render what is on screen so it switches to Simplified in place.
@@ -779,9 +801,11 @@
   }
 
 
-  // ---- Lyrics (fetched live from LRCLIB; never stored in the repo) ----
+  // ---- Lyrics (LRCLIB live lookup; NetEase/QQ fallbacks in data/lyrics-fallback.json) ----
   var LRCLIB = "https://lrclib.net/api/";
-  var LYRICS_CACHE_PREFIX = "music-lyrics:v2:";
+  var LYRICS_CACHE_PREFIX = "music-lyrics:v3:";
+  var FALLBACK_LYRICS_URL = "data/lyrics-fallback.json?v=1";
+  var fallbackLyrics = { map: null, loading: null };
   var LYRICS_CACHE_MAX_AGE = 30 * 24 * 3600 * 1000;
   var lyricsToken = 0;
   var lyricsTimer = null;
@@ -814,7 +838,7 @@
   }
 
   function normText(s) {
-    s = String(s || "");
+    s = toSimplified(String(s || ""));
     try { s = s.normalize("NFKC"); } catch (err) {}
     s = s.toLowerCase();
     try { s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); } catch (err) {}
@@ -1052,12 +1076,93 @@
     });
   }
 
-  // Resolves to an LRCLIB record, or null when nothing matches.
-  function lookupLyrics(entry) {
+  function entryHasCjk(entry) {
+    return hasCjk((entry && entry.title) || "") || hasCjk((entry && entry.artist) || "");
+  }
+
+  // LRCLIB indexes many Mandopop/Cantopop tracks in Traditional Chinese, so a
+  // Simplified `track_name`+`artist_name` lookup often misses. `q=<title>` still
+  // returns those Traditional records.
+  function lyricsSearchQueries(entry, titles) {
+    var queries = [];
+    var seen = {};
+    function add(q) {
+      q = String(q || "").replace(/\s+/g, " ").trim();
+      if (!q) return;
+      var key = q.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      queries.push(q);
+    }
+    (titles || []).slice(0, 3).forEach(function (t) {
+      add((t + " " + ((entry && entry.artist) || "")).trim());
+    });
+    (titles || []).slice(0, 2).forEach(function (t) { add(t); });
+    if (entryHasCjk(entry)) {
+      (titles || []).slice(0, 2).forEach(function (t) {
+        add(toSimplified(t));
+        add((toSimplified(t) + " " + toSimplified((entry && entry.artist) || "")).trim());
+      });
+    }
+    return queries;
+  }
+
+  function fallbackLyricsRecord(entry, map) {
+    var rec = map && entry && entry.id ? map[entry.id] : null;
+    var synced;
+    var plain;
+    if (!rec || typeof rec !== "object") return null;
+    synced = rec.synced || rec.syncedLyrics || "";
+    plain = rec.plain || rec.plainLyrics || "";
+    if (!String(synced).trim() && !String(plain).trim()) return null;
+    return {
+      id: rec.lrclibId || ("fallback:" + entry.id),
+      trackName: entry.title || "",
+      artistName: entry.artist || "",
+      syncedLyrics: String(synced),
+      plainLyrics: String(plain),
+      instrumental: false,
+      fallback: true,
+      source: rec.src || rec.source || "fallback",
+    };
+  }
+
+  function loadFallbackMap() {
+    if (fallbackLyrics.map) return Promise.resolve(fallbackLyrics.map);
+    if (fallbackLyrics.loading) return fallbackLyrics.loading;
+    if (typeof fetch !== "function") {
+      fallbackLyrics.map = {};
+      return Promise.resolve(fallbackLyrics.map);
+    }
+    fallbackLyrics.loading = fetch(FALLBACK_LYRICS_URL).then(function (res) {
+      if (!res.ok) return {};
+      return res.json();
+    }).then(function (data) {
+      fallbackLyrics.map = data && typeof data === "object" && !Array.isArray(data) ? data : {};
+      fallbackLyrics.loading = null;
+      return fallbackLyrics.map;
+    }).catch(function () {
+      fallbackLyrics.map = {};
+      fallbackLyrics.loading = null;
+      return fallbackLyrics.map;
+    });
+    return fallbackLyrics.loading;
+  }
+
+  function loadFallbackLyrics(entry) {
+    if (!entry || !entry.id) return Promise.resolve(null);
+    return loadFallbackMap().then(function (map) {
+      return fallbackLyricsRecord(entry, map);
+    });
+  }
+
+  // Resolves to an LRCLIB record, a local fallback record, or null.
+  function lookupLrclib(entry) {
     var titles = lyricsTitleVariants(entry);
     var artist = firstArtist(entry.artist) || entry.artist || "";
     var found = null;
     var chain = Promise.resolve();
+    var cjk = entryHasCjk(entry);
     if (entry.lrclibId) {
       chain = chain.then(function () {
         return fetchJson(LRCLIB + "get/" + encodeURIComponent(entry.lrclibId)).then(function (rec) {
@@ -1079,9 +1184,8 @@
     });
     // /api/search. A plain hit does not stop the search: the stored record for a
     // song like 成全 can be unsynced while a romanized-artist record has timestamps.
-    var queries = titles.slice(0, 3).map(function (t) { return (t + " " + (entry.artist || "")).trim(); });
-    queries.push(titles[0]);
-    queries.forEach(function (q) {
+    // CJK songs also search `q=<title>` so Traditional-indexed LRCLIB rows surface.
+    lyricsSearchQueries(entry, titles).forEach(function (q) {
       chain = chain.then(function () {
         if (hasSyncedLyrics(found)) return null;
         return fetchJson(LRCLIB + "search?q=" + encodeURIComponent(q)).then(function (list) {
@@ -1091,9 +1195,12 @@
       });
     });
     // Title-only search, used when `q` ranking never surfaces the synced record.
+    // CJK songs run this even after a miss: `track_name`+`artist_name` often
+    // returns [] for Simplified queries against Traditional LRCLIB rows.
     titles.slice(0, 2).forEach(function (t) {
       chain = chain.then(function () {
-        if (hasSyncedLyrics(found) || !found || !candidateHasLyrics(found)) return null;
+        if (hasSyncedLyrics(found)) return null;
+        if (!cjk && (!found || !candidateHasLyrics(found))) return null;
         return fetchJson(LRCLIB + "search?track_name=" + encodeURIComponent(t)).then(function (list) {
           if (!Array.isArray(list)) return;
           found = bestSearchHit(entry, titles, found, list, readPlaybackDuration());
@@ -1101,6 +1208,20 @@
       });
     });
     return chain.then(function () { return found; });
+  }
+
+  function lookupLyrics(entry) {
+    var ready = entryHasCjk(entry)
+      ? whenSimplifierReady(((entry && entry.title) || "") + ((entry && entry.artist) || ""))
+      : Promise.resolve();
+    return ready.then(function () {
+      return lookupLrclib(entry);
+    }).then(function (found) {
+      if (found && candidateHasLyrics(found)) return found;
+      return loadFallbackLyrics(entry).then(function (fb) {
+        return fb || found || null;
+      });
+    });
   }
 
   function readLyricsCache(id) {
@@ -1889,6 +2010,17 @@
     filterSearchFromState: filterSearchFromState,
     hasCjk: hasCjk,
     toSimplified: toSimplified,
+    titleSimilarity: titleSimilarity,
+    artistSimilarity: artistSimilarity,
+    lyricsCandidateScore: lyricsCandidateScore,
+    lyricsCandidateOk: lyricsCandidateOk,
+    lyricsSearchQueries: lyricsSearchQueries,
+    fallbackLyricsRecord: fallbackLyricsRecord,
+    setFallbackLyrics: function (map) {
+      fallbackLyrics.map = map && typeof map === "object" ? map : {};
+      fallbackLyrics.loading = null;
+    },
+    FALLBACK_LYRICS_URL: FALLBACK_LYRICS_URL,
     setSimplifier: function (fn) { simp.convert = fn || null; },
     OPENCC_URL: OPENCC_URL,
     lyricUnits: lyricUnits,
@@ -3031,7 +3163,7 @@
     loadYouTube();
   }
 
-  fetch("data/music.json?v=2").then(function (res) {
+  fetch("data/music.json?v=3").then(function (res) {
     if (!res.ok) throw new Error("missing");
     return res.json();
   }).then(boot).catch(function () { boot([]); });
