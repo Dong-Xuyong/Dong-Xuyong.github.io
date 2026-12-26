@@ -21,7 +21,7 @@ Array of entries.
 | use | multi-label array from `driving`, `gym`, `focus`, `rest`, `workout`, `karaoke`, `party` |
 | energy | `low`, `medium`, `high`, or `null` when unknown |
 | playlists | string[], optional. YouTube Music playlist names the track came from (`Liked` = liked music). Drives the Playlist chip group |
-| lrclibId | number, optional. LRCLIB record id for the song's lyrics, found by a batch lookup. The lyrics text itself is never stored in the repo |
+| lrclibId | number, optional. LRCLIB record id for the song's lyrics, found by a batch lookup. LRCLIB lyrics themselves stay live; Chinese songs missing from LRCLIB may have a fallback in `data/lyrics-fallback.json` |
 | language | string, optional. From the title/artist script, the playlist (Rap pt, cpop), or the LRCLIB lyrics text. Left empty when unknown |
 | year | number, optional. Release year from a matched iTunes Search result |
 | decade | string, optional. Derived from `year`, e.g. `2010s` |
@@ -30,6 +30,6 @@ Tempo chips come from `bpm`: `<100 BPM`, `100–120 BPM`, `>120 BPM`. `null` mat
 
 Imported tracks keep `bpm: null` and `energy: null` until verified. Filters: OR inside a group, AND across groups. The Artist group shows the 30 most frequent artists when there are more.
 
-Lyrics: a song page fetches lyrics live from LRCLIB (`/api/get/<lrclibId>`, then `/api/get` with the original title, the cleaned title and each side of ` - `, then `/api/search`). A plain hit does not stop the search: a synced record of the same song is preferred, including when the artist name is romanized. Synced lyrics follow the player time. Plain lyrics show "Unsynced lyrics" in the full-screen view and start at the top. Results are cached in localStorage. "No lyrics found" is shown when nothing matches. Language and Decade chip groups filter like the others; the top Genre row shows the 15 most frequent genres, and the Filters sheet lists them all.
+Lyrics: a song page fetches lyrics live from LRCLIB (`/api/get/<lrclibId>`, then `/api/get` with the original title, the cleaned title and each side of ` - `, then `/api/search`). Traditional LRCLIB titles and artists are converted to Simplified before scoring, and CJK songs also search `q=<title>` when `track_name`+`artist_name` misses. A plain hit does not stop the search: a synced record of the same song is preferred, including when the artist name is romanized. If LRCLIB has no match, the page loads `data/lyrics-fallback.json` on demand for NetEase/QQ lyrics collected by `tools/enrich_zh_lyrics.py`. Synced lyrics follow the player time. Plain lyrics show "Unsynced lyrics" in the full-screen view and start at the top. Results are cached in localStorage. "No lyrics found" is shown when nothing matches. Language and Decade chip groups filter like the others; the top Genre row shows the 15 most frequent genres, and the Filters sheet lists them all.
 
 Favorites: a heart on each card toggles a local favorite. Tracks tagged `Liked` in `playlists` or `moods` start as favorites; unfavorite and extra favorites persist in `localStorage` (`music-favorites`). The Favorites chip filters that live set. Play counts persist in `music-plays` and increment once per track per play session (in-app start or Play on YouTube). Stats opens from the header.
