@@ -1814,6 +1814,36 @@
     return parts.join("&");
   }
 
+  var YOUTUBE_IFRAME_ALLOW = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+
+  function youtubePlayerVars(entry) {
+    var vars = { playsinline: 1, rel: 0, modestbranding: 1, fs: 1 };
+    if (entry && entry.playlistId) {
+      vars.listType = "playlist";
+      vars.list = entry.playlistId;
+    }
+    return vars;
+  }
+
+  function plainEmbedSrc(entry) {
+    if (!entry) return "";
+    if (entry.playlistId) {
+      return "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(entry.playlistId) + "&playsinline=1&rel=0&fs=1";
+    }
+    if (entry.youtubeId) {
+      return "https://www.youtube.com/embed/" + encodeURIComponent(entry.youtubeId) + "?playsinline=1&rel=0&fs=1";
+    }
+    return "";
+  }
+
+  // Expand / collapse the CSS full-screen player without touching the iframe.
+  function playerExpandNext(open, action) {
+    if (action === "open") return true;
+    if (action === "close" || action === "escape" || action === "minimize") return false;
+    if (action === "toggle") return !open;
+    return !!open;
+  }
+
   var api = {
     GROUPS: GROUPS,
     blankFilters: blankFilters,
@@ -1868,6 +1898,10 @@
       py.failed = false;
     },
     PINYIN_URL: PINYIN_URL,
+    YOUTUBE_IFRAME_ALLOW: YOUTUBE_IFRAME_ALLOW,
+    youtubePlayerVars: youtubePlayerVars,
+    plainEmbedSrc: plainEmbedSrc,
+    playerExpandNext: playerExpandNext,
   };
 
   root.Music = api;
@@ -1893,6 +1927,7 @@
   var apiFailed = false;
   var wakeOn = false;
   var wakeSentinel = null;
+  var playerExpand = { open: false };
 
   function findEntry(id) {
     var i;
@@ -2185,24 +2220,75 @@
 
   function placePlayer() {
     var wrap = document.getElementById("player-wrap");
+    var expandSlot = playerExpand.open ? document.getElementById("expand-player") : null;
     var detail = document.getElementById("detail-player");
-    var slot = detail || document.getElementById("mini-player");
+    var slot = expandSlot || detail || document.getElementById("mini-player");
     var rect;
     if (!wrap || !slot) return;
-    wrap.classList.toggle("is-large", !!detail);
+    wrap.classList.toggle("is-large", !!detail && !playerExpand.open);
     wrap.classList.toggle("is-live", !!currentId);
-    document.getElementById("mini-player").classList.toggle("is-live", !!currentId && !detail);
-    if (!detail && !currentId) {
+    wrap.classList.toggle("is-expanded", !!playerExpand.open);
+    document.getElementById("mini-player").classList.toggle("is-live", !!currentId && !detail && !playerExpand.open);
+    if (!playerExpand.open && !detail && !currentId) {
       wrap.classList.remove("is-placed");
       return;
     }
     wrap.classList.add("is-placed");
-    wrap.style.zIndex = detail ? "20" : "31";
+    wrap.style.zIndex = playerExpand.open ? "81" : (detail ? "20" : "31");
     rect = slot.getBoundingClientRect();
     wrap.style.left = rect.left + "px";
     wrap.style.top = rect.top + "px";
     wrap.style.width = rect.width + "px";
     wrap.style.height = rect.height + "px";
+  }
+
+  function armPlayerFrame() {
+    var host = document.getElementById("player-wrap");
+    var frame = host && host.querySelector("iframe");
+    if (!frame) return;
+    frame.setAttribute("allowfullscreen", "");
+    frame.setAttribute("allow", YOUTUBE_IFRAME_ALLOW);
+  }
+
+  function paintPlayerExpand() {
+    var entry = findEntry(currentId);
+    var title = document.getElementById("expand-title");
+    var artist = document.getElementById("expand-artist");
+    var expandBtn = document.getElementById("player-expand-btn");
+    var miniExpand = document.getElementById("mini-expand");
+    if (title) title.textContent = entry ? simpTitle(entry) : "";
+    if (artist) artist.textContent = entry ? simpArtist(entry) : "";
+    if (expandBtn) expandBtn.hidden = !entry;
+    if (miniExpand) miniExpand.disabled = !entry;
+  }
+
+  function openPlayerExpand() {
+    var ov = document.getElementById("player-expand");
+    if (!ov || !currentId || playerExpand.open) return;
+    playerExpand.open = playerExpandNext(playerExpand.open, "open");
+    paintPlayerExpand();
+    ov.hidden = false;
+    document.body.classList.add("player-expanded");
+    placePlayer();
+    requestAnimationFrame(function () { placePlayer(); });
+    document.getElementById("player-expand-close").focus();
+  }
+
+  function closePlayerExpand() {
+    var ov = document.getElementById("player-expand");
+    if (!playerExpand.open) return;
+    playerExpand.open = playerExpandNext(playerExpand.open, "close");
+    if (ov) ov.hidden = true;
+    document.body.classList.remove("player-expanded");
+    placePlayer();
+    requestAnimationFrame(function () { placePlayer(); });
+  }
+
+  function openExpandLyrics() {
+    var entry = findEntry(currentId);
+    if (!entry) return;
+    if (hashId() !== entry.id) location.hash = "#/" + encodeURIComponent(entry.id);
+    openKaraoke(entry);
   }
 
   // Anonymous YouTube playlist of the current filtered queue, starting at the
@@ -2289,6 +2375,7 @@
     document.getElementById("now-artist").textContent = entry ? simpArtist(entry) : "";
     document.getElementById("play-all").disabled = !list.length;
     paintSkipButtons();
+    paintPlayerExpand();
     updateMediaSession();
   }
 
@@ -2416,9 +2503,13 @@
     var nextBtn = document.getElementById("next");
     var kPrev = document.getElementById("karaoke-prev");
     var kNext = document.getElementById("karaoke-next");
+    var ePrev = document.getElementById("expand-prev");
+    var eNext = document.getElementById("expand-next");
     var restart = !!(currentId && time > 3);
     if (prevBtn) prevBtn.disabled = !prevOk;
     if (nextBtn) nextBtn.disabled = !nextOk;
+    if (ePrev) ePrev.disabled = !prevOk;
+    if (eNext) eNext.disabled = !nextOk;
     if (kPrev) {
       kPrev.disabled = !prevOk;
       kPrev.setAttribute("aria-label", restart ? "Restart song" : "Previous song");
@@ -2548,11 +2639,7 @@
     var vars;
     var opts;
     if (player || !root.YT || !root.YT.Player) return;
-    vars = { playsinline: 1, rel: 0, modestbranding: 1 };
-    if (entry && entry.playlistId) {
-      vars.listType = "playlist";
-      vars.list = entry.playlistId;
-    }
+    vars = youtubePlayerVars(entry);
     opts = {
       host: "https://www.youtube-nocookie.com",
       width: "100%",
@@ -2561,6 +2648,7 @@
       events: {
         onReady: function () {
           playerReady = true;
+          armPlayerFrame();
           if (pending) {
             var fn = pending;
             pending = null;
@@ -2573,21 +2661,13 @@
     };
     if (entry && entry.youtubeId && !entry.playlistId) opts.videoId = entry.youtubeId;
     player = new root.YT.Player("player", opts);
+    armPlayerFrame();
+    setTimeout(armPlayerFrame, 0);
   }
 
   // Fallback when the IFrame API cannot run (script blocked or failed): put a
   // plain YouTube embed in the player box so the song page still shows the
   // thumbnail and YouTube's play button. Play all / Prev / Next swap its src.
-  function plainEmbedSrc(entry) {
-    if (!entry) return "";
-    if (entry.playlistId) {
-      return "https://www.youtube.com/embed/videoseries?list=" + encodeURIComponent(entry.playlistId) + "&playsinline=1&rel=0";
-    }
-    if (entry.youtubeId) {
-      return "https://www.youtube.com/embed/" + encodeURIComponent(entry.youtubeId) + "?playsinline=1&rel=0";
-    }
-    return "";
-  }
 
   function ensureEmbed() {
     var host;
@@ -2606,7 +2686,7 @@
       frame.className = "plain-embed";
       frame.id = "player";
       frame.title = "YouTube video player";
-      frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+      frame.setAttribute("allow", YOUTUBE_IFRAME_ALLOW);
       frame.setAttribute("allowfullscreen", "");
       frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
       host.appendChild(frame);
@@ -2839,6 +2919,19 @@
       errorHops = 0;
       playId(id);
     });
+    document.getElementById("player-expand-btn").addEventListener("click", openPlayerExpand);
+    document.getElementById("mini-expand").addEventListener("click", openPlayerExpand);
+    document.getElementById("player-expand-close").addEventListener("click", closePlayerExpand);
+    document.getElementById("expand-prev").addEventListener("click", function () {
+      document.getElementById("prev").click();
+    });
+    document.getElementById("expand-next").addEventListener("click", function () {
+      document.getElementById("next").click();
+    });
+    document.getElementById("expand-play-yt").addEventListener("click", function () {
+      document.getElementById("play-yt").click();
+    });
+    document.getElementById("expand-lyrics").addEventListener("click", openExpandLyrics);
     document.getElementById("back-btn").addEventListener("click", function () {
       if (karaoke.open) {
         closeKaraoke(true);
@@ -2890,10 +2983,12 @@
         document.getElementById("sheet").hidden = true;
         closeStats();
         if (karaoke.open) closeKaraoke(true);
+        else if (playerExpand.open) closePlayerExpand();
       }
     });
     window.addEventListener("hashchange", onHash);
     window.addEventListener("resize", function () { pinTools(); placePlayer(); });
+    window.addEventListener("orientationchange", function () { placePlayer(); });
     window.addEventListener("scroll", placePlayer, { passive: true });
     document.addEventListener("visibilitychange", function () {
       var playing = false;

@@ -191,8 +191,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=19") !== -1, "app.js cache version bumped to v=19");
-assert.ok(htmlSrc.indexOf("styles.css?v=11") !== -1, "styles.css cache version bumped to v=11");
+assert.ok(htmlSrc.indexOf("app.js?v=20") !== -1, "app.js cache version bumped to v=20");
+assert.ok(htmlSrc.indexOf("styles.css?v=12") !== -1, "styles.css cache version bumped to v=12");
 assert.ok(appSrc.indexOf('fetch("data/music.json?v=2")') !== -1, "music.json cache version bumped to v=2");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
@@ -321,6 +321,38 @@ assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fix
 assert.ok(appSrc.indexOf("karaoke.songChangedAt = Date.now()") !== -1, "karaoke notes song changes");
 assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters fullscreen after a song change");
 assert.ok(/if \(id !== karaoke\.entryId\) \{[\s\S]{0,200}fillKaraoke\(findEntry\(id\)\)/.test(appSrc), "popstate to another song keeps karaoke open and follows it");
+
+// Mini-player full-screen expand: CSS overlay, iframe stays parked, YouTube fs allowed.
+assert.strictEqual(Music.youtubePlayerVars({ youtubeId: "dQw4w9WgXcQ" }).fs, 1, "playerVars allow fullscreen");
+assert.strictEqual(Music.youtubePlayerVars({ youtubeId: "dQw4w9WgXcQ" }).playsinline, 1);
+assert.strictEqual(Music.youtubePlayerVars({ playlistId: "PLabc" }).fs, 1);
+assert.strictEqual(Music.youtubePlayerVars({ playlistId: "PLabc" }).list, "PLabc");
+assert.ok(Music.YOUTUBE_IFRAME_ALLOW.indexOf("fullscreen") !== -1, "iframe allow includes fullscreen");
+assert.ok(Music.plainEmbedSrc({ youtubeId: "dQw4w9WgXcQ" }).indexOf("fs=1") !== -1, "plain embed URL allows fullscreen");
+assert.ok(Music.plainEmbedSrc({ playlistId: "PLabc" }).indexOf("fs=1") !== -1, "plain playlist embed URL allows fullscreen");
+assert.strictEqual(Music.playerExpandNext(false, "open"), true);
+assert.strictEqual(Music.playerExpandNext(true, "close"), false);
+assert.strictEqual(Music.playerExpandNext(true, "escape"), false);
+assert.strictEqual(Music.playerExpandNext(true, "minimize"), false);
+assert.strictEqual(Music.playerExpandNext(false, "toggle"), true);
+assert.strictEqual(Music.playerExpandNext(true, "toggle"), false);
+assert.ok(htmlSrc.indexOf('id="player-expand-btn"') !== -1, "mini player has a Full screen button");
+assert.ok(htmlSrc.indexOf('id="mini-expand"') !== -1, "song info expands the player");
+assert.ok(htmlSrc.indexOf('id="player-expand"') !== -1, "expanded player overlay exists");
+assert.ok(htmlSrc.indexOf('id="player-expand-close"') !== -1, "expanded player has Minimize");
+assert.ok(htmlSrc.indexOf('id="expand-player"') !== -1, "expanded player has a slot for the parked iframe");
+assert.ok(htmlSrc.indexOf('id="expand-lyrics"') !== -1, "expanded player can open lyrics");
+assert.ok(appSrc.indexOf("fs: 1") !== -1, "YouTube playerVars include fs: 1");
+assert.ok(appSrc.indexOf("web-share; fullscreen") !== -1, "iframe allow attribute includes fullscreen");
+assert.ok(appSrc.indexOf('setAttribute("allowfullscreen"') !== -1, "iframe is marked allowfullscreen");
+assert.ok(appSrc.indexOf("expand-player") !== -1 && appSrc.indexOf("playerExpand.open") !== -1, "placePlayer uses the expand slot");
+assert.ok(appSrc.indexOf("ov.appendChild(wrap)") === -1 && appSrc.indexOf("expand.appendChild(wrap)") === -1, "expand does not reparent the player");
+assert.ok(appSrc.indexOf('event.key === "Escape"') !== -1 && appSrc.indexOf("closePlayerExpand()") !== -1, "Escape minimizes the expanded player");
+assert.ok(/\.player-expand \{[^}]*position: fixed/.test(cssSrc) && /\.player-expand \{[^}]*100dvw/.test(cssSrc) && /\.player-expand \{[^}]*100dvh/.test(cssSrc), "expanded player covers the viewport");
+assert.ok(/\.player-expand \{[^}]*z-index: 80/.test(cssSrc), "expanded player sits above the sticky topbar");
+assert.ok(/\.player-expand-btn \{[^}]*width: 44px;[^}]*height: 44px/.test(cssSrc), "expand tap target is 44px");
+assert.ok(/\.player-expand-close \{[^}]*min-height: 44px/.test(cssSrc), "minimize tap target is 44px");
+console.log("player fullscreen tests ok");
 
 // Traditional -> Simplified Chinese at display time (OpenCC loaded lazily from a pinned CDN build).
 assert.ok(Music.OPENCC_URL === "opencc-t2cn.js?v=1", "OpenCC is served from the app itself (same origin), versioned");

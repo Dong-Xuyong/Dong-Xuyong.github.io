@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/dong-ui/theme.css?v=7" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
   <script src="/dong-ui/theme.js?v=7"></script>
 </head>
 <body>
@@ -61,10 +61,15 @@
         </div>
       </div>
       <div class="mini-meta">
-        <p id="now-title" class="now-title"></p>
-        <p id="now-artist" class="now-artist"></p>
+        <button id="mini-expand" class="mini-expand" type="button" aria-label="Expand player" disabled>
+          <p id="now-title" class="now-title"></p>
+          <p id="now-artist" class="now-artist"></p>
+        </button>
         <a id="embed-error-link" class="embed-error" hidden>Open on YouTube</a>
       </div>
+      <button id="player-expand-btn" class="player-expand-btn" type="button" aria-label="Full screen" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3H3v4h2V5h2V3zm14 0h-4v2h2v2h2V3zM5 17H3v4h4v-2H5v-2zm16 0h-2v2h-2v2h4v-4z"/></svg>
+      </button>
     </div>
     <div class="mini-controls">
       <button id="play-all" class="ui-btn" type="button">Play all</button>
@@ -73,6 +78,22 @@
       <button id="next" class="ui-btn ui-btn-ghost" type="button">Next</button>
     </div>
   </div>
-  <script src="app.js?v=19"></script>
+  <div id="player-expand" class="player-expand" hidden role="dialog" aria-modal="true" aria-labelledby="expand-title">
+    <div class="player-expand-head">
+      <button id="player-expand-close" class="player-expand-close" type="button" aria-label="Minimize player">Minimize</button>
+      <div class="player-expand-meta">
+        <p id="expand-title" class="expand-title"></p>
+        <p id="expand-artist" class="expand-artist"></p>
+      </div>
+    </div>
+    <div id="expand-player" class="expand-player"></div>
+    <div class="player-expand-controls">
+      <button id="expand-prev" class="ui-btn ui-btn-ghost" type="button">Prev</button>
+      <button id="expand-play-yt" class="ui-btn ui-btn-ghost" type="button">Play on YouTube</button>
+      <button id="expand-next" class="ui-btn ui-btn-ghost" type="button">Next</button>
+      <button id="expand-lyrics" class="ui-btn ui-btn-ghost" type="button">Lyrics</button>
+    </div>
+  </div>
+  <script src="app.js?v=20"></script>
 </body>
 </html>
