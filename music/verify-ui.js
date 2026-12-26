@@ -430,6 +430,175 @@ async function runViewport(browser, base, viewport, theme) {
     path: path.join(OUT_DIR, "music-" + viewport.width + "-" + theme + ".png"),
     fullPage: false,
   });
+  await verifyPlayerExpand(page, tag, viewport, theme);
+  await page.close();
+  await context.close();
+}
+
+async function verifyPlayerExpand(page, tag, viewport, theme) {
+  await page.goto(page.url().split("#")[0], { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector(".card[data-id='midnight-city']", { timeout: 20000 });
+  await page.$eval('.card[data-id="midnight-city"] .card-link', function (el) { el.click(); });
+  await page.waitForFunction(function () {
+    return document.getElementById("now-title").textContent.length > 0;
+  }, { timeout: 10000 });
+  await page.click("#back-btn");
+  await page.waitForSelector('.card[data-id="midnight-city"]');
+  await page.waitForSelector("#player-expand-btn:not([hidden])", { timeout: 5000 });
+
+  var compact = await page.evaluate(function () {
+    var btn = document.getElementById("player-expand-btn");
+    var mini = document.getElementById("mini-expand");
+    var wrap = document.getElementById("player-wrap");
+    var frame = wrap && wrap.querySelector("iframe");
+    var btnRect = btn.getBoundingClientRect();
+    var miniRect = mini.getBoundingClientRect();
+    return {
+      btnW: btnRect.width,
+      btnH: btnRect.height,
+      miniH: miniRect.height,
+      wrapParent: wrap && wrap.parentNode === document.body,
+      expanded: wrap && wrap.classList.contains("is-expanded"),
+      overlayHidden: document.getElementById("player-expand").hidden,
+      allow: frame ? frame.getAttribute("allow") || "" : "",
+      allowFs: frame ? frame.hasAttribute("allowfullscreen") : null,
+      title: document.getElementById("now-title").textContent,
+      artist: document.getElementById("now-artist").textContent,
+    };
+  });
+  assert.ok(compact.btnW >= 44 && compact.btnH >= 44, tag + ": expand tap target is 44px (" + compact.btnW + "x" + compact.btnH + ")");
+  assert.ok(compact.miniH >= 44, tag + ": song-info expand target is 44px tall (" + compact.miniH + ")");
+  assert.strictEqual(compact.wrapParent, true, tag + ": player stays parked on body before expand");
+  assert.strictEqual(compact.expanded, false, tag + ": player starts compact");
+  assert.strictEqual(compact.overlayHidden, true, tag + ": expand overlay starts hidden");
+  assert.ok(compact.title.length > 0, tag + ": mini player shows the current song");
+  if (compact.allow) {
+    assert.ok(compact.allow.indexOf("fullscreen") !== -1, tag + ": iframe allow includes fullscreen");
+    assert.strictEqual(compact.allowFs, true, tag + ": iframe has allowfullscreen");
+  }
+  await assertNoOverflow(page, tag + " compact mini player");
+  await page.screenshot({
+    path: path.join(OUT_DIR, "music-" + viewport.width + "x" + viewport.height + "-" + theme + "-mini.png"),
+    fullPage: false,
+  });
+
+  await page.click("#player-expand-btn");
+  await page.waitForSelector("#player-expand:not([hidden])", { timeout: 5000 });
+  await page.waitForFunction(function () {
+    var wrap = document.getElementById("player-wrap");
+    return wrap && wrap.classList.contains("is-expanded");
+  });
+  var opened = await page.evaluate(function () {
+    var ov = document.getElementById("player-expand");
+    var wrap = document.getElementById("player-wrap");
+    var close = document.getElementById("player-expand-close");
+    var slot = document.getElementById("expand-player");
+    var ovRect = ov.getBoundingClientRect();
+    var wrapRect = wrap.getBoundingClientRect();
+    var slotRect = slot.getBoundingClientRect();
+    var closeRect = close.getBoundingClientRect();
+    var st = getComputedStyle(ov);
+    return {
+      hidden: ov.hidden,
+      position: st.position,
+      ovW: ovRect.width,
+      ovH: ovRect.height,
+      wrapW: wrapRect.width,
+      wrapH: wrapRect.height,
+      slotW: slotRect.width,
+      slotH: slotRect.height,
+      closeW: closeRect.width,
+      closeH: closeRect.height,
+      wrapParent: wrap.parentNode === document.body,
+      title: document.getElementById("expand-title").textContent,
+      artist: document.getElementById("expand-artist").textContent,
+      nowTitle: document.getElementById("now-title").textContent,
+      nowArtist: document.getElementById("now-artist").textContent,
+      bodyLocked: document.body.classList.contains("player-expanded"),
+      overlayZ: Number(st.zIndex),
+      topbarZ: Number(getComputedStyle(document.getElementById("topbar")).zIndex),
+      closeTop: close.getBoundingClientRect().top,
+      wrapTop: wrapRect.top,
+    };
+  });
+  assert.strictEqual(opened.hidden, false, tag + ": expand overlay is visible");
+  assert.strictEqual(opened.position, "fixed", tag + ": expand overlay is position fixed");
+  assert.ok(opened.ovW >= viewport.width - 1, tag + ": expand overlay fills viewport width");
+  assert.ok(opened.ovH >= viewport.height - 1, tag + ": expand overlay fills viewport height");
+  assert.ok(opened.overlayZ > opened.topbarZ, tag + ": expand overlay sits above the topbar");
+  assert.ok(opened.closeTop >= 0 && opened.wrapTop >= opened.closeTop + 40, tag + ": minimize stays above the live video");
+  assert.ok(opened.wrapW >= opened.slotW - 2 && opened.wrapH >= opened.slotH - 2, tag + ": live player fills the expand slot");
+  assert.ok(opened.wrapH > 120, tag + ": expanded player is larger than the mini thumbnail");
+  assert.ok(opened.closeW >= 44 && opened.closeH >= 44, tag + ": minimize tap target is 44px");
+  assert.strictEqual(opened.wrapParent, true, tag + ": expand does not reparent the iframe");
+  assert.strictEqual(opened.title, opened.nowTitle, tag + ": expanded player shows song title");
+  assert.strictEqual(opened.artist, opened.nowArtist, tag + ": expanded player shows artist");
+  assert.ok(opened.title.length > 0, tag + ": expanded player title is not empty");
+  assert.strictEqual(opened.bodyLocked, true, tag + ": body scroll is locked while expanded");
+  await assertNoOverflow(page, tag + " expanded player");
+  await page.screenshot({
+    path: path.join(OUT_DIR, "music-" + viewport.width + "x" + viewport.height + "-" + theme + "-expanded.png"),
+    fullPage: false,
+  });
+
+  await page.click("#player-expand-close");
+  await page.waitForSelector("#player-expand[hidden]", { timeout: 5000 });
+  var closed = await page.evaluate(function () {
+    var wrap = document.getElementById("player-wrap");
+    return {
+      overlayHidden: document.getElementById("player-expand").hidden,
+      expanded: wrap.classList.contains("is-expanded"),
+      wrapParent: wrap.parentNode === document.body,
+      title: document.getElementById("now-title").textContent,
+      bodyLocked: document.body.classList.contains("player-expanded"),
+    };
+  });
+  assert.strictEqual(closed.overlayHidden, true, tag + ": minimize hides the expand overlay");
+  assert.strictEqual(closed.expanded, false, tag + ": minimize returns to the compact player");
+  assert.strictEqual(closed.wrapParent, true, tag + ": minimize keeps the iframe parked on body");
+  assert.ok(closed.title.length > 0, tag + ": song stays in the mini player after minimize");
+  assert.strictEqual(closed.bodyLocked, false, tag + ": body scroll unlocks after minimize");
+  await assertNoOverflow(page, tag + " minimized player");
+
+  await page.click("#mini-expand");
+  await page.waitForSelector("#player-expand:not([hidden])", { timeout: 5000 });
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("#player-expand[hidden]", { timeout: 5000 });
+  assert.strictEqual(
+    await page.evaluate(function () { return document.getElementById("player-wrap").classList.contains("is-expanded"); }),
+    false,
+    tag + ": Escape minimizes the expanded player"
+  );
+  await assertNoOverflow(page, tag + " after escape minimize");
+}
+
+async function runLandscapeShell(browser, base, theme) {
+  var viewport = { width: 844, height: 390, isMobile: true, hasTouch: true };
+  var tag = theme + " 844x390";
+  var context = await browser.createBrowserContext();
+  var page = await context.newPage();
+  watch(page);
+  await page.setViewport(viewport);
+  await page.goto(base + MUSIC, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.evaluate(function (next) {
+    localStorage.setItem("dong-ui-theme", next);
+  }, theme);
+  await page.reload({ waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector(".card[data-id='midnight-city']", { timeout: 20000 });
+  var shellCheck = await page.evaluate(function () {
+    var topbar = document.querySelector("#topbar.dong-topbar.nav-glass");
+    var hubLink = topbar ? topbar.querySelector('.dong-topbar__title a[href="/"]') : null;
+    return {
+      isDark: document.documentElement.classList.contains("dark"),
+      hasHubLink: !!hubLink && /Music/.test(hubLink.textContent || ""),
+      hasToggleAnywhere: !!document.querySelector(".dong-theme-toggle, [data-dong-theme-toggle]"),
+    };
+  });
+  assert.strictEqual(shellCheck.isDark, theme === "dark", tag + ": html.dark matches dong-ui-theme");
+  assert.ok(shellCheck.hasHubLink, tag + ": Music title links to Hub");
+  assert.strictEqual(shellCheck.hasToggleAnywhere, false, tag + ": zero theme toggle in Music");
+  await assertNoOverflow(page, tag + " list");
+  await verifyPlayerExpand(page, tag, viewport, theme);
   await page.close();
   await context.close();
 }
@@ -446,6 +615,8 @@ async function runViewport(browser, base, viewport, theme) {
   try {
     await runViewport(browser, base, { width: 390, height: 844, isMobile: true, hasTouch: true }, "light");
     await runViewport(browser, base, { width: 390, height: 844, isMobile: true, hasTouch: true }, "dark");
+    await runLandscapeShell(browser, base, "light");
+    await runLandscapeShell(browser, base, "dark");
     await runViewport(browser, base, { width: 1280, height: 800 }, "light");
     await runViewport(browser, base, { width: 1280, height: 800 }, "dark");
     assert.deepStrictEqual(errors, [], "zero console errors or JS exceptions: " + errors.join(" | "));
