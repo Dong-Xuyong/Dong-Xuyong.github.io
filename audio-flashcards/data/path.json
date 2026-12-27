@@ -87,6 +87,9 @@
           "practice": "Give a meeting-style answer in PREP. Fade from a model, to a skeleton, to free speaking.",
           "practiceKind": "fade",
           "framework": "PREP",
+          "scriptIds": [
+            "career-evals-agents-pitch"
+          ],
           "fade": {
             "model": "Point: we should ship a short weekly note. Reason: people miss context between meetings. Example: last week two people asked for the same update. Point: a short weekly note keeps everyone aligned.",
             "skeleton": [
@@ -128,6 +131,9 @@
           "practice": "Tell a short work or study moment in CARL. Fade from model to skeleton to free speaking.",
           "practiceKind": "fade",
           "framework": "CARL",
+          "scriptIds": [
+            "career-thesis-star-opening"
+          ],
           "fade": {
             "model": "Context: a deadline moved up. Action: I cut the update to three points. Result: the team decided in ten minutes. Learning: a short structure beats a long recap.",
             "skeleton": [
@@ -284,6 +290,11 @@
           "practice": "Tell one banked story. One moment, one feeling, one lesson. Add one concrete detail and one line of dialogue. Close with “That experience taught me…”.",
           "practiceKind": "story-tell",
           "framework": "Relive",
+          "scriptIds": [
+            "story-relive-the-moment",
+            "social-warm-intro",
+            "social-bridge-and-keep-going"
+          ],
           "concepts": [
             "relive-vs-report-storytelling"
           ],
@@ -323,6 +334,9 @@
           "what": "Most people already speak well one-to-one. Nerves pull attention onto yourself. Shift attention to the people you are there to serve. Slow down if you start racing.",
           "practice": "Before the take, exhale silently for about a second. Ask: what do I want them to think, feel, and do?",
           "practiceKind": "nerves",
+          "scriptIds": [
+            "career-tell-me-about-yourself"
+          ],
           "concepts": [
             "pre-presentation-nerves"
           ],
@@ -381,7 +395,8 @@
             }
           ],
           "scriptIds": [
-            "ref-deescalate-heat"
+            "ref-deescalate-heat",
+            "presence-reset-when-blank"
           ],
           "concepts": [
             "pre-presentation-nerves"

@@ -42,9 +42,10 @@ assert.deepStrictEqual(Scripts.parseRoute("#speak/session/demo-standup"), {
   slug: "demo-standup",
   scriptId: "",
 });
-assert.deepStrictEqual(Scripts.parseRoute("#scripts"), { mode: "scripts", view: "list", slug: "", scriptId: "" });
+assert.deepStrictEqual(Scripts.parseRoute("#scripts"), { mode: "speaking", view: "home", slug: "", scriptId: "" });
+assert.deepStrictEqual(Scripts.parseRoute("#stories"), { mode: "stories", view: "list", slug: "", scriptId: "" });
 assert.deepStrictEqual(Scripts.parseRoute("#scripts/ref-captain-talk-pt"), {
-  mode: "scripts",
+  mode: "script",
   view: "reader",
   slug: "",
   scriptId: "ref-captain-talk-pt",

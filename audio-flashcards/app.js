@@ -1,9 +1,11 @@
 /**
  * Speaking-first shell for /audio-flashcards/ with 2-way navigation:
  *   Speaking (default: /audio-flashcards/, #speak, #speak/session/<slug>)
- *   Scripts  (#scripts, #scripts/<id>)
+ *   Stories  (#stories) — Wiki Insights lesson stories, read-only
  *
- * Syncs practice progress (SRS + daily journey events) to progress-sync/audio-flashcards.json.
+ * #scripts/<id> still opens a vocal drill or prepared talk. Closing it returns
+ * to the lesson that linked it, or to Speaking.
+ *
  * Reads progress-sync/compass.json strictly read-only (never writes to compass.json).
  */
 (function () {
@@ -11,7 +13,6 @@
 
   var APP = "audio-flashcards";
   var scriptsPack = null;
-  var activeCategory = "all";
   var compassPrompts = [];
   var compassLoaded = false;
   var saveTimer = 0;
@@ -32,9 +33,28 @@
     return /(?:\?|&)demo=1(?:&|$)/.test(window.location.search || "");
   }
 
-  function setScriptsStatus(text) {
-    var el = $("scripts-status");
-    if (el) el.textContent = text || "";
+  var RETURN_KEY = "speaking-script-return";
+
+  function scriptReturnHash() {
+    try { return sessionStorage.getItem(RETURN_KEY) || ""; } catch (err) { return ""; }
+  }
+
+  function clearScriptReturn() {
+    try { sessionStorage.removeItem(RETURN_KEY); } catch (err) {}
+  }
+
+  function closeScriptToLesson() {
+    var target = window.StoriesCore && window.StoriesCore.scriptCloseHash
+      ? window.StoriesCore.scriptCloseHash(scriptReturnHash())
+      : "#speak";
+    clearScriptReturn();
+    var prepared = document.getElementById("prepared-talk");
+    if (prepared) prepared.remove();
+    document.body.classList.remove("prepared-open");
+    if (location.hash !== target) {
+      history.replaceState(null, "", location.pathname + location.search + target);
+    }
+    applyRoute();
   }
 
   /* ---------- Shared progress sync (audio-flashcards.json only; never compass.json) ---------- */
@@ -150,7 +170,6 @@
       window.Daily.logAnswer(id, new Date(), deckSlug || "speaking");
     }
     scheduleSave();
-    renderScriptsList();
   }
 
   window.SpeakingProgress = {
@@ -159,7 +178,7 @@
     practicedCountToday: practicedCountToday,
   };
 
-  /* ---------- Scripts tab & Teleprompter ---------- */
+  /* ---------- Lesson scripts: teleprompter and prepared talks ---------- */
 
   function loadScriptsPack() {
     if (scriptsPack) return Promise.resolve(scriptsPack);
@@ -180,82 +199,14 @@
       });
   }
 
-  function renderCategoryChips() {
-    var box = $("scripts-cats");
-    if (!box || !scriptsPack) return;
-    var cats = Array.isArray(scriptsPack.categories) ? scriptsPack.categories : [];
-    var allCount = Array.isArray(scriptsPack.scripts) ? scriptsPack.scripts.length : 0;
-    var items = [{ id: "all", name: "All", emoji: "", count: allCount }].concat(
-      cats.map(function (c) {
-        return {
-          id: c.id,
-          name: c.name,
-          emoji: c.emoji || "",
-          count: window.ScriptsCore.filterScripts(scriptsPack.scripts, c.id).length,
-        };
-      })
-    );
-
-    box.innerHTML = items.map(function (item) {
-      var active = item.id === activeCategory;
-      var label = (item.emoji ? item.emoji + " " : "") + item.name;
-      return '<button type="button" class="ui-chip sp-cat-chip' + (active ? " is-on" : "") +
-        '" role="tab" aria-selected="' + (active ? "true" : "false") +
-        '" data-script-cat="' + esc(item.id) + '">' +
-        '<span>' + esc(label) + '</span><span class="sp-cat-count">' + item.count + "</span></button>";
-    }).join("");
-  }
-
-  function renderScriptsList() {
-    var list = $("scripts-list");
-    if (!list || !scriptsPack || !window.ScriptsCore) return;
-    var c = window.ScriptsCore;
-    var visible = c.filterScripts(scriptsPack.scripts, activeCategory);
-    setScriptsStatus(visible.length + (visible.length === 1 ? " script" : " scripts"));
-
-    if (!visible.length) {
-      list.innerHTML = '<li class="ui-card dx-card sp-empty">No scripts in this category.</li>';
-      return;
-    }
-
-    list.innerHTML = visible.map(function (script) {
-      var practiced = isPracticedToday(script.id);
-      var cat = c.categoryMeta(scriptsPack.categories, script.categoryId);
-      var voiceName = c.voiceDisplayName(script.voice);
-      return (
-        '<li>' +
-          '<button type="button" class="ui-card dx-card sp-script-card" data-open-script="' + esc(script.id) + '">' +
-            '<div class="sp-script-top">' +
-              '<div class="sp-script-badges">' +
-                '<span class="sp-badge sp-badge--lang">' + esc(c.langBadge(script.lang)) + "</span>" +
-                '<span class="sp-badge sp-badge--dur">' + esc(c.formatDuration(script.durationSec)) + "</span>" +
-                (script.dial ? '<span class="sp-badge sp-badge--dial">' + esc(script.dial) + "</span>" : "") +
-                (script.framework ? '<span class="sp-badge">' + esc(script.framework) + "</span>" : "") +
-              "</div>" +
-              (practiced ? '<span class="sp-badge sp-badge--done">Practiced ✓</span>' : "") +
-            "</div>" +
-            '<h2 class="sp-script-title">' + esc(script.title) + "</h2>" +
-            '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
-            '<div class="sp-script-foot">' +
-              '<span class="sp-script-cat">' + esc(cat ? ((cat.emoji ? cat.emoji + " " : "") + cat.name) : "") + "</span>" +
-              '<span class="sp-script-voice">' + esc(window.PathCore && window.PathCore.isVocalDrill(script) ? (voiceName ? "▶ " + voiceName : "Open teleprompter →") : "Notes → improvise") + "</span>" +
-            "</div>" +
-          "</button>" +
-        "</li>"
-      );
-    }).join("");
-  }
-
-  function openScriptById(scriptId, updateHash) {
+  function openScriptById(scriptId) {
     loadScriptsPack().then(function (pack) {
       var script = window.ScriptsCore && window.ScriptsCore.findScript(pack.scripts, scriptId);
-      if (!script) return;
-      if (updateHash) {
-        var targetHash = "#scripts/" + encodeURIComponent(script.id);
-        if (location.hash !== targetHash) {
-          history.pushState(null, "", location.pathname + location.search + targetHash);
-        }
+      if (!script) {
+        closeScriptToLesson();
+        return;
       }
+      if (window.WikiStoriesView && window.WikiStoriesView.stop) window.WikiStoriesView.stop();
       if (window.KaraokeView) window.KaraokeView.close();
       if (window.FilmStudy) window.FilmStudy.close();
       var vocal = window.PathCore && window.PathCore.isVocalDrill
@@ -263,26 +214,17 @@
         : script.categoryId === "vocal-drills";
       if (vocal && window.TeleprompterView) {
         window.TeleprompterView.open(script, {
-          onPractice: function () {
-            renderScriptsList();
-          },
-          onClose: function () {
-            if (location.hash.indexOf("#scripts/") === 0) {
-              history.replaceState(null, "", location.pathname + location.search + "#scripts");
-            }
-          },
+          onClose: closeScriptToLesson,
         });
       } else {
         openPreparedTalk(script);
       }
     }).catch(function () {
-      setScriptsStatus("Could not load scripts");
+      closeScriptToLesson();
     });
   }
 
   function openPreparedTalk(script) {
-    var root = $("scripts-root");
-    if (!root || !script) return;
     var notes = (script.lines || []).map(function (line) {
       var clean = window.ScriptsCore ? window.ScriptsCore.stripCuesForSpeech(line) : line;
       return "<li>" + esc(clean) + "</li>";
@@ -291,21 +233,24 @@
     if (existing) existing.remove();
     var panel = document.createElement("div");
     panel.id = "prepared-talk";
-    panel.className = "prepared-talk ui-card dx-card";
+    panel.className = "prepared-talk";
     panel.innerHTML =
-      '<button type="button" class="mini-btn mini-btn--ghost" id="prepared-close">← Scripts</button>' +
-      "<h1>" + esc(script.title) + "</h1>" +
-      '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
-      '<p class="chart-note">High-energy read from notes first. Then improvise without fixed wording.</p>' +
-      '<ol class="prepared-notes" id="prepared-notes">' + notes + "</ol>" +
-      (script.audioUrl ? '<audio controls preload="metadata" id="prepared-audio"></audio>' : "") +
-      '<div class="speak-launch">' +
-        '<button type="button" class="ui-btn af-primary" id="prepared-hide">Hide notes and improvise</button>' +
-        '<a class="ui-btn ui-btn-ghost" href="#speak/take?kind=talk&title=' + encodeURIComponent(script.title || "") +
-          "&framework=" + encodeURIComponent(script.framework || script.title || "Prepared talk") +
-          '">Record a take</a>' +
+      '<div class="prepared-talk-card ui-card dx-card">' +
+        '<button type="button" class="mini-btn mini-btn--ghost" id="prepared-close">← Lesson</button>' +
+        "<h1>" + esc(script.title) + "</h1>" +
+        '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
+        '<p class="chart-note">High-energy read from notes first. Then improvise without fixed wording.</p>' +
+        '<ol class="prepared-notes" id="prepared-notes">' + notes + "</ol>" +
+        (script.audioUrl ? '<audio controls preload="metadata" id="prepared-audio"></audio>' : "") +
+        '<div class="speak-launch">' +
+          '<button type="button" class="ui-btn af-primary" id="prepared-hide">Hide notes and improvise</button>' +
+          '<a class="ui-btn ui-btn-ghost" href="#speak/take?kind=talk&title=' + encodeURIComponent(script.title || "") +
+            "&framework=" + encodeURIComponent(script.framework || script.title || "Prepared talk") +
+            '">Record a take</a>' +
+        "</div>" +
       "</div>";
-    root.appendChild(panel);
+    document.body.appendChild(panel);
+    document.body.classList.add("prepared-open");
     var audioEl = $("prepared-audio");
     if (audioEl && script.audioUrl) {
       var resolve = window.ContentSync && window.ContentSync.resolveScriptAudio
@@ -315,16 +260,7 @@
         audioEl.src = script.audioUrl;
       });
     }
-    var list = $("scripts-list");
-    var head = root.querySelector(".sp-scripts-head");
-    if (list) list.hidden = true;
-    if (head) head.hidden = true;
-    $("prepared-close").addEventListener("click", function () {
-      panel.remove();
-      if (list) list.hidden = false;
-      if (head) head.hidden = false;
-      history.replaceState(null, "", location.pathname + location.search + "#scripts");
-    });
+    $("prepared-close").addEventListener("click", closeScriptToLesson);
     $("prepared-hide").addEventListener("click", function () {
       var notesEl = $("prepared-notes");
       if (notesEl) notesEl.hidden = !notesEl.hidden;
@@ -332,84 +268,79 @@
     });
   }
 
-  function showScriptsView(scriptId) {
-    loadScriptsPack().then(function () {
-      renderCategoryChips();
-      renderScriptsList();
-      if (scriptId) openScriptById(scriptId, false);
-    }).catch(function () {
-      setScriptsStatus("Could not load scripts");
-    });
-  }
-
-  /* ---------- Top-level routing: Speaking (default) | Scripts ---------- */
+  /* ---------- Top-level routing: Speaking (default) | Stories ---------- */
 
   function currentRoute() {
     if (window.ScriptsCore && window.ScriptsCore.parseRoute) {
       return window.ScriptsCore.parseRoute(location.hash);
     }
     var m = window.Karaoke ? window.Karaoke.appMode(location.hash) : "speaking";
-    return { mode: m, view: m === "scripts" ? "list" : "home", slug: "", scriptId: "" };
+    return { mode: m, view: m === "stories" ? "list" : "home", slug: "", scriptId: "" };
+  }
+
+  function setModeButton(mode) {
+    document.querySelectorAll("[data-mode]").forEach(function (btn) {
+      var on = btn.getAttribute("data-mode") === mode;
+      if (on) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
+    });
   }
 
   function applyRoute() {
     var route = currentRoute();
-    var isScripts = route.mode === "scripts";
+    var isStories = route.mode === "stories";
+    var isScript = route.mode === "script";
 
-    document.body.classList.toggle("is-speaking", !isScripts);
-    document.body.classList.toggle("is-scripts", isScripts);
+    document.body.classList.toggle("is-speaking", !isStories);
+    document.body.classList.toggle("is-stories", isStories);
 
     var speakRoot = $("speaking-root");
-    var scriptsRoot = $("scripts-root");
-    if (speakRoot) speakRoot.hidden = isScripts;
-    if (scriptsRoot) scriptsRoot.hidden = !isScripts;
+    if (speakRoot) speakRoot.hidden = isStories;
 
-    document.querySelectorAll("[data-mode]").forEach(function (btn) {
-      var on = btn.getAttribute("data-mode") === route.mode;
-      if (on) btn.setAttribute("aria-current", "page");
-      else btn.removeAttribute("aria-current");
-    });
+    setModeButton(isStories ? "stories" : "speaking");
 
     var titleEl = $("app-title");
     if (titleEl) titleEl.textContent = "Speaking";
     var metaEl = $("header-meta");
-    if (isScripts && metaEl) metaEl.textContent = "";
+    if (isStories && metaEl) metaEl.textContent = "";
 
-    if (isScripts) {
+    if (isStories) {
       if (window.SpeakingVoice && window.SpeakingVoice.stop) window.SpeakingVoice.stop();
       if (window.KaraokeView) window.KaraokeView.close();
       if (window.FilmStudy) window.FilmStudy.close();
-      document.title = "Scripts · Speaking";
-      showScriptsView(route.scriptId);
-      if (!route.scriptId && window.TeleprompterView && window.TeleprompterView.isOpen()) {
-        window.TeleprompterView.close(true);
-      }
-      if (!route.scriptId) {
-        var prepared = document.getElementById("prepared-talk");
-        if (prepared) prepared.remove();
-        var listEl = $("scripts-list");
-        var headEl = document.querySelector("#scripts-root .sp-scripts-head");
-        if (listEl) listEl.hidden = false;
-        if (headEl) headEl.hidden = false;
-      }
-    } else {
-      if (window.TeleprompterView && window.TeleprompterView.isOpen()) {
-        window.TeleprompterView.close(true);
-      }
-      if (window.SpeakingApp) window.SpeakingApp.route();
+      if (window.TeleprompterView && window.TeleprompterView.isOpen()) window.TeleprompterView.close(true);
+      var prepared = document.getElementById("prepared-talk");
+      if (prepared) prepared.remove();
+      document.body.classList.remove("prepared-open");
+      document.title = "Stories · Speaking";
+      if (window.WikiStoriesView) window.WikiStoriesView.show();
+      return;
     }
+
+    if (window.WikiStoriesView) window.WikiStoriesView.hide();
+    if (isScript) {
+      document.title = "Script · Speaking";
+      if (speakRoot) speakRoot.hidden = false;
+      openScriptById(route.scriptId);
+      return;
+    }
+    if (window.TeleprompterView && window.TeleprompterView.isOpen()) {
+      window.TeleprompterView.close(true);
+    }
+    var leftover = document.getElementById("prepared-talk");
+    if (leftover) leftover.remove();
+    document.body.classList.remove("prepared-open");
+    if (window.SpeakingApp) window.SpeakingApp.route();
   }
 
   function setupNavigation() {
     document.querySelectorAll("[data-mode]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var mode = btn.getAttribute("data-mode");
-        if (mode === "scripts") {
-          if (location.hash !== "#scripts") {
-            location.hash = "#scripts";
-          } else {
-            applyRoute();
-          }
+        if (mode === "stories") {
+          clearScriptReturn();
+          if (location.hash !== "#stories") location.hash = "#stories";
+          else applyRoute();
           return;
         }
         if (window.SpeakingApp && window.SpeakingApp.closePromptPractice) {
@@ -421,27 +352,6 @@
         applyRoute();
       });
     });
-
-    var catsEl = $("scripts-cats");
-    if (catsEl) {
-      catsEl.addEventListener("click", function (ev) {
-        var chip = ev.target.closest("[data-script-cat]");
-        if (!chip) return;
-        activeCategory = chip.getAttribute("data-script-cat") || "all";
-        renderCategoryChips();
-        renderScriptsList();
-      });
-    }
-
-    var listEl = $("scripts-list");
-    if (listEl) {
-      listEl.addEventListener("click", function (ev) {
-        var card = ev.target.closest("[data-open-script]");
-        if (!card) return;
-        var id = card.getAttribute("data-open-script");
-        if (id) openScriptById(id, true);
-      });
-    }
 
     window.addEventListener("hashchange", applyRoute);
     window.addEventListener("popstate", applyRoute);
@@ -464,14 +374,6 @@
       ? window.CompassBridge.parseDeepLink(window.location.search)
       : null;
 
-    // Preload scripts in background so switching tabs is instant
-    loadScriptsPack().then(function () {
-      if (currentRoute().mode === "scripts") {
-        renderCategoryChips();
-        renderScriptsList();
-      }
-    }).catch(function () { /* handled when Scripts tab opens */ });
-
     Promise.all([progressPromise, compassPromise]).then(function (pair) {
       var progressData = pair[0];
       var compassData = pair[1];
@@ -489,25 +391,17 @@
       if (deepLink && window.CompassBridge && window.CompassBridge.resolveDeepLinkPrompt) {
         var target = window.CompassBridge.resolveDeepLinkPrompt(deepLink, compassData);
         if (target && window.SpeakingApp && window.SpeakingApp.openPromptPractice) {
-          if (currentRoute().mode === "scripts") {
+          if (currentRoute().mode === "stories" || currentRoute().mode === "script") {
             history.replaceState(null, "", location.pathname + location.search + "#speak");
           }
           document.body.classList.add("is-speaking");
-          document.body.classList.remove("is-scripts");
+          document.body.classList.remove("is-stories");
           if ($("speaking-root")) $("speaking-root").hidden = false;
-          if ($("scripts-root")) $("scripts-root").hidden = true;
-          document.querySelectorAll("[data-mode]").forEach(function (b) {
-            var on = b.getAttribute("data-mode") === "speaking";
-            if (on) b.setAttribute("aria-current", "page");
-            else b.removeAttribute("aria-current");
-          });
+          if (window.WikiStoriesView) window.WikiStoriesView.hide();
+          setModeButton("speaking");
           window.SpeakingApp.openPromptPractice(target, { fromDeepLink: true });
           return;
         }
-      }
-
-      if (currentRoute().mode === "scripts") {
-        renderScriptsList();
       }
     });
   }

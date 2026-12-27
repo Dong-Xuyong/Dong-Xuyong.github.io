@@ -44,7 +44,8 @@
   function appMode(hash) {
     var h = String(hash || "").trim();
     if (h.charAt(0) === "#") h = h.slice(1);
-    if (h === "scripts" || h.indexOf("scripts/") === 0) return "scripts";
+    if (h === "stories") return "stories";
+    if (h === "scripts" || h.indexOf("scripts/") === 0) return "script";
     return "speaking";
   }
 
