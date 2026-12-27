@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27T00:00:00+00:00",
+  "baselinePrompt": "In two minutes, talk about a skill you are working on and why it matters to you.",
+  "baselineEveryDays": 21,
+  "levels": {
+    "title": "Voice, body, and words",
+    "lead": "Listeners place a speaker as rookie, pretty good, or natural across voice, body, and words. These are habits, not a fixed identity.",
+    "tiers": [
+      { "id": "rookie", "label": "Rookie", "note": "Flat delivery, little expression, answers that ramble." },
+      { "id": "pretty-good", "label": "Pretty good", "note": "More range, still playing safe. Frameworks start to hold the words." },
+      { "id": "natural", "label": "Natural", "note": "Full vocal range, purposeful movement, frameworks plus stories." }
+    ]
+  },
+  "stages": [
+    {
+      "id": "baseline",
+      "order": 1,
+      "title": "Baseline",
+      "channel": "self-awareness",
+      "lessons": [
+        {
+          "id": "baseline-mirror",
+          "title": "Look in the communication mirror",
+          "what": "Record yourself, watch or listen back, then name what to work on. Generic advice gives generic results. Build a personal list of two to five habits.",
+          "practice": "Record a two-minute answer. Then pick two to five habits from the list, or add your own.",
+          "practiceKind": "baseline",
+          "concepts": ["communication-mirror-self-diagnosis", "communication-levels"]
+        }
+      ]
+    },
+    {
+      "id": "structure",
+      "order": 2,
+      "title": "Structure",
+      "channel": "words",
+      "lessons": [
+        {
+          "id": "structure-pause",
+          "title": "Pause three seconds",
+          "what": "Before answering, pause for three seconds. Speed is not a sign of intelligence. The pause buys time to organise, stops rambling, and reads as composure.",
+          "practice": "Hear a question. Count three silent seconds. Then answer.",
+          "practiceKind": "pause-answer",
+          "framework": "3-second pause",
+          "concepts": ["three-second-pause"]
+        },
+        {
+          "id": "structure-321",
+          "title": "3-2-1",
+          "what": "Pick one mode for the answer: three steps, two types, or the one thing. Do not stack all three unless you are deliberately expanding.",
+          "practice": "Answer a short prompt with one mode. The label on screen names the mode, for example 3-2-1 · three steps.",
+          "practiceKind": "framework",
+          "framework": "3-2-1 · the one thing",
+          "modes": ["3-2-1 · three steps", "3-2-1 · two types", "3-2-1 · the one thing"],
+          "concepts": ["321-framework"]
+        },
+        {
+          "id": "structure-prep",
+          "title": "PREP",
+          "what": "Point, Reason, Example, Point. State the idea, why it matters, one concrete example, then restate the point.",
+          "practice": "Give a meeting-style answer in PREP. Fade from a model, to a skeleton, to free speaking.",
+          "practiceKind": "fade",
+          "framework": "PREP",
+          "fade": {
+            "model": "Point: we should ship a short weekly note. Reason: people miss context between meetings. Example: last week two people asked for the same update. Point: a short weekly note keeps everyone aligned.",
+            "skeleton": ["Point", "Reason", "Example", "Point"]
+          },
+          "concepts": ["prep-framework"]
+        },
+        {
+          "id": "structure-ccc",
+          "title": "CCC",
+          "what": "Context, Core, Connect. Set the scene, give the core idea, then connect it to the listener.",
+          "practice": "Explain a simple idea with CCC. Fade from model to skeleton to free speaking.",
+          "practiceKind": "fade",
+          "framework": "CCC",
+          "fade": {
+            "model": "Context: we are choosing how to share updates. Core: one written note beats a long meeting. Connect: you will spend less time catching up.",
+            "skeleton": ["Context", "Core", "Connect"]
+          },
+          "concepts": ["ccc-framework"]
+        },
+        {
+          "id": "structure-carl",
+          "title": "CARL",
+          "what": "Context, Action, Result, Learning. Useful when you need a short account of what happened and what you took from it.",
+          "practice": "Tell a short work or study moment in CARL. Fade from model to skeleton to free speaking.",
+          "practiceKind": "fade",
+          "framework": "CARL",
+          "fade": {
+            "model": "Context: a deadline moved up. Action: I cut the update to three points. Result: the team decided in ten minutes. Learning: a short structure beats a long recap.",
+            "skeleton": ["Context", "Action", "Result", "Learning"]
+          },
+          "concepts": ["carl-framework"]
+        },
+        {
+          "id": "structure-pat",
+          "title": "PAT",
+          "what": "For a vague question: Pause, Ask a clarifying question, then give The one thing.",
+          "practice": "Take a vague prompt. Pause, ask one clarifying question, then answer with the one thing.",
+          "practiceKind": "framework",
+          "framework": "PAT",
+          "concepts": ["pat-framework"]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "order": 3,
+      "title": "Voice",
+      "channel": "voice",
+      "lessons": [
+        {
+          "id": "voice-foundations",
+          "title": "Five vocal foundations",
+          "what": "Rate, volume, pitch, tonality, and pausing. A flat speaker is usually failing to vary one of these. Fast can show passion. Slow plus a pause makes a point land. Volume carries conviction. Pitch variety makes speech memorable. Tonality is the emotion under the words. Pauses give the listener room.",
+          "practice": "Read a vocal drill aloud and change one dial at a time: pace, volume, or pitch.",
+          "practiceKind": "vocal-drill",
+          "scriptIds": ["vocal-pauses-white-space", "vocal-ending-pitch-full-stop", "vocal-volume-and-pace"],
+          "concepts": ["five-vocal-foundations", "read-aloud-practice"]
+        },
+        {
+          "id": "voice-clarity",
+          "title": "Clarity warm-up",
+          "what": "Unclear words make listeners underestimate you. Exaggerate the mouth for a few minutes. A pen across the mouth adds resistance.",
+          "practice": "Lip trills, then read a short line with oversized mouth movement. Optional: hold a pen across the mouth.",
+          "practiceKind": "guided-drill",
+          "drills": [
+            { "id": "lip-trills", "title": "Lip trills", "cue": "Trill the lips for 30 to 60 seconds. Keep the jaw loose." },
+            { "id": "over-articulate", "title": "Over-articulation", "cue": "Read any short page for two minutes. Make every lip and jaw movement larger than usual." },
+            { "id": "pen-in-mouth", "title": "Pen in mouth", "cue": "Hold a pen across the mouth and read the same lines clearly." }
+          ],
+          "concepts": ["pen-in-mouth-articulator-drill"]
+        },
+        {
+          "id": "voice-guided",
+          "title": "Short vocal drills",
+          "what": "Small reps that train one dial. No script audio needed.",
+          "practice": "Do one drill, then record a short take if you want feedback.",
+          "practiceKind": "guided-drill",
+          "drills": [
+            { "id": "count-energy", "title": "Count 1–10", "cue": "Count from 1 to 10 with equal energy on every number. Do not fade at the end." },
+            { "id": "one-breath", "title": "One breath, one sentence", "cue": "Say one sentence on one breath, then hold two seconds of silence." },
+            { "id": "uptalk-stop", "title": "Uptalk, then a full stop", "cue": "Say the same line with the pitch rising, then again with a downward full stop." },
+            { "id": "slow-key", "title": "Slow the key phrase", "cue": "Keep the melody, and slow down only on one key phrase." }
+          ],
+          "concepts": ["five-vocal-foundations"]
+        }
+      ]
+    },
+    {
+      "id": "storytelling",
+      "order": 4,
+      "title": "Storytelling",
+      "channel": "words",
+      "lessons": [
+        {
+          "id": "story-bank",
+          "title": "Story bank",
+          "what": "Stories only exist if you capture them. After a notable day, jot a seed: what happened, the feeling, the point. Review the bank before you need a story.",
+          "practice": "Add one story seed. The bank starts empty.",
+          "practiceKind": "story-bank",
+          "prompts": [
+            { "id": "hard-decision", "label": "A hard decision" },
+            { "id": "training-setback", "label": "A training setback" },
+            { "id": "work-or-study", "label": "A moment at work or study" },
+            { "id": "family-moment", "label": "A family moment" }
+          ],
+          "concepts": ["story-bank"]
+        },
+        {
+          "id": "story-relive",
+          "title": "Relive, don't report",
+          "what": "Reporting lists facts. Reliving puts the listener in the moment: a look, a pause, a breath, a voice. When you feel it, they feel it.",
+          "practice": "Tell one banked story. One moment, one feeling, one lesson. Add one concrete detail and one line of dialogue. Close with “That experience taught me…”.",
+          "practiceKind": "story-tell",
+          "framework": "Relive",
+          "concepts": ["relive-vs-report-storytelling"]
+        }
+      ]
+    },
+    {
+      "id": "body",
+      "order": 5,
+      "title": "Body",
+      "channel": "body",
+      "lessons": [
+        {
+          "id": "body-watch",
+          "title": "Face, hands, stillness",
+          "what": "Pretty-good speakers often fix posture and still repeat a few gestures. Natural speakers move with purpose and stay still when stillness serves the point. If a movement adds no meaning, it is non-functional.",
+          "practice": "Record a short video take. Watch muted first for face, hands, and eye line. Then watch with sound for fillers and endings. Talk to the lens as one person. Open the hands on the first point.",
+          "practiceKind": "body-review",
+          "concepts": ["gesture-vocabulary", "non-functional-body-language"]
+        }
+      ]
+    },
+    {
+      "id": "audience",
+      "order": 6,
+      "title": "Real audience",
+      "channel": "presence",
+      "lessons": [
+        {
+          "id": "audience-nerves",
+          "title": "Nerves before you speak",
+          "what": "Most people already speak well one-to-one. Nerves pull attention onto yourself. Shift attention to the people you are there to serve. Slow down if you start racing.",
+          "practice": "Before the take, exhale silently for about a second. Ask: what do I want them to think, feel, and do?",
+          "practiceKind": "nerves",
+          "concepts": ["pre-presentation-nerves"]
+        },
+        {
+          "id": "audience-ladder",
+          "title": "Desensitization ladder",
+          "what": "Name the trigger, then take a slightly harder step. A seated toast with friends is already a mini-presentation. Standing is the next rung. Standing in a meeting is the next.",
+          "practice": "Pick the next rung you have not done. Keep it short.",
+          "practiceKind": "ladder",
+          "rungs": [
+            { "id": "seated-toast", "label": "Seated toast", "detail": "With two or three friends, give a 30-second toast about friendship." },
+            { "id": "standing-toast", "label": "Standing toast", "detail": "With different friends, stand before the toast." },
+            { "id": "referee-captains", "label": "Captain talk", "detail": "Deliver the Portuguese captain talk as a short standing brief.", "scriptId": "ref-captain-talk-pt" },
+            { "id": "stand-meeting", "label": "Stand in a meeting", "detail": "In a team meeting, stand to stretch, then deliver your segment standing." }
+          ],
+          "concepts": ["presentation-desensitization-ladder"]
+        },
+        {
+          "id": "audience-heat",
+          "title": "Heat and questions",
+          "what": "When someone is heated, do not match their speed. Pause, breathe, and reflect back what they said. After you ask a group a question, count to 10 silently.",
+          "practice": "Rehearse one de-escalation line, then wait a full silent count of 10 after a question.",
+          "practiceKind": "guided-drill",
+          "drills": [
+            { "id": "deescalate", "title": "Pause, breathe, reflect", "cue": "Pause. Breathe. Say back what you heard, then offer a clear next step." },
+            { "id": "count-ten", "title": "Count to 10", "cue": "Ask a question, then count to 10 in silence before you fill the gap." }
+          ],
+          "scriptIds": ["ref-deescalate-heat"],
+          "concepts": ["pre-presentation-nerves"]
+        }
+      ]
+    }
+  ]
+}

@@ -1235,3 +1235,159 @@ html.dark #speaking-root .s-fillerRate { stroke: #f0a598; background: #f0a598; f
     grid-template-columns: 1fr;
   }
 }
+
+#speaking-root .path-hero h1,
+#speaking-root .lesson-card h1,
+#speaking-root .take-card h1,
+#speaking-root .feedback-card h1 {
+  margin: 0;
+  font-size: 1.28rem;
+  letter-spacing: -0.03em;
+}
+
+#speaking-root .path-lead,
+#speaking-root .path-practice {
+  margin: 0;
+  color: var(--text-dim);
+}
+
+#speaking-root .path-tiers {
+  display: grid;
+  gap: 8px;
+}
+
+#speaking-root .path-tier {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+}
+
+#speaking-root .path-tier span,
+#speaking-root .path-lesson-list,
+#speaking-root .habit-row em {
+  color: var(--text-mute);
+  font-size: 0.86rem;
+  font-style: normal;
+}
+
+#speaking-root .path-lesson-list,
+#speaking-root .path-drills,
+#speaking-root .path-rungs,
+#speaking-root .story-list,
+#speaking-root .fb-habits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+#speaking-root .path-lesson-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+#speaking-root .path-done {
+  color: var(--success);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+#speaking-root .path-framework {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  width: fit-content;
+}
+
+#speaking-root .habit-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+}
+
+#speaking-root .habit-row span {
+  display: grid;
+  gap: 2px;
+}
+
+#speaking-root .habit-custom,
+#speaking-root .story-form,
+#speaking-root .fb-feel {
+  display: grid;
+  gap: 8px;
+}
+
+#speaking-root .habit-custom input,
+#speaking-root .story-form textarea,
+#speaking-root .fb-feel textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-raised);
+  color: var(--text);
+  font: inherit;
+}
+
+#speaking-root .story-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#speaking-root .fb-filler {
+  background: var(--success-soft);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+#speaking-root .fb-transcript {
+  line-height: 1.55;
+}
+
+#speaking-root .fb-rate {
+  display: flex;
+  gap: 8px;
+}
+
+#speaking-root .fb-rate .star {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#speaking-root .take-card .pp-clock {
+  margin: 0;
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.prepared-talk {
+  width: min(var(--af-max), 100%);
+  margin: 12px auto 0;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.prepared-notes {
+  margin: 0;
+  padding-left: 1.2rem;
+}

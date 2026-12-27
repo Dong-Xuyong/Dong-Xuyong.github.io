@@ -150,7 +150,7 @@ assert.strictEqual(appHtml.indexOf("← Hub"), -1, "no separate ← Hub button")
 assert.strictEqual(appHtml.indexOf("af-hub-link"), -1);
 assert.ok(appHtml.indexOf('/dong-ui/theme.css?v=8') !== -1);
 assert.ok(appHtml.indexOf('/dong-ui/theme.js?v=7') !== -1);
-assert.ok(appHtml.indexOf("app.css?v=9") !== -1);
+assert.ok(appHtml.indexOf("app.css?v=10") !== -1);
 assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1, "theme toggle lives only in the Hub");
 assert.ok(appJs.indexOf('data-mode') !== -1);
 assert.ok(appJs.indexOf("TeleprompterView") !== -1);

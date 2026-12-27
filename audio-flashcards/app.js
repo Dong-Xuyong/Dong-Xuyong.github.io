@@ -108,30 +108,9 @@
   }
 
   function scheduleSave() {
+    /* Personal speaking state syncs only to speaking-data. Keep practiced-today local. */
     if (saveTimer) clearTimeout(saveTimer);
-    saveTimer = setTimeout(function () {
-      saveTimer = 0;
-      var cfg = window.GhSync && window.GhSync.readConfig ? window.GhSync.readConfig() : null;
-      if (!cfg || !window.GhSync.updateJson) return;
-      window.GhSync.updateJson(cfg, APP, function (latest) {
-        var next = snapshot();
-        if (latest && typeof latest === "object") {
-          var merged = {
-            app: APP,
-            version: 1,
-            updatedAt: next.updatedAt,
-            srs: Object.assign({}, latest.srs || {}, next.srs || {}),
-            journey: mergeJourney(latest.journey, next.journey),
-            game: next.game || latest.game || {},
-          };
-          Object.keys(latest.srs || {}).forEach(function (id) {
-            if (numLast(latest.srs[id]) > numLast(merged.srs[id])) merged.srs[id] = latest.srs[id];
-          });
-          return merged;
-        }
-        return next;
-      }).catch(function () { /* saved locally */ });
-    }, 1000);
+    saveTimer = 0;
   }
 
   function isPracticedToday(id) {
@@ -184,6 +163,12 @@
 
   function loadScriptsPack() {
     if (scriptsPack) return Promise.resolve(scriptsPack);
+    if (window.ContentSync && window.ContentSync.loadAll) {
+      return window.ContentSync.loadAll().then(function (pack) {
+        scriptsPack = pack.scripts;
+        return scriptsPack;
+      });
+    }
     return fetch("data/scripts.json", { cache: "no-store" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -253,7 +238,7 @@
             '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
             '<div class="sp-script-foot">' +
               '<span class="sp-script-cat">' + esc(cat ? ((cat.emoji ? cat.emoji + " " : "") + cat.name) : "") + "</span>" +
-              '<span class="sp-script-voice">' + esc(voiceName ? "▶ " + voiceName : "Open teleprompter →") + "</span>" +
+              '<span class="sp-script-voice">' + esc(window.PathCore && window.PathCore.isVocalDrill(script) ? (voiceName ? "▶ " + voiceName : "Open teleprompter →") : "Notes → improvise") + "</span>" +
             "</div>" +
           "</button>" +
         "</li>"
@@ -273,7 +258,10 @@
       }
       if (window.KaraokeView) window.KaraokeView.close();
       if (window.FilmStudy) window.FilmStudy.close();
-      if (window.TeleprompterView) {
+      var vocal = window.PathCore && window.PathCore.isVocalDrill
+        ? window.PathCore.isVocalDrill(script)
+        : script.categoryId === "vocal-drills";
+      if (vocal && window.TeleprompterView) {
         window.TeleprompterView.open(script, {
           onPractice: function () {
             renderScriptsList();
@@ -284,9 +272,52 @@
             }
           },
         });
+      } else {
+        openPreparedTalk(script);
       }
     }).catch(function () {
       setScriptsStatus("Could not load scripts");
+    });
+  }
+
+  function openPreparedTalk(script) {
+    var root = $("scripts-root");
+    if (!root || !script) return;
+    var notes = (script.lines || []).map(function (line) {
+      var clean = window.ScriptsCore ? window.ScriptsCore.stripCuesForSpeech(line) : line;
+      return "<li>" + esc(clean) + "</li>";
+    }).join("");
+    var existing = document.getElementById("prepared-talk");
+    if (existing) existing.remove();
+    var panel = document.createElement("div");
+    panel.id = "prepared-talk";
+    panel.className = "prepared-talk ui-card dx-card";
+    panel.innerHTML =
+      '<button type="button" class="mini-btn mini-btn--ghost" id="prepared-close">← Scripts</button>' +
+      "<h1>" + esc(script.title) + "</h1>" +
+      '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
+      '<p class="chart-note">High-energy read from notes first. Then improvise without fixed wording.</p>' +
+      '<ol class="prepared-notes" id="prepared-notes">' + notes + "</ol>" +
+      (script.audioUrl ? '<audio controls preload="metadata" src="' + esc(script.audioUrl) + '"></audio>' : "") +
+      '<div class="speak-launch">' +
+        '<button type="button" class="ui-btn af-primary" id="prepared-hide">Hide notes and improvise</button>' +
+        '<a class="ui-btn ui-btn-ghost" href="#speak/take?kind=lesson">Record a take</a>' +
+      "</div>";
+    root.appendChild(panel);
+    var list = $("scripts-list");
+    var head = root.querySelector(".sp-scripts-head");
+    if (list) list.hidden = true;
+    if (head) head.hidden = true;
+    $("prepared-close").addEventListener("click", function () {
+      panel.remove();
+      if (list) list.hidden = false;
+      if (head) head.hidden = false;
+      history.replaceState(null, "", location.pathname + location.search + "#scripts");
+    });
+    $("prepared-hide").addEventListener("click", function () {
+      var notesEl = $("prepared-notes");
+      if (notesEl) notesEl.hidden = !notesEl.hidden;
+      $("prepared-hide").textContent = notesEl && notesEl.hidden ? "Show notes" : "Hide notes and improvise";
     });
   }
 
@@ -341,6 +372,14 @@
       showScriptsView(route.scriptId);
       if (!route.scriptId && window.TeleprompterView && window.TeleprompterView.isOpen()) {
         window.TeleprompterView.close(true);
+      }
+      if (!route.scriptId) {
+        var prepared = document.getElementById("prepared-talk");
+        if (prepared) prepared.remove();
+        var listEl = $("scripts-list");
+        var headEl = document.querySelector("#scripts-root .sp-scripts-head");
+        if (listEl) listEl.hidden = false;
+        if (headEl) headEl.hidden = false;
       }
     } else {
       if (window.TeleprompterView && window.TeleprompterView.isOpen()) {
