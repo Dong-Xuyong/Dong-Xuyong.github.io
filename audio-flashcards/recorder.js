@@ -83,6 +83,7 @@
     var finals = "";
     var interim = "";
     var transcript = "";
+    var segments = [];
     var startedAt = 0;
     var stream = null;
     var wantSpeech = false;
@@ -104,8 +105,15 @@
         var nextInterim = "";
         for (var i = ev.resultIndex; i < ev.results.length; i++) {
           var piece = ev.results[i][0] && ev.results[i][0].transcript ? ev.results[i][0].transcript : "";
-          if (ev.results[i].isFinal) finals = (finals + " " + piece).trim();
-          else nextInterim += piece + " ";
+          if (ev.results[i].isFinal) {
+            finals = (finals + " " + piece).trim();
+            var elapsed = Math.max(0, (Date.now() - startedAt) / 1000);
+            var prev = segments.length ? segments[segments.length - 1].end : 0;
+            var seg = root.TakeFeedback && root.TakeFeedback.segmentFromFinal
+              ? root.TakeFeedback.segmentFromFinal(piece, elapsed, prev)
+              : null;
+            if (seg) segments.push(seg);
+          } else nextInterim += piece + " ";
         }
         interim = nextInterim.trim();
         transcript = currentTranscript();
@@ -124,6 +132,7 @@
       finals = "";
       interim = "";
       transcript = "";
+      segments = [];
       stopping = false;
       startedAt = Date.now();
       speechLang = options.lang || "en-US";
@@ -173,7 +182,7 @@
         return new Promise(function (resolve) {
           if (!recorder) {
             stopTracks();
-            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "" });
+            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "", segments: segments.slice() });
             return;
           }
           recorder.onstop = function () {
@@ -187,11 +196,12 @@
               durationSec: durationSec,
               speech: speechSupported(),
               mimeType: type,
+              segments: segments.slice(),
             });
           };
           try { recorder.stop(); } catch (err) {
             stopTracks();
-            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "" });
+            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "", segments: segments.slice() });
           }
         });
       });

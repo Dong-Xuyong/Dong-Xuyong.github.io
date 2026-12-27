@@ -99,7 +99,23 @@
         });
       }
     }
-    return pauses;
+    var duration = samples.length / sampleRate;
+    return pauses.filter(function (pause) {
+      return pause.start > 0.02 && pause.end < duration - 0.02;
+    });
+  }
+
+  function segmentFromFinal(text, elapsedSec, previousEnd) {
+    var clean = String(text == null ? "" : text).trim();
+    if (!clean) return null;
+    var words = clean.split(/\s+/).filter(Boolean).length;
+    var est = Math.max(0.35, words * 0.32);
+    var end = Math.round(Math.max(0, elapsedSec) * 100) / 100;
+    var start = Math.max(0, end - est);
+    if (typeof previousEnd === "number" && start < previousEnd) start = previousEnd;
+    start = Math.round(start * 100) / 100;
+    if (start > end) start = end;
+    return { start: start, end: end, text: clean };
   }
 
   function paceWpm(words, durationSec) {
@@ -162,7 +178,7 @@
     if (metrics.fillers && metrics.transcript && metrics.fillers.count === 0 && metrics.wordCount >= 12) {
       return "No fillers showed up in this transcript.";
     }
-    if (metrics.pauseCount > 0) {
+    if (metrics.pauseCount > 0 && metrics.durationSec != null && metrics.durationSec >= 10) {
       return "You left audible pauses in the take.";
     }
     if (metrics.durationSec > 0) {
@@ -282,6 +298,7 @@
     detectHedges: detectHedges,
     pausesFromSegments: pausesFromSegments,
     pausesFromSilence: pausesFromSilence,
+    segmentFromFinal: segmentFromFinal,
     paceWpm: paceWpm,
     restartCount: restartCount,
     annotateTranscript: annotateTranscript,

@@ -170,9 +170,14 @@
     };
   }
 
+  function isAnswerFramework(framework) {
+    var label = clean(framework);
+    return label === "PREP" || label.indexOf("3-2-1") === 0;
+  }
+
   function currentStructureFramework(pathPack, progress) {
     var lessons = flattenLessons(pathPack).filter(function (lesson) {
-      return lesson.stageId === "structure" && clean(lesson.framework);
+      return lesson.stageId === "structure" && isAnswerFramework(lesson.framework);
     });
     var done = progress && progress.lessons ? progress.lessons : {};
     for (var i = 0; i < lessons.length; i++) {

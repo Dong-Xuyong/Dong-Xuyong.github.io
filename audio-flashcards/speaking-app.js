@@ -1365,8 +1365,10 @@
           prompt = daily.prompt;
           focus = daily.focus;
           reflectionQuestion = daily.reflectionQuestion;
+          countdown = true;
         } catch (err) {
           framework = window.PathCore.resolveDailyFramework({}, content.path, state.path);
+          countdown = true;
         }
       } else if (kind === "baseline") {
         framework = "Baseline";

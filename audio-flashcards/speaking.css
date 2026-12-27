@@ -1370,6 +1370,20 @@ html.dark #speaking-root .s-fillerRate { stroke: #f0a598; background: #f0a598; f
 #speaking-root .fb-rate .star {
   min-width: 44px;
   min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+#speaking-root .fb-rate .star.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 #speaking-root .take-card .pp-clock {
@@ -1459,8 +1473,7 @@ html.dark #speaking-root .s-fillerRate { stroke: #f0a598; background: #f0a598; f
 }
 
 #speaking-root .fb-habit-check .mini-btn.on,
-#speaking-root .ui-chip.on,
-#speaking-root .fb-rate .star.on {
+#speaking-root .ui-chip.on {
   background: var(--accent-soft);
   color: var(--accent);
 }

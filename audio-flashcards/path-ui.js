@@ -173,6 +173,17 @@
     return takeList().filter(function (t) { return t.kind === "baseline"; });
   }
 
+  function formatDay(iso) {
+    var raw = String(iso || "").slice(0, 10);
+    var parts = raw.split("-");
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    if (parts.length !== 3) return raw;
+    var month = months[Number(parts[1]) - 1];
+    var day = Number(parts[2]);
+    if (!month || !day) return raw;
+    return day + " " + month;
+  }
+
   function baselinePrompt() {
     var saved = loadState().baseline && loadState().baseline.prompt;
     if (saved) return saved;
@@ -325,7 +336,7 @@
         "<p>" + esc(lesson.what) + "</p>" +
         '<p class="path-practice"><strong>Practice.</strong> ' + esc(lesson.practice) + "</p>" +
         (lesson.question ? '<p class="latest-title">' + esc(lesson.question) + "</p>" : "") +
-        (lesson.framework ? '<p class="path-framework">' + esc(lesson.framework) + "</p>" : "") +
+        (lesson.framework && !(lesson.modes || []).length ? '<p class="path-framework">' + esc(lesson.framework) + "</p>" : "") +
         modes +
         fade +
         (drills ? '<ul class="path-drills">' + drills + "</ul>" : "") +
@@ -530,12 +541,12 @@
     var takes = baselineTakes();
     var hasBaseline = takes.length > 0;
     var compare = takes.slice(0, 3).map(function (t) {
-      var m = t.analysis && t.analysis.metrics;
+      var m = analysisFor(t).metrics || {};
       var bits = [];
-      if (m && m.fillers) bits.push("fillers " + m.fillers.count);
-      if (m && m.wpm != null) bits.push(m.wpm + " wpm");
+      if (m.fillers) bits.push("fillers " + m.fillers.count);
+      if (m.wpm != null) bits.push(m.wpm + " wpm");
       if (t.selfRating) bits.push("rating " + t.selfRating);
-      return '<li class="baseline-compare"><strong>' + esc((t.date || "").slice(0, 10)) + "</strong> " +
+      return '<li class="baseline-compare"><strong>' + esc(formatDay(t.date || t.createdAt)) + "</strong> " +
         esc(bits.join(" · ") || "playback") +
         '<audio controls data-take-audio="' + esc(t.id) + '"></audio></li>';
     }).join("");
@@ -638,9 +649,11 @@
       btn.textContent = "Start take";
       if (preview) preview.srcObject = null;
       var pauses = result.blob ? await global.TakeRecorder.decodePauses(result.blob) : null;
+      var segments = Array.isArray(result.segments) ? result.segments : [];
       var analysis = global.TakeFeedback.analyzeTake({
         transcript: result.transcript,
         durationSec: result.durationSec,
+        segments: segments,
         silencePauses: pauses,
         habits: chosenHabits(),
         focus: opts.focus || "",
@@ -662,6 +675,7 @@
         focus: opts.focus || "",
         reflectionQuestion: opts.reflectionQuestion || null,
         mimeType: result.mimeType || "",
+        segments: segments,
         silencePauses: pauses,
         analysis: global.StateSync.sanitizeTake({ analysis: analysis }).analysis,
         feel: "",

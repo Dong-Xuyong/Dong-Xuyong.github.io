@@ -55,7 +55,8 @@ var daily = PathCore.dailyPrompt({
 });
 assert.strictEqual(daily.prompt, "What is one small habit you want to keep?");
 assert.strictEqual(daily.framework, "");
-assert.strictEqual(PathCore.resolveDailyFramework(daily, bundledPath, {}), "3-second pause");
+assert.strictEqual(PathCore.resolveDailyFramework(daily, bundledPath, {}), "3-2-1 · the one thing");
+assert.strictEqual(PathCore.resolveDailyFramework(daily, bundledPath, { lessons: { "structure-pause": { done: true }, "structure-321": { done: true } } }), "PREP");
 assert.strictEqual(daily.focus, "Ending pitch");
 var daily2 = PathCore.dailyPrompt({
   title: "ignored",
