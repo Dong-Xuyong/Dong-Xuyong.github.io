@@ -1,12 +1,22 @@
 /**
- * Local take recorder. Audio stays on device (IndexedDB). Sync stores
+ * Local take recorder. Audio and video stay on device (IndexedDB). Sync stores
  * transcript, metrics, and metadata only.
  */
 (function (root) {
   "use strict";
 
   var DB_NAME = "speaking-takes-v1";
+  var MOCK_DB_NAME = "speaking-takes-mock-v1";
   var STORE = "audio";
+  var mockMode = false;
+
+  function setMockMode(on) {
+    mockMode = !!on;
+  }
+
+  function dbName() {
+    return mockMode ? MOCK_DB_NAME : DB_NAME;
+  }
 
   function openDb() {
     return new Promise(function (resolve, reject) {
@@ -14,7 +24,7 @@
         reject(new Error("no-idb"));
         return;
       }
-      var req = root.indexedDB.open(DB_NAME, 1);
+      var req = root.indexedDB.open(dbName(), 1);
       req.onupgradeneeded = function () {
         var db = req.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
@@ -54,52 +64,85 @@
     return !!(root.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
   }
 
+  function pickMime(video) {
+    if (!root.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    if (video) {
+      if (MediaRecorder.isTypeSupported("video/webm;codecs=vp8,opus")) return "video/webm;codecs=vp8,opus";
+      if (MediaRecorder.isTypeSupported("video/webm")) return "video/webm";
+      if (MediaRecorder.isTypeSupported("video/mp4")) return "video/mp4";
+    }
+    if (MediaRecorder.isTypeSupported("audio/webm")) return "audio/webm";
+    if (MediaRecorder.isTypeSupported("audio/mp4")) return "audio/mp4";
+    return "";
+  }
+
   function createSession() {
-    var media = null;
     var recorder = null;
     var chunks = [];
     var recognition = null;
+    var finals = "";
+    var interim = "";
     var transcript = "";
     var startedAt = 0;
     var stream = null;
+    var wantSpeech = false;
+    var speechLang = "en-US";
+    var stopping = false;
+
+    function currentTranscript() {
+      return (finals + (interim ? " " + interim : "")).trim();
+    }
+
+    function attachRecognition() {
+      if (!speechSupported() || stopping) return;
+      var Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
+      recognition = new Ctor();
+      recognition.lang = speechLang;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.onresult = function (ev) {
+        var nextInterim = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          var piece = ev.results[i][0] && ev.results[i][0].transcript ? ev.results[i][0].transcript : "";
+          if (ev.results[i].isFinal) finals = (finals + " " + piece).trim();
+          else nextInterim += piece + " ";
+        }
+        interim = nextInterim.trim();
+        transcript = currentTranscript();
+      };
+      recognition.onend = function () {
+        if (wantSpeech && !stopping) {
+          try { recognition.start(); } catch (err) { /* already started */ }
+        }
+      };
+      try { recognition.start(); } catch (err) { recognition = null; }
+    }
 
     async function start(opts) {
       var options = opts || {};
       chunks = [];
+      finals = "";
+      interim = "";
       transcript = "";
+      stopping = false;
       startedAt = Date.now();
+      speechLang = options.lang || "en-US";
       if (!recorderSupported()) throw new Error("Recording is not available in this browser.");
       stream = await navigator.mediaDevices.getUserMedia({
         audio: true,
         video: !!options.video,
       });
-      var mime = "";
-      if (root.MediaRecorder.isTypeSupported) {
-        if (MediaRecorder.isTypeSupported("audio/webm")) mime = "audio/webm";
-        else if (MediaRecorder.isTypeSupported("audio/mp4")) mime = "audio/mp4";
-      }
+      var mime = pickMime(!!options.video);
       recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       recorder.ondataavailable = function (ev) {
         if (ev.data && ev.data.size) chunks.push(ev.data);
       };
       recorder.start();
       if (speechSupported()) {
-        var Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
-        recognition = new Ctor();
-        recognition.lang = options.lang || "en-US";
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.onresult = function (ev) {
-          var text = "";
-          for (var i = 0; i < ev.results.length; i++) {
-            text += ev.results[i][0].transcript + " ";
-          }
-          transcript = text.trim();
-          if (options.onTranscript) options.onTranscript(transcript);
-        };
-        try { recognition.start(); } catch (err) { recognition = null; }
+        wantSpeech = true;
+        attachRecognition();
       }
-      return { speech: !!recognition };
+      return { speech: !!recognition, stream: stream, video: !!options.video };
     }
 
     function stopTracks() {
@@ -109,35 +152,63 @@
       }
     }
 
-    function stop() {
+    function stopRecognition() {
+      wantSpeech = false;
+      if (recognition) {
+        try { recognition.stop(); } catch (err) { /* already stopped */ }
+      }
+    }
+
+    function waitForFinal(ms) {
       return new Promise(function (resolve) {
-        if (recognition) {
-          try { recognition.stop(); } catch (err) { /* already stopped */ }
-        }
-        if (!recorder) {
-          stopTracks();
-          resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false });
-          return;
-        }
-        recorder.onstop = function () {
-          var blob = chunks.length ? new Blob(chunks, { type: recorder.mimeType || "audio/webm" }) : null;
-          var durationSec = Math.max(0, (Date.now() - startedAt) / 1000);
-          stopTracks();
-          resolve({
-            blob: blob,
-            transcript: transcript,
-            durationSec: durationSec,
-            speech: speechSupported(),
-          });
-        };
-        try { recorder.stop(); } catch (err) {
-          stopTracks();
-          resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false });
-        }
+        setTimeout(resolve, ms || 450);
       });
     }
 
-    return { start: start, stop: stop };
+    function stop() {
+      stopping = true;
+      stopRecognition();
+      return waitForFinal(450).then(function () {
+        transcript = currentTranscript();
+        return new Promise(function (resolve) {
+          if (!recorder) {
+            stopTracks();
+            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "" });
+            return;
+          }
+          recorder.onstop = function () {
+            var type = recorder.mimeType || (chunks[0] && chunks[0].type) || "audio/webm";
+            var blob = chunks.length ? new Blob(chunks, { type: type }) : null;
+            var durationSec = Math.max(0, (Date.now() - startedAt) / 1000);
+            stopTracks();
+            resolve({
+              blob: blob,
+              transcript: transcript,
+              durationSec: durationSec,
+              speech: speechSupported(),
+              mimeType: type,
+            });
+          };
+          try { recorder.stop(); } catch (err) {
+            stopTracks();
+            resolve({ blob: null, transcript: transcript, durationSec: 0, speech: false, mimeType: "" });
+          }
+        });
+      });
+    }
+
+    function abort() {
+      stopping = true;
+      stopRecognition();
+      if (recorder && recorder.state !== "inactive") {
+        try { recorder.stop(); } catch (err) { /* ignore */ }
+      }
+      stopTracks();
+      recorder = null;
+      chunks = [];
+    }
+
+    return { start: start, stop: stop, abort: abort };
   }
 
   async function decodePauses(blob) {
@@ -165,5 +236,7 @@
     saveAudio: idbPut,
     loadAudio: idbGet,
     decodePauses: decodePauses,
+    setMockMode: setMockMode,
+    dbName: dbName,
   };
 })(typeof window !== "undefined" ? window : globalThis);

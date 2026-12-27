@@ -41,10 +41,30 @@
         habits: habits,
         scripts: scripts,
         bundledPath: rows[0],
+        bundledScripts: rows[2],
         synced: !!(rows[3] || rows[4] || rows[5]),
       };
       return cache;
     });
+  }
+
+  function bundledAudioUrl(scriptId) {
+    var pack = cache && cache.bundledScripts;
+    var list = pack && Array.isArray(pack.scripts) ? pack.scripts : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && list[i].id === scriptId) return list[i].audioUrl || "";
+    }
+    return "";
+  }
+
+  function resolveScriptAudio(script) {
+    if (!script || !script.audioUrl) return Promise.resolve("");
+    var bundled = bundledAudioUrl(script.id);
+    if (bundled && bundled === script.audioUrl) return Promise.resolve(script.audioUrl);
+    if (root.PrivateData && root.PrivateData.hasToken && root.PrivateData.hasToken() && root.PrivateData.blobUrl) {
+      return root.PrivateData.blobUrl(script.audioUrl);
+    }
+    return Promise.resolve(script.audioUrl);
   }
 
   function reset() { cache = null; }
@@ -52,5 +72,7 @@
   root.ContentSync = {
     loadAll: loadAll,
     reset: reset,
+    resolveScriptAudio: resolveScriptAudio,
+    bundledAudioUrl: bundledAudioUrl,
   };
 })(typeof window !== "undefined" ? window : globalThis);

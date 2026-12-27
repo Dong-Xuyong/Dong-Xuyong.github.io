@@ -1379,6 +1379,104 @@ html.dark #speaking-root .s-fillerRate { stroke: #f0a598; background: #f0a598; f
   font-weight: 700;
 }
 
+#speaking-root .path-levels-strip {
+  padding: 4px 2px 0;
+}
+
+#speaking-root .path-tier-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#speaking-root .path-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+#speaking-root .path-stage-row {
+  border-top: 1px solid var(--border);
+  padding: 6px 0;
+}
+
+#speaking-root .path-stage-row summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+#speaking-root .path-progress {
+  color: var(--text-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+#speaking-root .path-compact p,
+#speaking-root .path-next h2 {
+  margin: 0;
+}
+
+#speaking-root .take-preview,
+#speaking-root .take-playback {
+  width: 100%;
+  border-radius: 12px;
+  background: #111;
+}
+
+#speaking-root .fb-pause {
+  display: inline-block;
+  margin: 0 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-mute);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+#speaking-root .fb-rate-label {
+  margin: 0;
+  color: var(--text-mute);
+  font-size: 0.86rem;
+}
+
+#speaking-root .fb-habit-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#speaking-root .fb-habit-check .mini-btn.on,
+#speaking-root .ui-chip.on,
+#speaking-root .fb-rate .star.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+#speaking-root .baseline-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+#speaking-root .baseline-compare audio {
+  width: 100%;
+}
+
 .prepared-talk {
   width: min(var(--af-max), 100%);
   margin: 12px auto 0;

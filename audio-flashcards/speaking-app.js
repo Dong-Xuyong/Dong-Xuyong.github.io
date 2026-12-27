@@ -1282,6 +1282,7 @@
   }
 
   async function showHome() {
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
     if (activePrompt) {
       renderPromptPracticeView();
       return;
@@ -1307,6 +1308,7 @@
   async function showPathView(route) {
     stopAllVoice();
     stopPromptTimer();
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
     activePrompt = null;
     root.classList.remove("is-detail");
     await bootPath();
@@ -1333,6 +1335,7 @@
     if (route.name === "baseline") {
       document.title = `Baseline · ${APP_NAME}`;
       root.innerHTML = window.PathUI.renderBaseline();
+      window.PathUI.hydrateBaselineAudio(root);
       return;
     }
     if (route.name === "feedback") {
@@ -1344,10 +1347,16 @@
       const params = new URLSearchParams(route.query || "");
       const kind = params.get("kind") || "daily";
       const lessonId = params.get("lesson") || "";
+      const storyId = params.get("story") || "";
       const content = window.PathUI.content();
-      let framework = "Voice note";
+      const state = window.PathUI.loadState();
+      let framework = params.get("framework") || "";
       let prompt = "";
       let focus = "";
+      let title = params.get("title") || "";
+      let mode = params.get("mode") || "";
+      let reflectionQuestion = null;
+      let countdown = false;
       if (kind === "daily") {
         try {
           const reps = await fetchJson("data/reps.json");
@@ -1355,29 +1364,52 @@
           framework = daily.framework;
           prompt = daily.prompt;
           focus = daily.focus;
+          reflectionQuestion = daily.reflectionQuestion;
         } catch (err) {
-          framework = "Voice note";
+          framework = window.PathCore.resolveDailyFramework({}, content.path, state.path);
         }
       } else if (kind === "baseline") {
         framework = "Baseline";
-        prompt = (content.path && content.path.baselinePrompt) || "";
+        prompt = window.PathUI.baselinePrompt();
       } else if (kind === "body") {
         framework = "Body";
-        prompt = "Talk to the lens as one person. Open the hands on the first point.";
+        prompt = "Give a 30-second update to the lens as one person. Open the hands on the first point.";
+      } else if (kind === "talk") {
+        framework = framework || title || "Prepared talk";
+        prompt = title ? "Improvise a short take of " + title + "." : "Improvise a short take from the notes.";
+      } else if (kind === "story" && storyId) {
+        const story = (state.stories || {})[storyId] || {};
+        framework = "Relive";
+        prompt = story.seed || "Tell one story. One moment, one feeling, one lesson.";
+        title = story.label || "Story";
       } else if (lessonId) {
         const lesson = window.PathCore.findLesson(content.path, lessonId);
-        framework = window.PathCore.frameworkLabel(lesson, params.get("mode"));
-        prompt = lesson ? lesson.practice : "";
+        framework = window.PathCore.frameworkLabel(lesson, mode) || framework;
+        prompt = lesson ? (lesson.question || lesson.practice) : "";
+        countdown = !!(lesson && lesson.stageId === "structure");
       }
       document.title = `Take · ${APP_NAME}`;
-      root.innerHTML = window.PathUI.renderTake({ kind: kind, framework: framework, prompt: prompt });
-      window.PathUI.bindTake(root, { kind: kind, framework: framework, prompt: prompt, focus: focus });
+      const takeOpts = {
+        kind: kind,
+        framework: framework,
+        prompt: prompt,
+        focus: focus,
+        title: title,
+        lessonId: lessonId,
+        mode: mode,
+        storyId: storyId,
+        reflectionQuestion: reflectionQuestion,
+        countdown: countdown,
+      };
+      root.innerHTML = window.PathUI.renderTake(takeOpts);
+      window.PathUI.bindTake(root, takeOpts);
     }
   }
 
   async function showSession(slug) {
     stopAllVoice();
     stopPromptTimer();
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
     activePrompt = null;
     setLoading("Loading session…");
     try {

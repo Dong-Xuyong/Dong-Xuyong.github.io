@@ -298,12 +298,23 @@
       '<p class="sp-script-note">' + esc(script.coachNote || "") + "</p>" +
       '<p class="chart-note">High-energy read from notes first. Then improvise without fixed wording.</p>' +
       '<ol class="prepared-notes" id="prepared-notes">' + notes + "</ol>" +
-      (script.audioUrl ? '<audio controls preload="metadata" src="' + esc(script.audioUrl) + '"></audio>' : "") +
+      (script.audioUrl ? '<audio controls preload="metadata" id="prepared-audio"></audio>' : "") +
       '<div class="speak-launch">' +
         '<button type="button" class="ui-btn af-primary" id="prepared-hide">Hide notes and improvise</button>' +
-        '<a class="ui-btn ui-btn-ghost" href="#speak/take?kind=lesson">Record a take</a>' +
+        '<a class="ui-btn ui-btn-ghost" href="#speak/take?kind=talk&title=' + encodeURIComponent(script.title || "") +
+          "&framework=" + encodeURIComponent(script.framework || script.title || "Prepared talk") +
+          '">Record a take</a>' +
       "</div>";
     root.appendChild(panel);
+    var audioEl = $("prepared-audio");
+    if (audioEl && script.audioUrl) {
+      var resolve = window.ContentSync && window.ContentSync.resolveScriptAudio
+        ? window.ContentSync.resolveScriptAudio(script)
+        : Promise.resolve(script.audioUrl);
+      resolve.then(function (url) { if (url) audioEl.src = url; }).catch(function () {
+        audioEl.src = script.audioUrl;
+      });
+    }
     var list = $("scripts-list");
     var head = root.querySelector(".sp-scripts-head");
     if (list) list.hidden = true;

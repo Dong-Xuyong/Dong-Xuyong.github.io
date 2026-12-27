@@ -18,7 +18,7 @@ Optional private overlays, merged by `id` (synced entry adds or overrides):
 - `data/habits.json`
 - `data/scripts.json`
 
-A synced script may include `voice`, `audioUrl`, `audioDurationSec`, and `lineTimings`. Audio for private scripts lives under `audio/` in speaking-data.
+A synced script may include `voice`, `audioUrl`, `audioDurationSec`, and `lineTimings`. Audio for private scripts lives under `audio/` in speaking-data and loads through `PrivateData.blobUrl`. A partial script override that omits `audioUrl` keeps the bundled audio.
 
 `data/reps.json` stays the daily-rep source, newest first. Existing fields: `date`, `title`, `focus`, `note`, `audio`, `transcript`, optional `reflectionQuestion {number,text}`. Optional new fields: `framework`, `prompt`. If `prompt` is missing, the app strips a `27 Dec drive-rep prompt — ` style prefix from `title`. `focus` seeds the one thing to change.
 
@@ -47,10 +47,11 @@ Rules:
 - Merge per item by `updatedAt`. Later write wins.
 - Preserve unknown keys.
 - Deletions write a tombstone. A later stale copy must not resurrect the item.
-- On SHA conflict (HTTP 409), re-read, merge, retry once.
-- Keep a local cache (`speaking-user-state-v1`) so the app works offline.
-- Existing `speaking-self-rating:<slug>` localStorage rows migrate into `ratings`.
-- Do not put raw audio blobs in this JSON. Recordings stay on the device.
+- On SHA conflict (HTTP 409) or a create race (HTTP 422 with no sha), re-read, merge, retry once.
+- Keep a local cache (`speaking-user-state-v1`) so the app works offline. `?mock=1` uses `speaking-user-state-mock-v1` and a separate recordings database.
+- Pushes merge into the latest local state. Failed pushes retry on the next load. After a pull, local-only data (including migrated ratings) is pushed.
+- Existing `speaking-self-rating:<slug>` localStorage rows migrate into `ratings`. A legacy row with no timestamp keeps an empty `updatedAt`.
+- Do not put raw audio blobs, `annotatedHtml`, or a second copy of the transcript in this JSON. Recordings stay on the device. Takes are capped; baseline takes are kept.
 
 ## Author checks
 

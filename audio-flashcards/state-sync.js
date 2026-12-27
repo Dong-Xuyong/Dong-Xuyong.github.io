@@ -11,7 +11,12 @@
   "use strict";
 
   var STATE_KEY = "speaking-user-state-v1";
+  var MOCK_STATE_KEY = "speaking-user-state-mock-v1";
+  var DIRTY_KEY = "speaking-user-state-dirty-v1";
+  var MOCK_DIRTY_KEY = "speaking-user-state-mock-dirty-v1";
   var RATING_PREFIX = "speaking-self-rating:";
+  var TAKE_CAP = 40;
+  var mockMode = false;
 
   function isPlain(value) {
     return !!value && typeof value === "object" && !Array.isArray(value);
@@ -146,9 +151,58 @@
         next.ratings[slug] = {
           scores: parsed.scores && typeof parsed.scores === "object" ? parsed.scores : {},
           note: typeof parsed.note === "string" ? parsed.note : "",
-          updatedAt: parsed.updatedAt || parsed.updated || new Date().toISOString(),
+          updatedAt: parsed.updatedAt || parsed.updated || "",
         };
       } catch (err) { /* skip bad rows */ }
+    }
+    return next;
+  }
+
+  function setMockMode(on) {
+    mockMode = !!on;
+  }
+
+  function stateKey() {
+    return mockMode ? MOCK_STATE_KEY : STATE_KEY;
+  }
+
+  function dirtyKey() {
+    return mockMode ? MOCK_DIRTY_KEY : DIRTY_KEY;
+  }
+
+  function sanitizeTake(take) {
+    if (!isPlain(take)) return take;
+    var next = clone(take);
+    if (next.analysis && typeof next.analysis === "object") {
+      delete next.analysis.annotatedHtml;
+      if (next.analysis.metrics && typeof next.analysis.metrics === "object") {
+        delete next.analysis.metrics.transcript;
+      }
+    }
+    return next;
+  }
+
+  function capTakes(takes) {
+    var map = isPlain(takes) ? takes : {};
+    var rows = Object.keys(map).map(function (id) { return map[id]; }).filter(Boolean);
+    var baseline = rows.filter(function (t) { return t.kind === "baseline"; });
+    var rest = rows.filter(function (t) { return t.kind !== "baseline"; })
+      .sort(function (a, b) { return String(b.createdAt || b.updatedAt || "").localeCompare(String(a.createdAt || a.updatedAt || "")); });
+    var keep = baseline.concat(rest.slice(0, Math.max(0, TAKE_CAP - baseline.length)));
+    var out = {};
+    keep.forEach(function (t) {
+      if (t && t.id) out[t.id] = sanitizeTake(t);
+    });
+    return out;
+  }
+
+  function sanitizeState(state) {
+    var next = isPlain(state) ? clone(state) : emptyState();
+    if (isPlain(next.takes)) {
+      Object.keys(next.takes).forEach(function (id) {
+        next.takes[id] = sanitizeTake(next.takes[id]);
+      });
+      next.takes = capTakes(next.takes);
     }
     return next;
   }
@@ -157,17 +211,34 @@
     var store = storage;
     if (!store) return emptyState();
     try {
-      var parsed = JSON.parse(store.getItem(STATE_KEY) || "null");
+      var parsed = JSON.parse(store.getItem(stateKey()) || "null");
       var state = isPlain(parsed) ? mergeState(emptyState(), parsed) : emptyState();
-      return migrateRatings(store, state);
+      if (!mockMode) state = migrateRatings(store, state);
+      return sanitizeState(state);
     } catch (err) {
-      return migrateRatings(store, emptyState());
+      return sanitizeState(mockMode ? emptyState() : migrateRatings(store, emptyState()));
     }
   }
 
   function saveLocal(storage, state) {
     if (!storage) return;
-    storage.setItem(STATE_KEY, JSON.stringify(state || emptyState()));
+    storage.setItem(stateKey(), JSON.stringify(sanitizeState(state || emptyState())));
+  }
+
+  function markDirty(storage, dirty) {
+    if (!storage) return;
+    if (dirty) storage.setItem(dirtyKey(), "1");
+    else storage.removeItem(dirtyKey());
+  }
+
+  function isDirty(storage) {
+    try { return !!(storage && storage.getItem(dirtyKey()) === "1"); } catch (err) { return false; }
+  }
+
+  function localAhead(local, remote) {
+    if (!remote) return true;
+    var merged = mergeState(local, remote);
+    return JSON.stringify(sanitizeState(merged)) !== JSON.stringify(sanitizeState(mergeState(emptyState(), remote)));
   }
 
   function touch(state, iso) {
@@ -195,7 +266,9 @@
 
   return {
     STATE_KEY: STATE_KEY,
+    MOCK_STATE_KEY: MOCK_STATE_KEY,
     RATING_PREFIX: RATING_PREFIX,
+    TAKE_CAP: TAKE_CAP,
     emptyState: emptyState,
     mergeState: mergeState,
     migrateRatings: migrateRatings,
@@ -204,5 +277,13 @@
     touch: touch,
     putItem: putItem,
     deleteItem: deleteItem,
+    setMockMode: setMockMode,
+    stateKey: stateKey,
+    sanitizeTake: sanitizeTake,
+    sanitizeState: sanitizeState,
+    capTakes: capTakes,
+    markDirty: markDirty,
+    isDirty: isDirty,
+    localAhead: localAhead,
   };
 });

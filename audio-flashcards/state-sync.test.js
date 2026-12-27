@@ -53,6 +53,61 @@ var store = {
 };
 var migrated = StateSync.migrateRatings(store, StateSync.emptyState());
 assert.strictEqual(migrated.ratings["old-session"].scores.clarity, 4);
+assert.strictEqual(migrated.ratings["old-session"].updatedAt, "2026-12-01T00:00:00.000Z");
+
+var undatedStore = {
+  data: { "speaking-self-rating:undated": JSON.stringify({ scores: { pace: 2 }, note: "" }) },
+  length: 1,
+  key: function (i) { return i === 0 ? "speaking-self-rating:undated" : null; },
+  getItem: function (k) { return this.data[k] || null; },
+};
+var undated = StateSync.migrateRatings(undatedStore, StateSync.emptyState());
+assert.strictEqual(undated.ratings.undated.updatedAt, "", "legacy rating without timestamp must not get now");
+
+var dirtyTake = {
+  id: "t-html",
+  kind: "daily",
+  transcript: "Keep one copy.",
+  analysis: {
+    annotatedHtml: "<mark>Keep</mark>",
+    metrics: { transcript: "Keep one copy.", wpm: 120 },
+  },
+};
+var cleaned = StateSync.sanitizeTake(dirtyTake);
+assert.strictEqual(cleaned.analysis.annotatedHtml, undefined);
+assert.strictEqual(cleaned.analysis.metrics.transcript, undefined);
+assert.strictEqual(cleaned.transcript, "Keep one copy.");
+
+var many = {};
+many.base = { id: "base", kind: "baseline", createdAt: "2026-01-01T00:00:00.000Z" };
+for (var n = 0; n < 45; n++) {
+  many["t" + n] = { id: "t" + n, kind: "daily", createdAt: "2026-12-" + String((n % 27) + 1).padStart(2, "0") + "T00:00:00.000Z" };
+}
+var capped = StateSync.capTakes(many);
+assert.ok(capped.base, "baseline takes stay");
+assert.ok(Object.keys(capped).length <= StateSync.TAKE_CAP);
+
+var mem = {
+  data: {},
+  getItem: function (k) { return this.data[k] || null; },
+  setItem: function (k, v) { this.data[k] = String(v); },
+  removeItem: function (k) { delete this.data[k]; },
+};
+StateSync.setMockMode(true);
+assert.strictEqual(StateSync.stateKey(), "speaking-user-state-mock-v1");
+StateSync.saveLocal(mem, phone);
+assert.ok(mem.data["speaking-user-state-mock-v1"]);
+assert.strictEqual(mem.data["speaking-user-state-v1"], undefined);
+StateSync.setMockMode(false);
+assert.strictEqual(StateSync.stateKey(), "speaking-user-state-v1");
+
+var localOnly = StateSync.emptyState();
+localOnly.ratings.migrated = { scores: { pace: 3 }, note: "", updatedAt: "" };
+assert.strictEqual(StateSync.localAhead(localOnly, StateSync.emptyState()), true);
+
+var inFlightLocal = StateSync.mergeState(phone, { takes: { t2: { id: "t2", transcript: "typed during push", updatedAt: "2026-12-22T00:00:00.000Z" } } });
+var afterPush = StateSync.mergeState(inFlightLocal, merged);
+assert.strictEqual(afterPush.takes.t2.transcript, "typed during push");
 
 var deleted = StateSync.deleteItem(merged, "take", "t1", "2026-12-22T00:00:00.000Z");
 var again = StateSync.mergeState(deleted, ipad);

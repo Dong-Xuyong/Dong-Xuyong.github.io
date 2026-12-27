@@ -54,7 +54,8 @@ var daily = PathCore.dailyPrompt({
   focus: "Ending pitch",
 });
 assert.strictEqual(daily.prompt, "What is one small habit you want to keep?");
-assert.strictEqual(daily.framework, "Voice note");
+assert.strictEqual(daily.framework, "");
+assert.strictEqual(PathCore.resolveDailyFramework(daily, bundledPath, {}), "3-second pause");
 assert.strictEqual(daily.focus, "Ending pitch");
 var daily2 = PathCore.dailyPrompt({
   title: "ignored",

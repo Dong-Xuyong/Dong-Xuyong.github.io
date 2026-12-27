@@ -88,9 +88,9 @@
       },
       body: JSON.stringify(body),
     });
-    if (res.status === 409) {
-      var conflict = new Error("SHA conflict");
-      conflict.status = 409;
+    if (res.status === 409 || (res.status === 422 && !sha)) {
+      var conflict = new Error(res.status === 422 ? "Create race" : "SHA conflict");
+      conflict.status = res.status;
       throw conflict;
     }
     if (res.status === 401 || res.status === 403) throw NoAccess("Token cannot write " + REPO);
@@ -105,7 +105,7 @@
         await putJson(path, next, current.sha, message);
         return next;
       } catch (err) {
-        if (canRetry && err && err.status === 409) return attempt(false);
+        if (canRetry && err && (err.status === 409 || err.status === 422)) return attempt(false);
         throw err;
       }
     };

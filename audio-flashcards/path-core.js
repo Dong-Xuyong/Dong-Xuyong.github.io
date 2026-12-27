@@ -152,10 +152,10 @@
 
   function dailyPrompt(rep) {
     if (!rep || typeof rep !== "object") {
-      return { prompt: "", framework: "Voice note", focus: "", date: "", title: "" };
+      return { prompt: "", framework: "", focus: "", date: "", title: "" };
     }
     var prompt = clean(rep.prompt) || stripDriveRepPrefix(rep.title);
-    var framework = clean(rep.framework) || "Voice note";
+    var framework = clean(rep.framework);
     return {
       prompt: prompt,
       framework: framework,
@@ -166,7 +166,24 @@
       transcript: clean(rep.transcript),
       note: clean(rep.note),
       reflectionQuestion: rep.reflectionQuestion || null,
+      compassQuestion: rep.compassQuestion || null,
     };
+  }
+
+  function currentStructureFramework(pathPack, progress) {
+    var lessons = flattenLessons(pathPack).filter(function (lesson) {
+      return lesson.stageId === "structure" && clean(lesson.framework);
+    });
+    var done = progress && progress.lessons ? progress.lessons : {};
+    for (var i = 0; i < lessons.length; i++) {
+      if (!done[lessons[i].id] || !done[lessons[i].id].done) return clean(lessons[i].framework);
+    }
+    return lessons.length ? clean(lessons[lessons.length - 1].framework) : "3-2-1 · the one thing";
+  }
+
+  function resolveDailyFramework(daily, pathPack, progress) {
+    if (daily && clean(daily.framework)) return clean(daily.framework);
+    return currentStructureFramework(pathPack, progress);
   }
 
   function sortRepsNewest(reps) {
@@ -178,7 +195,7 @@
   function frameworkLabel(lesson, chosenMode) {
     if (chosenMode) return clean(chosenMode);
     if (lesson && clean(lesson.framework)) return clean(lesson.framework);
-    return "Voice note";
+    return "";
   }
 
   function isVocalDrill(script) {
@@ -231,6 +248,8 @@
     flattenLessons: flattenLessons,
     stripDriveRepPrefix: stripDriveRepPrefix,
     dailyPrompt: dailyPrompt,
+    currentStructureFramework: currentStructureFramework,
+    resolveDailyFramework: resolveDailyFramework,
     sortRepsNewest: sortRepsNewest,
     frameworkLabel: frameworkLabel,
     isVocalDrill: isVocalDrill,

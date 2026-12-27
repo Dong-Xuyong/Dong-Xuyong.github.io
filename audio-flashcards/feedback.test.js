@@ -18,6 +18,15 @@ assert.ok(analysis.metrics.fillers.count >= 2);
 assert.ok(analysis.metrics.wpm > 0);
 assert.strictEqual(analysis.metrics.pauseCount, 1);
 assert.ok(analysis.annotatedHtml.indexOf("fb-filler") !== -1);
+assert.ok(analysis.annotatedHtml.indexOf("fb-pause") !== -1);
+assert.strictEqual(Feedback.focusFix("Ending pitch"), "Land the last word with a downward pitch.");
+var focused = Feedback.analyzeTake({
+  transcript: "The pause is the point.",
+  durationSec: 4,
+  habits: [],
+  focus: "Ending pitch",
+});
+assert.strictEqual(focused.fix, "Land the last word with a downward pitch.");
 assert.ok(analysis.praise);
 assert.ok(analysis.fix);
 assert.strictEqual(analysis.habits[0].count >= 2, true);

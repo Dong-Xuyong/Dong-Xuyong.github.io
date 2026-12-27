@@ -32,6 +32,7 @@
       audio: "audio/demo.mp3",
       transcript: "data/reps/demo.txt",
       reflectionQuestion: { number: 1, text: "Where did you rush the last line?" },
+      compassQuestion: { id: "cq-demo", text: "What is one habit worth keeping this week?", category: "Focus" },
     }],
     "data/sessions/demo-standup.json": {
       slug: "demo-standup",

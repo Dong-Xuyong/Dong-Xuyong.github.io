@@ -493,7 +493,6 @@
     audio = new Audio();
     audio.preload = "auto";
     audio.playbackRate = speed;
-    audio.src = script.audioUrl;
     audio.addEventListener("ended", function () {
       playing = false;
       clockOffset = totalDuration();
@@ -504,6 +503,14 @@
       if (pickerSlot && window.SpeakingVoice && window.SpeakingVoice.mountPicker) {
         unmountVoicePicker = window.SpeakingVoice.mountPicker(pickerSlot, { lang: script.lang || "en" });
       }
+    });
+    var resolve = window.ContentSync && window.ContentSync.resolveScriptAudio
+      ? window.ContentSync.resolveScriptAudio(script)
+      : Promise.resolve(script.audioUrl);
+    resolve.then(function (url) {
+      if (audio && url) audio.src = url;
+    }).catch(function () {
+      if (audio) audio.src = script.audioUrl;
     });
   }
 

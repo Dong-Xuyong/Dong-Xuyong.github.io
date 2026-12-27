@@ -146,7 +146,8 @@
     if (metrics.pauseCount === 0 && metrics.durationSec > 8) {
       return "Leave a beat of silence after the first point.";
     }
-    if (focus) return "This take: " + focus + ".";
+    var mapped = focusFix(focus);
+    if (mapped) return mapped;
     if (chosen[0]) {
       var first = chosen[0];
       return (first.fix || first.label || "Keep the next take to one change.");
@@ -170,7 +171,35 @@
     return "You completed the take.";
   }
 
-  function annotateTranscript(text) {
+  function focusFix(focus) {
+    var key = String(focus || "").toLowerCase();
+    if (!key) return "";
+    if (key.indexOf("ending") !== -1 || key.indexOf("pitch") !== -1) return "Land the last word with a downward pitch.";
+    if (key.indexOf("filler") !== -1) return "Replace the next filler with a short pause.";
+    if (key.indexOf("restart") !== -1) return "Say the sentence once, finish it, then pause.";
+    if (key.indexOf("pause") !== -1) return "Leave a beat of silence after the first point.";
+    if (key.indexOf("volume") !== -1) return "Send the voice to the far wall and hold it to the last word.";
+    if (key.indexOf("pace") !== -1) return "Slow down on the line that has to land.";
+    return "Work on " + focus + " in the next take.";
+  }
+
+  function annotateTranscript(text, segments) {
+    var raw = String(text == null ? "" : text);
+    if (!raw.trim()) return "";
+    if (Array.isArray(segments) && segments.length) {
+      return segments.map(function (seg, i) {
+        var html = annotatePlain(seg && seg.text ? seg.text : "");
+        var next = segments[i + 1];
+        if (next && typeof seg.end === "number" && typeof next.start === "number" && next.start - seg.end >= PAUSE_GAP_SEC) {
+          html += ' <span class="fb-pause">pause</span> ';
+        }
+        return html;
+      }).join(" ");
+    }
+    return annotatePlain(raw);
+  }
+
+  function annotatePlain(text) {
     var raw = String(text == null ? "" : text);
     if (!raw.trim()) return "";
     var fillers = detectFillers(raw);
@@ -243,7 +272,7 @@
       praise: onePraise(metrics),
       fix: oneFix(metrics, habits, opts.focus),
       habits: habitHits(habits, metrics),
-      annotatedHtml: transcript ? annotateTranscript(transcript) : "",
+      annotatedHtml: transcript ? annotateTranscript(transcript, segments) : "",
       canScore: !!(transcript || metrics.pauseCount != null || metrics.wpm != null),
     };
   }
@@ -256,6 +285,7 @@
     paceWpm: paceWpm,
     restartCount: restartCount,
     annotateTranscript: annotateTranscript,
+    focusFix: focusFix,
     analyzeTake: analyzeTake,
   };
 });
