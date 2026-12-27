@@ -8,7 +8,7 @@
 
   var AUTOPLAY_KEY = "speaking-wiki-stories-v1";
   var CATALOG_URL = "/wiki-insights/data/catalog.json";
-  var KEYWORD_PICK = 8;
+  var KEYWORD_PICK = 16;
 
   var store = null;
   var catalog = null;
@@ -26,6 +26,7 @@
   var bound = false;
   var observer = null;
   var visible = false;
+  var expandedKeywords = {};
 
   function $(id) { return document.getElementById(id); }
 
@@ -122,14 +123,25 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
   }
 
-  function keywordChipsHtml(keywords) {
-    var list = Array.isArray(keywords) ? keywords : [];
+  function keywordChipHtml(kw, extraClass) {
+    var on = keyword && kw.key === core().normalizeKeyword(keyword);
+    return '<button type="button" class="ui-chip st-kw-chip' + (extraClass ? " " + extraClass : "") +
+      (on ? " is-on" : "") + '" data-story-kw="' + esc(kw.key) + '">' + esc(kw.label) + "</button>";
+  }
+
+  function keywordChipsHtml(group) {
+    var list = Array.isArray(group.keywords) ? group.keywords : [];
     if (!list.length) return "";
-    return '<div class="st-kw-row">' + list.map(function (kw) {
-      var on = keyword && kw.key === core().normalizeKeyword(keyword);
-      return '<button type="button" class="ui-chip st-kw-chip' + (on ? " is-on" : "") +
-        '" data-story-kw="' + esc(kw.key) + '">' + esc(kw.label) + "</button>";
-    }).join("") + "</div>";
+    var compact = core().compactKeywords(list, keyword, !!expandedKeywords[group.slug]);
+    var html = compact.shown.map(function (kw) { return keywordChipHtml(kw, "st-kw-chip--card"); }).join("");
+    if (compact.hidden) {
+      html += '<button type="button" class="st-kw-more" data-story-kw-more="' + esc(group.slug) +
+        '" aria-expanded="false">+' + compact.hidden + "</button>";
+    } else if (compact.expanded) {
+      html += '<button type="button" class="st-kw-more" data-story-kw-more="' + esc(group.slug) +
+        '" aria-expanded="true">Less</button>';
+    }
+    return '<div class="st-kw-row' + (compact.expanded ? " is-open" : "") + '">' + html + "</div>";
   }
 
   function lessonHtml(story, lesson) {
@@ -191,7 +203,7 @@
           '<p class="st-section"><span class="st-dot" style="--st-color:' + esc(group.sectionColor) + '"></span>' +
             esc(group.sectionTitle) + "</p>" +
         "</div>" +
-        keywordChipsHtml(group.keywords) +
+        keywordChipsHtml(group) +
         '<div class="st-group-tools">' +
           '<p class="st-lesson-count">' + (group.lessons || (story && story.lessons.length) || 0) +
             " lesson" + ((group.lessons || 0) === 1 ? "" : "s") + " · tap to read, play to listen</p>" +
@@ -203,14 +215,42 @@
     );
   }
 
+  function ensureKeywordChrome() {
+    var kwEl = $("stories-keywords");
+    if (!kwEl || $("stories-kw-input")) return;
+    kwEl.innerHTML =
+      '<label class="st-kw-search"><span class="sr-only">Search keywords</span>' +
+        '<input id="stories-kw-input" type="search" inputmode="search" placeholder="Search keywords" /></label>' +
+      '<div id="stories-kw-pick" class="st-kw-pick"></div>';
+  }
+
+  function renderKeywordPicks() {
+    ensureKeywordChrome();
+    var pick = $("stories-kw-pick");
+    if (!pick || !core()) return;
+    var scoped = scopedGroups();
+    var common = core().keywordCounts(scoped, keywordQuery).filter(function (row) {
+      return !keyword || row.key !== core().normalizeKeyword(keyword);
+    }).slice(0, KEYWORD_PICK);
+    var active = keyword
+      ? '<button type="button" class="ui-chip st-kw-chip is-on" data-story-kw-clear="1">' +
+        esc(keyword) + " ×</button>"
+      : "";
+    pick.innerHTML = active + common.map(function (row) {
+      return '<button type="button" class="ui-chip st-kw-chip" data-story-kw="' + esc(row.key) + '">' +
+        esc(row.label) + ' <span class="sp-cat-count">' + row.count + "</span></button>";
+    }).join("");
+    if (!keywordQuery) pick.scrollLeft = 0;
+  }
+
   function renderFilters() {
     var catsEl = $("stories-cats");
-    var kwEl = $("stories-keywords");
     if (!catsEl || !core()) return;
     var sections = core().sectionList(catalog);
     var counts = core().categoryCounts(groups, sections);
+    var ordered = core().orderedSections(sections, counts);
     var chips = [{ id: "all", title: "All", count: counts.all || 0 }].concat(
-      sections.map(function (section) {
+      ordered.map(function (section) {
         return { id: section.id, title: section.title, count: counts[section.id] || 0 };
       }).filter(function (item) { return item.id === "all" || item.count > 0 || item.id === category; })
     );
@@ -220,26 +260,13 @@
         '" data-story-cat="' + esc(item.id) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
         "<span>" + esc(item.title) + '</span><span class="sp-cat-count">' + item.count + "</span></button>";
     }).join("");
+    renderKeywordPicks();
+  }
 
-    if (!kwEl) return;
-    var scoped = scopedGroups();
-    var common = core().keywordCounts(scoped, keywordQuery).filter(function (row) {
-      return !keyword || row.key !== core().normalizeKeyword(keyword);
-    }).slice(0, KEYWORD_PICK);
-    var active = keyword
-      ? '<button type="button" class="ui-chip st-kw-chip is-on" data-story-kw-clear="1">' +
-        esc(keyword) + " ×</button>"
-      : "";
-    kwEl.innerHTML =
-      '<label class="st-kw-search"><span class="sr-only">Search keywords</span>' +
-        '<input id="stories-kw-input" type="search" inputmode="search" placeholder="Search keywords" value="' +
-        esc(keywordQuery) + '" /></label>' +
-      '<div class="st-kw-pick">' + active + common.map(function (row) {
-        var on = keyword && core().normalizeKeyword(keyword) === row.key;
-        return '<button type="button" class="ui-chip st-kw-chip' + (on ? " is-on" : "") +
-          '" data-story-kw="' + esc(row.key) + '">' + esc(row.label) +
-          ' <span class="sp-cat-count">' + row.count + "</span></button>";
-      }).join("") + "</div>";
+  function scrollFilteredTop() {
+    var head = $("stories-list") || $("stories-root");
+    if (head && head.scrollIntoView) head.scrollIntoView({ block: "start" });
+    try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   function renderList() {
@@ -512,9 +539,12 @@
   function applyKeyword(value) {
     keyword = core().normalizeKeyword(value);
     keywordQuery = "";
+    var input = $("stories-kw-input");
+    if (input) input.value = "";
     stop();
     renderFilters();
     renderList();
+    scrollFilteredTop();
   }
 
   function bind() {
@@ -542,6 +572,14 @@
         stop();
         renderFilters();
         renderList();
+        scrollFilteredTop();
+        return;
+      }
+      var more = ev.target.closest("[data-story-kw-more]");
+      if (more) {
+        var slugMore = more.getAttribute("data-story-kw-more");
+        expandedKeywords[slugMore] = !expandedKeywords[slugMore];
+        refreshGroup(slugMore);
         return;
       }
       var kw = ev.target.closest("[data-story-kw]");
@@ -571,12 +609,7 @@
     rootEl.addEventListener("input", function (ev) {
       if (ev.target && ev.target.id === "stories-kw-input") {
         keywordQuery = ev.target.value || "";
-        renderFilters();
-        var input = $("stories-kw-input");
-        if (input) {
-          input.focus();
-          input.setSelectionRange(input.value.length, input.value.length);
-        }
+        renderKeywordPicks();
       }
     });
     rootEl.addEventListener("keydown", function (ev) {
@@ -596,13 +629,15 @@
     tools.dataset.ready = "1";
     tools.innerHTML =
       '<label class="st-autoplay"><input type="checkbox" data-story-autoplay' +
-      (autoplayOn() ? " checked" : "") + " /> Autoplay next</label>";
+      (autoplayOn() ? " checked" : "") + ' /><span class="st-switch" aria-hidden="true"></span>' +
+      "<span>Autoplay next</span></label>";
   }
 
   root.WikiStoriesView = {
     show: function () {
       bind();
       mountChrome();
+      ensureKeywordChrome();
       return show();
     },
     hide: hide,

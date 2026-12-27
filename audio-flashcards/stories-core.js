@@ -10,6 +10,8 @@
   "use strict";
 
   var OTHER = { id: "other", title: "Other", color: "#9a948a" };
+  var CARD_KEYWORD_SHOW = 3;
+  var HIDDEN_KEYWORDS = { "always ingest": true };
 
   var TAG_SECTION = {
     agents: "agents",
@@ -97,9 +99,13 @@
     return raw;
   }
 
+  function isHiddenKeyword(value) {
+    return !!HIDDEN_KEYWORDS[normalizeKeyword(value)];
+  }
+
   function addKeyword(map, value) {
     var key = normalizeKeyword(value);
-    if (!key) return;
+    if (!key || HIDDEN_KEYWORDS[key]) return;
     var prev = map.get(key);
     var label = keywordLabel(value) || key;
     if (!prev) {
@@ -164,6 +170,53 @@
     });
     if (!seen.other) out.push(OTHER);
     return out;
+  }
+
+  function orderedSections(sections, counts) {
+    var list = Array.isArray(sections) ? sections.slice() : [];
+    var tally = counts || {};
+    var relationships = [];
+    var other = [];
+    var rest = [];
+    list.forEach(function (section) {
+      if (!section || !section.id) return;
+      if (section.id === "relationships") relationships.push(section);
+      else if (section.id === "other") other.push(section);
+      else rest.push(section);
+    });
+    rest.sort(function (a, b) {
+      var ca = tally[a.id] || 0;
+      var cb = tally[b.id] || 0;
+      if (cb !== ca) return cb - ca;
+      var at = text(a.title) || a.id;
+      var bt = text(b.title) || b.id;
+      return at < bt ? -1 : at > bt ? 1 : 0;
+    });
+    return relationships.concat(rest).concat(other);
+  }
+
+  function compactKeywords(keywords, activeKey, expanded) {
+    var list = Array.isArray(keywords) ? keywords.slice() : [];
+    if (expanded || list.length <= CARD_KEYWORD_SHOW) {
+      return { shown: list, hidden: 0, expanded: !!expanded && list.length > CARD_KEYWORD_SHOW };
+    }
+    var active = activeKey ? normalizeKeyword(activeKey) : "";
+    var shown = list.slice(0, CARD_KEYWORD_SHOW);
+    var hasActive = false;
+    shown.forEach(function (kw) {
+      if (kw && kw.key === active) hasActive = true;
+    });
+    if (active && !hasActive) {
+      var activeKw = null;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].key === active) {
+          activeKw = list[i];
+          break;
+        }
+      }
+      if (activeKw) shown[CARD_KEYWORD_SHOW - 1] = activeKw;
+    }
+    return { shown: shown, hidden: list.length - CARD_KEYWORD_SHOW, expanded: false };
   }
 
   function knownSection(sections, id) {
@@ -260,7 +313,7 @@
     var map = new Map();
     list.forEach(function (group) {
       (group && group.keywords ? group.keywords : []).forEach(function (kw) {
-        if (!kw || !kw.key) return;
+        if (!kw || !kw.key || HIDDEN_KEYWORDS[kw.key]) return;
         if (needle && kw.key.indexOf(needle) === -1 && normalizeKeyword(kw.label).indexOf(needle) === -1) return;
         var row = map.get(kw.key);
         if (!row) map.set(kw.key, { key: kw.key, label: kw.label || kw.key, count: 1 });
@@ -368,11 +421,15 @@
   return {
     OTHER: OTHER,
     TAG_SECTION: TAG_SECTION,
+    CARD_KEYWORD_SHOW: CARD_KEYWORD_SHOW,
     normalizeKeyword: normalizeKeyword,
+    isHiddenKeyword: isHiddenKeyword,
     videoKeywords: videoKeywords,
     catalogIndex: catalogIndex,
     findVideo: findVideo,
     sectionList: sectionList,
+    orderedSections: orderedSections,
+    compactKeywords: compactKeywords,
     resolveSection: resolveSection,
     joinStories: joinStories,
     filterStories: filterStories,

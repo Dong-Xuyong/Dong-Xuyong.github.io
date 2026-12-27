@@ -27,9 +27,13 @@
         title: "Leave a pause before you answer",
         creator: "example-speaker",
         section: "relationships",
-        tags: ["public-speaking", "communication"],
-        keywords: ["public speaking", "pauses", "meetings"],
-        concepts: [{ slug: "three-second-pause", title: "Three second pause" }],
+        tags: ["public-speaking", "communication", "always-ingest", "storytelling", "delivery"],
+        keywords: ["public speaking", "pauses", "meetings", "web-development", "voice", "conversation"],
+        concepts: [
+          { slug: "three-second-pause", title: "Three second pause" },
+          { slug: "clear-ending", title: "Clear ending" },
+          { slug: "listen-first", title: "Listen first" },
+        ],
       },
       {
         slug: "example-weekly-notes",

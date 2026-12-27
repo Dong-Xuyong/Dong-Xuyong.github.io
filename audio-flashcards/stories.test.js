@@ -46,8 +46,8 @@ var catalog = {
       title: "Catalog title",
       creator: "example-coach",
       section: "relationships",
-      tags: ["public-speaking", "web-development"],
-      keywords: ["web development", "frameworks"],
+      tags: ["public-speaking", "web-development", "always-ingest"],
+      keywords: ["web development", "frameworks", "always ingest"],
       concepts: [{ slug: "prep-framework", title: "PREP framework" }],
     },
     {
@@ -92,6 +92,9 @@ var keys = groups[0].keywords.map(function (kw) { return kw.key; });
 assert.ok(keys.indexOf("web development") !== -1);
 assert.strictEqual(keys.filter(function (key) { return key === "web development"; }).length, 1);
 assert.ok(keys.indexOf("prep framework") !== -1);
+assert.strictEqual(keys.indexOf("always ingest"), -1);
+assert.ok(StoriesCore.isHiddenKeyword("always-ingest"));
+assert.ok(StoriesCore.isHiddenKeyword("always ingest"));
 
 assert.strictEqual(StoriesCore.filterStories(groups, { category: "all" }).length, 4);
 assert.deepStrictEqual(
@@ -120,6 +123,21 @@ var counts = StoriesCore.categoryCounts(groups, StoriesCore.sectionList(catalog)
 assert.strictEqual(counts.all, 4);
 assert.strictEqual(counts.relationships, 1);
 assert.strictEqual(counts.agents, 1);
+assert.deepStrictEqual(
+  StoriesCore.orderedSections(StoriesCore.sectionList(catalog), counts).map(function (section) { return section.id; }),
+  ["relationships", "agents", "other"]
+);
+
+var compact = StoriesCore.compactKeywords([
+  { key: "a", label: "a" },
+  { key: "b", label: "b" },
+  { key: "c", label: "c" },
+  { key: "d", label: "d" },
+  { key: "frameworks", label: "frameworks" },
+], "frameworks", false);
+assert.deepStrictEqual(compact.shown.map(function (kw) { return kw.key; }), ["a", "b", "frameworks"]);
+assert.strictEqual(compact.hidden, 2);
+assert.strictEqual(StoriesCore.compactKeywords(compact.shown.concat([{ key: "d", label: "d" }, { key: "frameworks", label: "frameworks" }]), "", true).shown.length, 5);
 
 var kwCounts = StoriesCore.keywordCounts(StoriesCore.filterStories(groups, { category: "relationships" }), "web");
 assert.strictEqual(kwCounts[0].key, "web development");
@@ -177,5 +195,16 @@ assert.strictEqual(appJs.indexOf("scripts-list"), -1);
 var mockSrc = fs.readFileSync(path.join(__dirname, "mock-stories.js"), "utf8");
 assert.ok(mockSrc.indexOf("example-pause-meeting") !== -1);
 assert.strictEqual(mockSrc.indexOf("progress-sync"), -1);
+assert.ok(mockSrc.indexOf("always-ingest") !== -1);
+
+var viewSrc = fs.readFileSync(path.join(__dirname, "stories-view.js"), "utf8");
+assert.ok(viewSrc.indexOf("renderKeywordPicks") !== -1);
+assert.ok(viewSrc.indexOf("scrollFilteredTop") !== -1);
+assert.ok(viewSrc.indexOf("st-switch") !== -1);
+assert.strictEqual(viewSrc.indexOf("input.focus()"), -1);
+
+var appHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+assert.ok(appHtml.indexOf('id="stories-kw-input"') !== -1);
+assert.ok(appHtml.indexOf("app.css?v=12") !== -1);
 
 console.log("stories.test.js ok");
