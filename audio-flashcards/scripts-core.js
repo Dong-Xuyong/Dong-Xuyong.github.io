@@ -207,14 +207,17 @@
     if (h.indexOf("speak/") === 0) {
       return { mode: "speaking", view: "home", slug: "", scriptId: "" };
     }
+    if (h === "stories") {
+      return { mode: "stories", view: "list", slug: "", scriptId: "" };
+    }
     if (h === "scripts") {
-      return { mode: "scripts", view: "list", slug: "", scriptId: "" };
+      return { mode: "speaking", view: "home", slug: "", scriptId: "" };
     }
     if (h.indexOf("scripts/") === 0) {
       var scriptId = decodeURIComponent(h.slice("scripts/".length).split("/")[0] || "");
       return scriptId
-        ? { mode: "scripts", view: "reader", slug: "", scriptId: scriptId }
-        : { mode: "scripts", view: "list", slug: "", scriptId: "" };
+        ? { mode: "script", view: "reader", slug: "", scriptId: scriptId }
+        : { mode: "speaking", view: "home", slug: "", scriptId: "" };
     }
     return { mode: "speaking", view: "home", slug: "", scriptId: "" };
   }

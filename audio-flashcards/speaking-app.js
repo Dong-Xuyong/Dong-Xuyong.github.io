@@ -53,7 +53,7 @@
     const pathOnly = qIndex === -1 ? hash : hash.slice(0, qIndex);
     const query = qIndex === -1 ? "" : hash.slice(qIndex + 1);
     const parts = pathOnly.split("/").filter(Boolean);
-    if (parts[0] === "scripts") return { name: "inactive" };
+    if (parts[0] === "scripts" || parts[0] === "stories") return { name: "inactive" };
     if (parts[0] === "speak" && parts[1] === "session" && parts[2]) {
       return { name: "session", slug: decodeURIComponent(parts[2]) };
     }
@@ -653,13 +653,13 @@
         </section>`;
     } else if (errState) {
       const msg = errState.noAccess
-        ? "Sessions are private (Dong-Xuyong/speaking-data). Add your Hub sync token to load recordings, or open Scripts to drill right away."
+        ? "Sessions are private (Dong-Xuyong/speaking-data). Add your Hub sync token to load recordings, or open a path lesson to drill right away."
         : "Could not load recordings right now.";
       latestHtml = `<section class="ui-card home-card dx-card">
           <h2 class="mini-head">Sessions</h2>
           <p class="chart-note">${escapeHtml(msg)}</p>
           <div class="speak-launch">
-            <a class="mini-btn mini-btn--primary" href="#scripts">Open Scripts</a>
+            <a class="mini-btn mini-btn--primary" href="#speak/lesson/voice-foundations">Open voice lesson</a>
             <a class="mini-btn mini-btn--ghost" href="?demo=1">Preview demo</a>
           </div>
         </section>`;

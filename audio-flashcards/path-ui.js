@@ -626,6 +626,7 @@
           btn.disabled = false;
           if (gen !== takeGen) return;
         }
+        if (global.WikiStoriesView && global.WikiStoriesView.stop) global.WikiStoriesView.stop();
         takeSession = global.TakeRecorder.createSession();
         try {
           var started = await takeSession.start({ video: opts.kind === "body" });
@@ -741,6 +742,10 @@
 
   function bindCommon(root) {
     root.addEventListener("click", function (ev) {
+      var scriptLink = ev.target.closest('a[href^="#scripts/"]');
+      if (scriptLink) {
+        try { sessionStorage.setItem("speaking-script-return", location.hash || "#speak"); } catch (err) {}
+      }
       var lessonDoneBtn = ev.target.closest("[data-lesson-done]");
       if (lessonDoneBtn) {
         var id = lessonDoneBtn.getAttribute("data-lesson-done");
