@@ -186,6 +186,24 @@
         ? { mode: "speaking", view: "session", slug: slug, scriptId: "" }
         : { mode: "speaking", view: "home", slug: "", scriptId: "" };
     }
+    if (h.indexOf("speak/lesson/") === 0) {
+      var lessonId = decodeURIComponent(h.slice("speak/lesson/".length).split("/")[0] || "");
+      return lessonId
+        ? { mode: "speaking", view: "lesson", slug: lessonId, scriptId: "" }
+        : { mode: "speaking", view: "home", slug: "", scriptId: "" };
+    }
+    if (h.indexOf("speak/feedback/") === 0) {
+      var takeId = decodeURIComponent(h.slice("speak/feedback/".length).split("/")[0] || "");
+      return takeId
+        ? { mode: "speaking", view: "feedback", slug: takeId, scriptId: "" }
+        : { mode: "speaking", view: "home", slug: "", scriptId: "" };
+    }
+    if (h === "speak/take" || h.indexOf("speak/take?") === 0 || h.indexOf("speak/take/") === 0) {
+      return { mode: "speaking", view: "take", slug: "", scriptId: "" };
+    }
+    if (h === "speak/baseline") return { mode: "speaking", view: "baseline", slug: "", scriptId: "" };
+    if (h === "speak/habits") return { mode: "speaking", view: "habits", slug: "", scriptId: "" };
+    if (h === "speak/stories") return { mode: "speaking", view: "stories", slug: "", scriptId: "" };
     if (h.indexOf("speak/") === 0) {
       return { mode: "speaking", view: "home", slug: "", scriptId: "" };
     }

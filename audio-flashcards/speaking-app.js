@@ -49,11 +49,26 @@
   function parseRoute() {
     const hash = (location.hash || "").replace(/^#/, "").trim();
     if (!hash || hash === "speak") return { name: "home" };
-    const parts = hash.split("/").filter(Boolean);
+    const qIndex = hash.indexOf("?");
+    const pathOnly = qIndex === -1 ? hash : hash.slice(0, qIndex);
+    const query = qIndex === -1 ? "" : hash.slice(qIndex + 1);
+    const parts = pathOnly.split("/").filter(Boolean);
     if (parts[0] === "scripts") return { name: "inactive" };
     if (parts[0] === "speak" && parts[1] === "session" && parts[2]) {
       return { name: "session", slug: decodeURIComponent(parts[2]) };
     }
+    if (parts[0] === "speak" && parts[1] === "lesson" && parts[2]) {
+      return { name: "lesson", slug: decodeURIComponent(parts[2]) };
+    }
+    if (parts[0] === "speak" && parts[1] === "feedback" && parts[2]) {
+      return { name: "feedback", slug: decodeURIComponent(parts[2]) };
+    }
+    if (parts[0] === "speak" && parts[1] === "take") {
+      return { name: "take", query: query };
+    }
+    if (parts[0] === "speak" && parts[1] === "baseline") return { name: "baseline" };
+    if (parts[0] === "speak" && parts[1] === "habits") return { name: "habits" };
+    if (parts[0] === "speak" && parts[1] === "stories") return { name: "stories" };
     return { name: "home" };
   }
 
@@ -622,7 +637,7 @@
         ? youtubeEmbed(latest.video_id)
         : full.url ? `<p><a href="${escapeHtml(full.url)}" target="_blank" rel="noopener">Open video</a></p>` : "";
       latestHtml = `<section class="ui-card home-card dx-card">
-          <h2 class="mini-head">Latest video</h2>
+          <h2 class="mini-head">Recordings</h2>
           ${media}
           <div class="latest-row">
             <p class="latest-title"><a href="#speak/session/${encodeURIComponent(latest.slug)}">${escapeHtml(latest.title || latest.slug)}</a></p>
@@ -632,7 +647,7 @@
             <button type="button" class="mini-btn mini-btn--primary" data-film-open="${escapeHtml(latest.slug)}">Film study</button>
             <button type="button" class="mini-btn mini-btn--ghost" data-karaoke-open="${escapeHtml(latest.slug)}">Karaoke</button>
           </div>
-          <details class="fold rate-fold"${avg == null ? " open" : ""}><summary data-rated-badge="${escapeHtml(latest.slug)}">${avg != null ? `Rated ✓ avg ${avg.toFixed(1)}` : "Rate this"}</summary>
+          <details class="fold rate-fold"><summary data-rated-badge="${escapeHtml(latest.slug)}">${avg != null ? `Rated ✓ avg ${avg.toFixed(1)}` : "Rate this"}</summary>
             ${renderRatingPanel(latest.slug, derived)}
           </details>
         </section>`;
@@ -664,6 +679,16 @@
           .join("")}</ul></section>`
       : "";
 
+    const recordingsHtml = `${latestHtml}${list}`;
+    if (window.PathUI && window.PathUI.content && window.PathUI.content()) {
+      root.innerHTML = window.PathUI.renderHome({
+        compassHtml: renderCompassPromptsSection(),
+        recordingsHtml: recordingsHtml,
+      });
+      window.PathUI.ensureBound(root);
+      window.PathUI.hydrateDaily(root);
+      return;
+    }
     root.innerHTML = `
       ${latestHtml}
       <section class="ui-card home-card dx-card" id="voice-of-day"><h2 class="mini-head">Voice of the day</h2><p class="chart-note">Loading…</p></section>
@@ -875,6 +900,10 @@
 
   function loadRating(slug) {
     try {
+      if (window.PathUI && window.PathUI.loadState) {
+        const synced = window.PathUI.loadState().ratings && window.PathUI.loadState().ratings[slug];
+        if (synced) return { scores: synced.scores || {}, note: synced.note || "", updatedAt: synced.updatedAt };
+      }
       const v = JSON.parse(localStorage.getItem(RATING_PREFIX + slug) || "null");
       return v && typeof v === "object" ? v : { scores: {}, note: "" };
     } catch (e) {
@@ -884,7 +913,16 @@
 
   function saveRating(slug, r) {
     r.updated = new Date().toISOString();
+    r.updatedAt = r.updated;
     localStorage.setItem(RATING_PREFIX + slug, JSON.stringify(r));
+    if (window.PathUI && window.StateSync) {
+      const state = window.PathUI.loadState();
+      state.ratings = window.StateSync.putItem(state.ratings, slug, {
+        scores: r.scores || {},
+        note: r.note || "",
+      }, r.updatedAt);
+      window.PathUI.saveState(state);
+    }
   }
 
   function ratingAvg(r) {
@@ -1233,7 +1271,18 @@
     );
   }
 
+  async function bootPath() {
+    if (!window.PathUI) return;
+    try {
+      await window.PathUI.loadContent();
+      await window.PathUI.pullState();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
   async function showHome() {
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
     if (activePrompt) {
       renderPromptPracticeView();
       return;
@@ -1242,6 +1291,7 @@
       setLoading("Loading speaking…");
     }
     root.classList.remove("is-detail");
+    await bootPath();
     try {
       const catalog = await loadCatalog();
       catalogError = null;
@@ -1255,9 +1305,113 @@
     }
   }
 
+  async function showPathView(route) {
+    stopAllVoice();
+    stopPromptTimer();
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
+    activePrompt = null;
+    root.classList.remove("is-detail");
+    await bootPath();
+    if (!window.PathUI || !window.PathUI.content()) {
+      setError("Could not load the speaking path.");
+      return;
+    }
+    window.PathUI.ensureBound(root);
+    if (route.name === "lesson") {
+      document.title = `Lesson · ${APP_NAME}`;
+      root.innerHTML = window.PathUI.renderLesson(route.slug);
+      return;
+    }
+    if (route.name === "habits") {
+      document.title = `Habits · ${APP_NAME}`;
+      root.innerHTML = window.PathUI.renderHabits();
+      return;
+    }
+    if (route.name === "stories") {
+      document.title = `Stories · ${APP_NAME}`;
+      root.innerHTML = window.PathUI.renderStories();
+      return;
+    }
+    if (route.name === "baseline") {
+      document.title = `Baseline · ${APP_NAME}`;
+      root.innerHTML = window.PathUI.renderBaseline();
+      window.PathUI.hydrateBaselineAudio(root);
+      return;
+    }
+    if (route.name === "feedback") {
+      document.title = `Feedback · ${APP_NAME}`;
+      await window.PathUI.showFeedback(root, route.slug);
+      return;
+    }
+    if (route.name === "take") {
+      const params = new URLSearchParams(route.query || "");
+      const kind = params.get("kind") || "daily";
+      const lessonId = params.get("lesson") || "";
+      const storyId = params.get("story") || "";
+      const content = window.PathUI.content();
+      const state = window.PathUI.loadState();
+      let framework = params.get("framework") || "";
+      let prompt = "";
+      let focus = "";
+      let title = params.get("title") || "";
+      let mode = params.get("mode") || "";
+      let reflectionQuestion = null;
+      let countdown = false;
+      if (kind === "daily") {
+        try {
+          const reps = await fetchJson("data/reps.json");
+          const daily = window.PathUI.dailyFromReps(reps);
+          framework = daily.framework;
+          prompt = daily.prompt;
+          focus = daily.focus;
+          reflectionQuestion = daily.reflectionQuestion;
+          countdown = true;
+        } catch (err) {
+          framework = window.PathCore.resolveDailyFramework({}, content.path, state.path);
+          countdown = true;
+        }
+      } else if (kind === "baseline") {
+        framework = "Baseline";
+        prompt = window.PathUI.baselinePrompt();
+      } else if (kind === "body") {
+        framework = "Body";
+        prompt = "Give a 30-second update to the lens as one person. Open the hands on the first point.";
+      } else if (kind === "talk") {
+        framework = framework || title || "Prepared talk";
+        prompt = title ? "Improvise a short take of " + title + "." : "Improvise a short take from the notes.";
+      } else if (kind === "story" && storyId) {
+        const story = (state.stories || {})[storyId] || {};
+        framework = "Relive";
+        prompt = story.seed || "Tell one story. One moment, one feeling, one lesson.";
+        title = story.label || "Story";
+      } else if (lessonId) {
+        const lesson = window.PathCore.findLesson(content.path, lessonId);
+        framework = window.PathCore.frameworkLabel(lesson, mode) || framework;
+        prompt = lesson ? (lesson.question || lesson.practice) : "";
+        countdown = !!(lesson && lesson.stageId === "structure");
+      }
+      document.title = `Take · ${APP_NAME}`;
+      const takeOpts = {
+        kind: kind,
+        framework: framework,
+        prompt: prompt,
+        focus: focus,
+        title: title,
+        lessonId: lessonId,
+        mode: mode,
+        storyId: storyId,
+        reflectionQuestion: reflectionQuestion,
+        countdown: countdown,
+      };
+      root.innerHTML = window.PathUI.renderTake(takeOpts);
+      window.PathUI.bindTake(root, takeOpts);
+    }
+  }
+
   async function showSession(slug) {
     stopAllVoice();
     stopPromptTimer();
+    if (window.PathUI && window.PathUI.abortTake) window.PathUI.abortTake();
     activePrompt = null;
     setLoading("Loading session…");
     try {
@@ -1367,8 +1521,10 @@
 
     if (r.name === "session") {
       await showSession(r.slug);
-    } else {
+    } else if (r.name === "home") {
       await showHome();
+    } else {
+      await showPathView(r);
     }
   }
 

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-27T00:00:00+00:00",
+  "habits": [
+    {
+      "id": "restarts",
+      "label": "Restarts mid-sentence",
+      "fix": "Say it once, finish the sentence, then pause.",
+      "priority": 10
+    },
+    {
+      "id": "filling-silence",
+      "label": "Filling silence",
+      "fix": "Pause three seconds before answering, and leave a beat after each point.",
+      "priority": 20
+    },
+    {
+      "id": "fillers-hedges",
+      "label": "Fillers and hedges",
+      "fix": "Drop probably, kind of, like, yeah, and so. Use a short pause instead.",
+      "priority": 30
+    },
+    {
+      "id": "trailing-off",
+      "label": "Trailing off at sentence ends",
+      "fix": "Keep energy through the last word and land the pitch down.",
+      "priority": 40
+    },
+    {
+      "id": "low-volume",
+      "label": "Low volume",
+      "fix": "Send the voice to the far wall. Aim for a clear mid volume, not a whisper.",
+      "priority": 50
+    },
+    {
+      "id": "no-structure",
+      "label": "No clear opening, signposts, or close",
+      "fix": "Use one framework, then a clean last line.",
+      "priority": 60
+    },
+    {
+      "id": "report-story",
+      "label": "Reporting a story instead of reliving it",
+      "fix": "Drop into one moment. Use a detail and a line of dialogue.",
+      "priority": 70
+    },
+    {
+      "id": "flat-face",
+      "label": "Flat face and tone",
+      "fix": "Let the face match the words. The face is the remote control for tone.",
+      "priority": 80
+    },
+    {
+      "id": "looking-away",
+      "label": "Looking away",
+      "fix": "Talk to the lens as one person.",
+      "priority": 90
+    },
+    {
+      "id": "hands-together",
+      "label": "Hands held together",
+      "fix": "Open the hands on the first point.",
+      "priority": 100
+    }
+  ]
+}

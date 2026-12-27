@@ -55,6 +55,13 @@ assert.deepStrictEqual(Scripts.parseRoute("#/deck/aws-clf-c02"), {
   slug: "",
   scriptId: "",
 });
+assert.deepStrictEqual(Scripts.parseRoute("#speak/lesson/baseline-mirror"), {
+  mode: "speaking",
+  view: "lesson",
+  slug: "baseline-mirror",
+  scriptId: "",
+});
+assert.strictEqual(Scripts.parseRoute("#speak/take?kind=daily").view, "take");
 
 // 3. Validate bundled audio-flashcards/data/scripts.json + pre-generated neural male MP3 files
 var packPath = path.join(__dirname, "data", "scripts.json");
