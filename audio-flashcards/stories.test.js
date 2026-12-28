@@ -149,6 +149,32 @@ var order = StoriesCore.autoplayOrder(
 assert.deepStrictEqual(order.slice(0, 3), ["newer-video#1", "newer-video#2", "missing-slug#1"]);
 assert.strictEqual(StoriesCore.nextAutoplayKey(order, "newer-video#2", {}), "missing-slug#1");
 assert.strictEqual(WikiStories.nextKey(order, "newer-video#1", { "newer-video#2": "missing" }), "missing-slug#1");
+assert.strictEqual(StoriesCore.neighborKey(order, "newer-video#2", 1, {}), "missing-slug#1");
+assert.strictEqual(StoriesCore.neighborKey(order, "newer-video#2", -1, {}), "newer-video#1");
+assert.strictEqual(StoriesCore.neighborKey(order, "newer-video#1", -1, {}), null);
+assert.strictEqual(StoriesCore.neighborKey(order, "newer-video#1", 1, { "newer-video#2": "missing" }), "missing-slug#1");
+assert.strictEqual(StoriesCore.cycleReaderSize("sm"), "md");
+assert.strictEqual(StoriesCore.cycleReaderSize("lg"), "sm");
+assert.strictEqual(StoriesCore.normalizeReaderSize("nope"), "md");
+assert.strictEqual(StoriesCore.normalizeReaderSpeed(1.25), 1.25);
+assert.strictEqual(StoriesCore.normalizeReaderSpeed(2), 1);
+assert.deepStrictEqual(StoriesCore.splitParagraphs("One.\n\nTwo.\nStill two."), ["One.", "Two.\nStill two."]);
+assert.deepStrictEqual(StoriesCore.readerFields(story.lessons[0]), {
+  keyLine: "Takeaway one",
+  lesson: "",
+  paragraphs: ["Body one"],
+  phraseToSteal: "Keep this line.",
+});
+assert.deepStrictEqual(
+  StoriesCore.readerFields({ takeaway: "Key line", lesson: "Longer lesson note", story: "Para one.\n\nPara two.", phraseToSteal: "" }),
+  { keyLine: "Key line", lesson: "Longer lesson note", paragraphs: ["Para one.", "Para two."], phraseToSteal: "" }
+);
+assert.deepStrictEqual(StoriesCore.readerMeta(story, story.lessons[0]), {
+  title: "First",
+  meta: "Lesson 1 · Example title",
+  n: 1,
+  videoTitle: "Example title",
+});
 
 var ended = WikiStories.reduce(WikiStories.initialState(), { type: "press", key: "newer-video#1", duration: 8 });
 ended = WikiStories.reduce(ended, { type: "playing", key: "newer-video#1", duration: 8 });
@@ -201,10 +227,21 @@ var viewSrc = fs.readFileSync(path.join(__dirname, "stories-view.js"), "utf8");
 assert.ok(viewSrc.indexOf("renderKeywordPicks") !== -1);
 assert.ok(viewSrc.indexOf("scrollFilteredTop") !== -1);
 assert.ok(viewSrc.indexOf("st-switch") !== -1);
+assert.ok(viewSrc.indexOf("openReader") !== -1);
+assert.ok(viewSrc.indexOf("story-reader") !== -1);
+assert.ok(viewSrc.indexOf("Escape") !== -1);
+assert.ok(viewSrc.indexOf("readerScrollY") !== -1);
+assert.ok(viewSrc.indexOf("neighborKey") !== -1);
+assert.ok(viewSrc.indexOf("speaking-stories-reader-size-v1") !== -1 || viewSrc.indexOf("READER_SIZE_KEY") !== -1);
+assert.strictEqual(viewSrc.indexOf("st-lesson-body"), -1);
 assert.strictEqual(viewSrc.indexOf("input.focus()"), -1);
 
 var appHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appHtml.indexOf('id="stories-kw-input"') !== -1);
-assert.ok(appHtml.indexOf("app.css?v=12") !== -1);
+assert.ok(appHtml.indexOf("app.css?v=13") !== -1);
+assert.ok(appHtml.indexOf("stories-core.js?v=3") !== -1);
+assert.ok(appHtml.indexOf("stories-view.js?v=3") !== -1);
+assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1);
+assert.strictEqual(appHtml.indexOf("← Hub"), -1);
 
 console.log("stories.test.js ok");
