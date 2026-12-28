@@ -27,6 +27,22 @@
   var observer = null;
   var visible = false;
   var expandedKeywords = {};
+  var readerOpen = false;
+  var readerKey = null;
+  var readerBuilt = false;
+  var readerScrollY = 0;
+  var readerSize = "md";
+  var readerSpeed = 1;
+  var readerScrubbing = false;
+  var pendingSeek = null;
+
+  var READER_ICONS = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.6v14H6zM19 5v14l-9.4-7z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.4 5H18v14h-2.6zM5 5v14l9.4-7z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.3 4.6 12 10.3l5.7-5.7 1.7 1.7L13.7 12l5.7 5.7-1.7 1.7L12 13.7l-5.7 5.7-1.7-1.7L10.3 12 4.6 6.3z"/></svg>',
+  };
 
   function $(id) { return document.getElementById(id); }
 
@@ -107,10 +123,11 @@
   }
 
   function paragraphs(text) {
-    return String(text || "")
+    var parts = core() && core().splitParagraphs ? core().splitParagraphs(text) : String(text || "")
       .split(/\n\s*\n/)
       .map(function (p) { return p.trim(); })
-      .filter(Boolean)
+      .filter(Boolean);
+    return parts
       .map(function (p) { return "<p>" + esc(p).replace(/\n/g, "<br />") + "</p>"; })
       .join("");
   }
@@ -146,11 +163,10 @@
 
   function lessonHtml(story, lesson) {
     var key = wiki().storyKey(story.slug, lesson.n);
-    var takeaway = lesson.takeaway || lesson.lesson;
     return (
       '<li class="st-lesson" data-story-key="' + esc(key) + '">' +
         '<div class="st-lesson-head">' +
-          '<button type="button" class="st-lesson-toggle" data-story-toggle aria-expanded="false">' +
+          '<button type="button" class="st-lesson-toggle" data-story-toggle aria-haspopup="dialog">' +
             '<span class="st-lesson-num" aria-hidden="true">' + lesson.n + "</span>" +
             '<span class="st-lesson-main">' +
               '<span class="st-lesson-title">' + esc(lesson.title) + "</span>" +
@@ -164,13 +180,6 @@
         '<div class="st-progress" hidden>' +
           '<div class="st-bar" role="slider" tabindex="-1" aria-label="Seek lesson ' + lesson.n + '"><span class="st-bar-fill"></span></div>' +
           '<span class="st-time">0:00</span>' +
-        "</div>" +
-        '<div class="st-lesson-body" hidden>' +
-          (takeaway ? '<p class="st-takeaway"><strong>' + esc(takeaway) + "</strong></p>" : "") +
-          '<div class="st-story-text">' + (paragraphs(lesson.story) || paragraphs(lesson.lesson)) + "</div>" +
-          (lesson.phraseToSteal
-            ? '<figure class="st-phrase"><figcaption>Phrase to steal</figcaption><blockquote>' + esc(lesson.phraseToSteal) + "</blockquote></figure>"
-            : "") +
         "</div>" +
       "</li>"
     );
@@ -298,19 +307,14 @@
   function paintRow(row) {
     if (!row || !state) return;
     var key = row.getAttribute("data-story-key");
-    var open = !!state.open[key];
     var current = state.current === key;
     var status = current ? state.status : "idle";
     var playing = status === "playing";
     var loadingNow = status === "loading" || status === "resuming";
-    row.classList.toggle("is-open", open);
+    row.classList.toggle("is-open", readerOpen && readerKey === key);
     row.classList.toggle("is-current", current);
     row.classList.toggle("is-playing", playing);
     row.classList.toggle("is-loading", loadingNow);
-    var toggle = row.querySelector("[data-story-toggle]");
-    if (toggle) toggle.setAttribute("aria-expanded", String(open));
-    var body = row.querySelector(".st-lesson-body");
-    if (body) body.hidden = !open;
     var progress = row.querySelector(".st-progress");
     if (progress) progress.hidden = !current;
     var play = row.querySelector("[data-story-play]");
@@ -334,6 +338,7 @@
     var rootEl = $("stories-root");
     if (!rootEl) return;
     rootEl.querySelectorAll(".st-lesson[data-story-key]").forEach(paintRow);
+    paintReader();
   }
 
   function findLesson(key) {
@@ -368,6 +373,7 @@
       });
       var row = document.querySelector('.st-lesson[data-story-key="' + audioKey + '"]');
       if (row) paintRow(row);
+      paintReader();
     });
     audio.addEventListener("ended", function () {
       dispatch({
@@ -401,7 +407,13 @@
       }
       audioKey = key;
       if (el.getAttribute("src") !== url) el.src = url;
-      el.currentTime = 0;
+      el.playbackRate = readerSpeed;
+      var startAt = 0;
+      if (pendingSeek != null && pendingSeek.key === key) {
+        startAt = pendingSeek.time;
+        pendingSeek = null;
+      }
+      try { el.currentTime = startAt; } catch (e) {}
       if (state.status !== "loading") return;
       el.play().catch(function () { dispatch({ type: "paused", key: key }); });
     }).catch(function () {
@@ -434,12 +446,17 @@
       if (state.status === "paused" && prev.status !== "paused" && audio && !audio.paused) audio.pause();
       else if (state.status === "resuming" && prev.status !== "resuming") {
         if (audioKey === state.current && audio && audio.getAttribute("src")) {
+          audio.playbackRate = readerSpeed;
           audio.play().catch(function () { dispatch({ type: "paused", key: state.current }); });
         } else {
           state = wiki().reduce(state, { type: "press", key: state.current });
           startAudio(state.current);
         }
       }
+    }
+    if (readerOpen && action && action.type === "ended" && state.current) {
+      readerKey = state.current;
+      renderReader();
     }
     paint();
   }
@@ -458,6 +475,10 @@
       loaded[slug] = story;
       delete loading[slug];
       if (visible) refreshGroup(slug);
+      if (readerOpen && readerKey && String(readerKey).split("#")[0] === slug) {
+        renderReader();
+        paintReader();
+      }
       return story;
     }).catch(function () {
       loaded[slug] = null;
@@ -530,6 +551,7 @@
 
   function hide() {
     visible = false;
+    closeReader(true);
     stop();
     if (observer) observer.disconnect();
     var rootEl = $("stories-root");
@@ -596,13 +618,15 @@
       var key = row.getAttribute("data-story-key");
       var slug = String(key).split("#")[0];
       ensureStory(slug).then(function () {
-        if (ev.target.closest("[data-story-toggle]")) {
-          dispatch({ type: "toggle", key: key });
+        if (ev.target.closest("[data-story-play]")) {
+          var duration = (findLesson(key) || {}).lesson && findLesson(key).lesson.durationSec;
+          var alreadyPlaying = state && state.current === key && (state.status === "playing" || state.status === "loading" || state.status === "resuming");
+          dispatch({ type: "press", key: key, duration: duration });
+          if (!alreadyPlaying) openReader(key, { keepScroll: true });
           return;
         }
-        if (ev.target.closest("[data-story-play]")) {
-          if (state && !state.open[key]) dispatch({ type: "toggle", key: key });
-          dispatch({ type: "press", key: key, duration: (findLesson(key) || {}).lesson && findLesson(key).lesson.durationSec });
+        if (ev.target.closest("[data-story-toggle]") || ev.target.closest(".st-lesson-head")) {
+          openReader(key, { keepScroll: true });
         }
       });
     });
@@ -633,6 +657,316 @@
       "<span>Autoplay next</span></label>";
   }
 
+  function loadReaderSize() {
+    try {
+      return core().normalizeReaderSize(localStorage.getItem(core().READER_SIZE_KEY));
+    } catch (e) {
+      return "md";
+    }
+  }
+
+  function saveReaderSize(size) {
+    try { localStorage.setItem(core().READER_SIZE_KEY, size); } catch (e) {}
+  }
+
+  function readerBtn(id, label, icon, extraClass) {
+    var el = document.createElement("button");
+    el.type = "button";
+    el.id = id;
+    el.className = "st-reader-icon" + (extraClass ? " " + extraClass : "");
+    el.setAttribute("aria-label", label);
+    el.innerHTML = icon;
+    return el;
+  }
+
+  function readerIsCurrent() {
+    return !!(state && readerKey && state.current === readerKey);
+  }
+
+  function readerPlaying() {
+    if (!readerIsCurrent()) return false;
+    return state.status === "playing" || state.status === "loading" || state.status === "resuming";
+  }
+
+  function readerTime() {
+    if (readerIsCurrent()) return { time: state.time || 0, duration: state.duration || 0 };
+    var entry = findLesson(readerKey);
+    var duration = entry && entry.lesson ? entry.lesson.durationSec || 0 : 0;
+    return { time: 0, duration: duration };
+  }
+
+  function buildReader() {
+    if (readerBuilt && $("story-reader")) return;
+    readerSize = loadReaderSize();
+    var ov = document.createElement("div");
+    ov.id = "story-reader";
+    ov.className = "st-reader";
+    ov.hidden = true;
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "Story script");
+    ov.setAttribute("data-font-size", readerSize);
+
+    var head = document.createElement("div");
+    head.className = "st-reader-head";
+    head.appendChild(readerBtn("st-reader-close", "Close story reader", READER_ICONS.close));
+    var titleWrap = document.createElement("div");
+    titleWrap.className = "st-reader-title-wrap";
+    titleWrap.innerHTML =
+      '<p id="st-reader-title" class="st-reader-title"></p>' +
+      '<p id="st-reader-meta" class="st-reader-meta"></p>';
+    head.appendChild(titleWrap);
+    var sizeBtn = document.createElement("button");
+    sizeBtn.type = "button";
+    sizeBtn.id = "st-reader-size";
+    sizeBtn.className = "st-reader-pill";
+    sizeBtn.setAttribute("aria-label", "Cycle text size");
+    sizeBtn.textContent = "M";
+    head.appendChild(sizeBtn);
+
+    var body = document.createElement("div");
+    body.id = "st-reader-body";
+    body.className = "st-reader-body";
+
+    var dock = document.createElement("div");
+    dock.className = "st-reader-dock";
+    dock.innerHTML =
+      '<div class="st-reader-transport">' +
+        '<button type="button" class="st-reader-icon" id="st-reader-prev" aria-label="Previous lesson">' + READER_ICONS.prev + "</button>" +
+        '<button type="button" class="st-reader-icon st-reader-icon--primary" id="st-reader-play" aria-label="Play">' + READER_ICONS.play + "</button>" +
+        '<button type="button" class="st-reader-icon" id="st-reader-next" aria-label="Next lesson">' + READER_ICONS.next + "</button>" +
+      "</div>" +
+      '<div class="st-reader-scrub">' +
+        '<span class="st-reader-time" id="st-reader-cur">0:00</span>' +
+        '<input type="range" class="st-reader-range" id="st-reader-range" min="0" max="60" step="0.1" value="0" aria-label="Lesson position">' +
+        '<span class="st-reader-time" id="st-reader-dur">0:00</span>' +
+      "</div>" +
+      '<div class="st-reader-speeds" role="group" aria-label="Playback speed">' +
+        core().READER_SPEEDS.map(function (sp) {
+          return '<button type="button" class="st-reader-pill" data-story-speed="' + sp + '">' + sp + "×</button>";
+        }).join("") +
+      "</div>";
+
+    ov.appendChild(head);
+    ov.appendChild(body);
+    ov.appendChild(dock);
+    document.body.appendChild(ov);
+
+    $("st-reader-close").addEventListener("click", function () { closeReader(); });
+    $("st-reader-size").addEventListener("click", function () {
+      readerSize = core().cycleReaderSize(readerSize);
+      saveReaderSize(readerSize);
+      paintReaderChrome();
+    });
+    $("st-reader-play").addEventListener("click", function () { toggleReaderPlay(); });
+    $("st-reader-prev").addEventListener("click", function () { stepReader(-1); });
+    $("st-reader-next").addEventListener("click", function () { stepReader(1); });
+    dock.addEventListener("click", function (ev) {
+      var sp = ev.target.closest("[data-story-speed]");
+      if (sp) setReaderSpeed(Number(sp.getAttribute("data-story-speed")));
+    });
+
+    var range = $("st-reader-range");
+    range.addEventListener("pointerdown", function () { readerScrubbing = true; });
+    range.addEventListener("input", function () {
+      var val = parseFloat(range.value) || 0;
+      $("st-reader-cur").textContent = wiki().formatTime(val);
+      seekReader(val);
+    });
+    range.addEventListener("change", function () {
+      readerScrubbing = false;
+      seekReader(parseFloat(range.value) || 0);
+    });
+
+    document.addEventListener("keydown", function (ev) {
+      if (!readerOpen) return;
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        closeReader();
+      } else if (ev.key === " " || ev.code === "Space") {
+        var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+        if (tag !== "input" && tag !== "textarea" && tag !== "button" && tag !== "select") {
+          ev.preventDefault();
+          toggleReaderPlay();
+        }
+      }
+    });
+
+    readerBuilt = true;
+    paintReaderChrome();
+  }
+
+  function paintReaderChrome() {
+    var ov = $("story-reader");
+    if (!ov) return;
+    ov.setAttribute("data-font-size", readerSize);
+    var sizeBtn = $("st-reader-size");
+    if (sizeBtn) {
+      var labels = { sm: "S", md: "M", lg: "L" };
+      sizeBtn.textContent = labels[readerSize] || "M";
+    }
+    document.querySelectorAll("[data-story-speed]").forEach(function (node) {
+      var on = Number(node.getAttribute("data-story-speed")) === readerSpeed;
+      node.classList.toggle("is-on", on);
+      node.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function renderReader() {
+    var entry = findLesson(readerKey);
+    var titleEl = $("st-reader-title");
+    var metaEl = $("st-reader-meta");
+    var body = $("st-reader-body");
+    if (!titleEl || !body) return;
+    if (!entry) {
+      titleEl.textContent = "Loading story…";
+      if (metaEl) metaEl.textContent = "";
+      body.innerHTML = '<p class="st-reader-empty">Loading this lesson…</p>';
+      return;
+    }
+    var meta = core().readerMeta(entry.story, entry.lesson);
+    var fields = core().readerFields(entry.lesson);
+    titleEl.textContent = meta.title;
+    if (metaEl) metaEl.textContent = meta.meta;
+    var html = "";
+    if (fields.keyLine) {
+      html += '<p class="st-reader-takeaway">' + esc(fields.keyLine) + "</p>";
+    }
+    if (fields.lesson) {
+      html += '<p class="st-reader-lesson"><span>Lesson</span>' + esc(fields.lesson) + "</p>";
+    }
+    html += '<div class="st-reader-story">' +
+      (fields.paragraphs.map(function (p) {
+        return "<p>" + esc(p).replace(/\n/g, "<br />") + "</p>";
+      }).join("") || paragraphs(entry.lesson.lesson)) +
+      "</div>";
+    if (fields.phraseToSteal) {
+      html += '<figure class="st-reader-phrase"><figcaption>Phrase to steal</figcaption><blockquote>' +
+        esc(fields.phraseToSteal) + "</blockquote></figure>";
+    }
+    body.innerHTML = html;
+    body.scrollTop = 0;
+  }
+
+  function paintReader() {
+    if (!readerOpen) return;
+    var play = $("st-reader-play");
+    var playing = readerPlaying();
+    if (play) {
+      play.innerHTML = playing ? READER_ICONS.pause : READER_ICONS.play;
+      play.setAttribute("aria-pressed", playing ? "true" : "false");
+      play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    }
+    var clock = readerTime();
+    var range = $("st-reader-range");
+    var dur = clock.duration || 0;
+    if (range && !readerScrubbing) {
+      range.max = String(Math.max(dur, 1));
+      range.value = String(Math.max(0, Math.min(dur || 0, clock.time)));
+    }
+    var cur = $("st-reader-cur");
+    var end = $("st-reader-dur");
+    if (cur && !readerScrubbing) cur.textContent = wiki().formatTime(clock.time);
+    if (end) end.textContent = wiki().formatTime(dur);
+    var order = currentOrder();
+    var failed = state && state.failed ? state.failed : {};
+    var prev = $("st-reader-prev");
+    var next = $("st-reader-next");
+    if (prev) prev.disabled = !core().neighborKey(order, readerKey, -1, failed);
+    if (next) next.disabled = !core().neighborKey(order, readerKey, 1, failed);
+  }
+
+  function setReaderSpeed(nextSpeed) {
+    readerSpeed = core().normalizeReaderSpeed(nextSpeed);
+    if (audio) audio.playbackRate = readerSpeed;
+    paintReaderChrome();
+  }
+
+  function seekReader(sec) {
+    var target = Math.max(0, Number(sec) || 0);
+    if (readerIsCurrent() && audio && audio.getAttribute("src")) {
+      try { audio.currentTime = target; } catch (e) {}
+      if (state) {
+        state = wiki().reduce(state, {
+          type: "progress",
+          key: readerKey,
+          time: target,
+          duration: state.duration || (audio.duration || 0),
+        });
+      }
+      paint();
+      return;
+    }
+    pendingSeek = { key: readerKey, time: target };
+    if (!readerPlaying()) toggleReaderPlay();
+  }
+
+  function toggleReaderPlay() {
+    if (!readerKey) return;
+    var entry = findLesson(readerKey);
+    var duration = entry && entry.lesson ? entry.lesson.durationSec : 0;
+    dispatch({ type: "press", key: readerKey, duration: duration });
+  }
+
+  function stepReader(dir) {
+    var next = core().neighborKey(currentOrder(), readerKey, dir, state && state.failed);
+    if (!next) return;
+    var wasPlaying = readerPlaying();
+    var slug = String(next).split("#")[0];
+    ensureStory(slug).then(function () {
+      readerKey = next;
+      renderReader();
+      paintReader();
+      paint();
+      if (wasPlaying) {
+        var entry = findLesson(next);
+        dispatch({
+          type: "press",
+          key: next,
+          duration: entry && entry.lesson ? entry.lesson.durationSec : 0,
+        });
+      }
+    });
+  }
+
+  function openReader(key, opts) {
+    if (!key) return;
+    buildReader();
+    var options = opts || {};
+    if (!readerOpen) {
+      try { readerScrollY = window.scrollY || window.pageYOffset || 0; } catch (e) { readerScrollY = 0; }
+    }
+    readerKey = key;
+    readerOpen = true;
+    var slug = String(key).split("#")[0];
+    ensureStory(slug).then(function () {
+      if (!readerOpen || readerKey !== key) return;
+      renderReader();
+      paintReader();
+    });
+    var ov = $("story-reader");
+    if (ov) ov.hidden = false;
+    document.body.classList.add("story-reader-open");
+    paintReaderChrome();
+    paint();
+    if (options.autoplay) toggleReaderPlay();
+  }
+
+  function closeReader(silent) {
+    if (!readerOpen && !$("story-reader")) return;
+    readerOpen = false;
+    readerKey = null;
+    readerScrubbing = false;
+    pendingSeek = null;
+    var ov = $("story-reader");
+    if (ov) ov.hidden = true;
+    document.body.classList.remove("story-reader-open");
+    if (!silent) {
+      try { window.scrollTo(0, readerScrollY); } catch (e) {}
+      paint();
+    }
+  }
+
   root.WikiStoriesView = {
     show: function () {
       bind();
@@ -643,5 +977,8 @@
     hide: hide,
     stop: stop,
     isVisible: function () { return visible; },
+    isReaderOpen: function () { return readerOpen; },
+    openReader: openReader,
+    closeReader: closeReader,
   };
 })(typeof window !== "undefined" ? window : globalThis);

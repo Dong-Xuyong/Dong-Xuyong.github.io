@@ -366,6 +366,75 @@
     return null;
   }
 
+  var READER_SIZES = ["sm", "md", "lg"];
+  var READER_SPEEDS = [0.75, 1, 1.25];
+  var READER_SIZE_KEY = "speaking-stories-reader-size-v1";
+
+  function splitParagraphs(value) {
+    return String(value || "")
+      .split(/\n\s*\n/)
+      .map(function (part) { return part.trim(); })
+      .filter(Boolean);
+  }
+
+  function normalizeReaderSize(value) {
+    return READER_SIZES.indexOf(value) !== -1 ? value : "md";
+  }
+
+  function cycleReaderSize(value) {
+    var current = normalizeReaderSize(value);
+    return READER_SIZES[(READER_SIZES.indexOf(current) + 1) % READER_SIZES.length];
+  }
+
+  function normalizeReaderSpeed(value) {
+    var speed = Number(value);
+    return READER_SPEEDS.indexOf(speed) !== -1 ? speed : 1;
+  }
+
+  function neighborKey(order, key, dir, failed) {
+    var list = Array.isArray(order) ? order : [];
+    var skip = failed || {};
+    var index = list.indexOf(key);
+    if (index < 0) return null;
+    var step = dir < 0 ? -1 : 1;
+    for (var i = index + step; i >= 0 && i < list.length; i += step) {
+      if (!skip[list[i]]) return list[i];
+    }
+    return null;
+  }
+
+  function readerFields(lesson) {
+    var takeaway = text(lesson && lesson.takeaway);
+    var lessonLine = text(lesson && lesson.lesson);
+    var story = text(lesson && lesson.story);
+    var keyLine = takeaway || lessonLine;
+    var extraLesson = takeaway && lessonLine && lessonLine !== takeaway ? lessonLine : "";
+    var paragraphs = splitParagraphs(story);
+    if (!paragraphs.length && story) paragraphs = [story];
+    if (!paragraphs.length && !keyLine && lessonLine) paragraphs = splitParagraphs(lessonLine);
+    return {
+      keyLine: keyLine,
+      lesson: extraLesson,
+      paragraphs: paragraphs,
+      phraseToSteal: text(lesson && lesson.phraseToSteal),
+    };
+  }
+
+  function readerMeta(story, lesson) {
+    var n = lesson && lesson.n ? lesson.n : "";
+    var title = text(lesson && lesson.title) || (n ? "Lesson " + n : "Lesson");
+    var videoTitle = text(story && story.videoTitle);
+    var bits = [];
+    if (n) bits.push("Lesson " + n);
+    if (videoTitle) bits.push(videoTitle);
+    return {
+      title: title,
+      meta: bits.join(" · "),
+      n: n,
+      videoTitle: videoTitle,
+    };
+  }
+
   function linkedScriptIds(pathPack) {
     var ids = [];
     var seen = {};
@@ -437,6 +506,16 @@
     keywordCounts: keywordCounts,
     autoplayOrder: autoplayOrder,
     nextAutoplayKey: nextAutoplayKey,
+    READER_SIZES: READER_SIZES,
+    READER_SPEEDS: READER_SPEEDS,
+    READER_SIZE_KEY: READER_SIZE_KEY,
+    splitParagraphs: splitParagraphs,
+    normalizeReaderSize: normalizeReaderSize,
+    cycleReaderSize: cycleReaderSize,
+    normalizeReaderSpeed: normalizeReaderSpeed,
+    neighborKey: neighborKey,
+    readerFields: readerFields,
+    readerMeta: readerMeta,
     linkedScriptIds: linkedScriptIds,
     scriptCloseHash: scriptCloseHash,
     lessonHashForScript: lessonHashForScript,
