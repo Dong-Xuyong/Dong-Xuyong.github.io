@@ -1128,6 +1128,7 @@
     "life-admin": "Renewals & docs",
     books: "Books & notes",
     "thesis-sprint": "MEGSI sprints",
+    closet: "Outfits",
   };
 
   var MUTED_TILES = {
@@ -1147,6 +1148,7 @@
     "Renewals & docs": true,
     "Books & notes": true,
     "MEGSI sprints": true,
+    Outfits: true,
   };
 
   function cleanTile(value, fallback) {
@@ -1804,6 +1806,10 @@
     return TILE_FALLBACK["thesis-sprint"];
   }
 
+  function closetTile() {
+    return TILE_FALLBACK.closet;
+  }
+
   function tileCounts(sources, report, today) {
     var items = report && Array.isArray(report.items) ? report.items : [];
     var counts = {
@@ -1826,6 +1832,7 @@
       "life-admin": lifeAdminTile(sources, today),
       books: booksTile(sources, today),
       "thesis-sprint": thesisSprintTile(sources),
+      closet: closetTile(),
     };
     Object.keys(TILE_FALLBACK).forEach(function (key) {
       counts[key] = cleanTile(counts[key], TILE_FALLBACK[key]);
@@ -2384,6 +2391,7 @@
     lifeAdminTile: lifeAdminTile,
     booksTile: booksTile,
     thesisSprintTile: thesisSprintTile,
+    closetTile: closetTile,
     TILE_FALLBACK: TILE_FALLBACK,
     alertHeadline: alertHeadline,
     rowVisual: rowVisual,

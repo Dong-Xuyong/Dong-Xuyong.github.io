@@ -106,6 +106,7 @@ function mount() {
   byId.lifeAdminTile = addTile("life-admin", "Renewals & docs");
   byId.booksTile = addTile("books", "Books & notes");
   byId.thesisTile = addTile("thesis-sprint", "MEGSI sprints");
+  byId.closetTile = addTile("closet", "Outfits");
   global.document = {
     readyState: "complete",
     getElementById: function (id) { return byId[id] || null; },
@@ -180,6 +181,7 @@ flush().then(function () {
   var lifeAdminTile = tiles[2];
   var booksTile = tiles[3];
   var thesisTile = tiles[4];
+  var closetTile = tiles[5];
   var greetHello = document.getElementById("greet-hello");
   var todayDate = document.getElementById("today-date");
   var journalLine = document.getElementById("journal-line");
@@ -199,7 +201,9 @@ flush().then(function () {
   assert.strictEqual(lifeAdminTile.children[0].textContent, "1 due soon");
   assert.strictEqual(booksTile.children[0].textContent, "1 reading");
   assert.strictEqual(thesisTile.children[0].textContent, "100% done");
-  [placesTile, lifeAdminTile, booksTile, thesisTile].forEach(function (tile) {
+  assert.strictEqual(closetTile.children[0].textContent, "Outfits");
+  assert.strictEqual(closetTile.children[0].getAttribute("data-count-state"), "muted");
+  [placesTile, lifeAdminTile, booksTile, thesisTile, closetTile].forEach(function (tile) {
     assert.notStrictEqual(tile.children[0].textContent, "Open");
     assert.notStrictEqual(tile.children[0].textContent, "open");
     assert.notStrictEqual(tile.children[0].textContent, "—");
