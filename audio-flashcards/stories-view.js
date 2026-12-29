@@ -32,9 +32,17 @@
   var readerBuilt = false;
   var readerScrollY = 0;
   var readerSize = "md";
+  var readerScale = 1;
   var readerSpeed = 1;
   var readerScrubbing = false;
   var pendingSeek = null;
+  var cuesHidden = false;
+  var cuePopOpen = false;
+  var cueWasOpen = false;
+  var pinch = null;
+  var pinchPointers = {};
+  var suppressCueClick = false;
+  var parsedCues = null;
 
   var READER_ICONS = {
     prev: '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2.6v14H6zM19 5v14l-9.4-7z"/></svg>',
@@ -53,6 +61,13 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function plainStoryText(value) {
+    var raw = String(value == null ? "" : value);
+    var api = root.DeliveryCues;
+    if (api && typeof api.strip === "function") return api.strip(raw);
+    return raw.replace(/\[\[[^\]]*\]\]/g, "").replace(/[ \t]{2,}/g, " ").trim();
   }
 
   function mockOn() {
@@ -169,11 +184,11 @@
           '<button type="button" class="st-lesson-toggle" data-story-toggle aria-haspopup="dialog">' +
             '<span class="st-lesson-num" aria-hidden="true">' + lesson.n + "</span>" +
             '<span class="st-lesson-main">' +
-              '<span class="st-lesson-title">' + esc(lesson.title) + "</span>" +
-              (lesson.lesson ? '<span class="st-lesson-sub">' + esc(lesson.lesson) + "</span>" : "") +
+              '<span class="st-lesson-title">' + esc(plainStoryText(lesson.title)) + "</span>" +
+              (lesson.lesson ? '<span class="st-lesson-sub">' + esc(plainStoryText(lesson.lesson)) + "</span>" : "") +
             "</span>" +
           "</button>" +
-          '<button type="button" class="st-play" data-story-play aria-label="Play lesson ' + lesson.n + ": " + esc(lesson.title) + '">' +
+          '<button type="button" class="st-play" data-story-play aria-label="Play lesson ' + lesson.n + ": " + esc(plainStoryText(lesson.title)) + '">' +
             playIcon() + pauseIcon() +
           "</button>" +
         "</div>" +
@@ -669,6 +684,151 @@
     try { localStorage.setItem(core().READER_SIZE_KEY, size); } catch (e) {}
   }
 
+  function loadReaderScale() {
+    try { return core().loadReaderScale(localStorage); } catch (e) { return 1; }
+  }
+
+  function saveReaderScale(scale) {
+    try { core().persistReaderScale(localStorage, scale); } catch (e) {}
+  }
+
+  function loadCuesHidden() {
+    try { return localStorage.getItem(core().CUES_HIDDEN_KEY) === "1"; } catch (e) { return false; }
+  }
+
+  function saveCuesHidden(on) {
+    try { localStorage.setItem(core().CUES_HIDDEN_KEY, on ? "1" : "0"); } catch (e) {}
+  }
+
+  function cuesApi() { return root.DeliveryCues; }
+
+  function applyReaderScale(scale, persist) {
+    readerScale = core().clampReaderScale(scale);
+    var snap = core().snapSizeForScale(readerScale);
+    readerSize = snap || core().nearestReaderSize(readerScale);
+    var ov = $("story-reader");
+    if (ov) ov.style.setProperty("--st-reader-scale", String(readerScale));
+    if (persist) {
+      saveReaderScale(readerScale);
+      saveReaderSize(readerSize);
+    }
+    paintReaderChrome();
+  }
+
+  function pointerDistance() {
+    var ids = Object.keys(pinchPointers);
+    if (ids.length < 2) return 0;
+    var a = pinchPointers[ids[0]];
+    var b = pinchPointers[ids[1]];
+    var dx = a.x - b.x;
+    var dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function touchDistance(touches) {
+    if (!touches || touches.length < 2) return 0;
+    var dx = touches[0].clientX - touches[1].clientX;
+    var dy = touches[0].clientY - touches[1].clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function closeCuePop() {
+    var pop = $("st-cue-pop");
+    cuePopOpen = false;
+    if (pop) {
+      pop.hidden = true;
+      pop.removeAttribute("data-cue");
+    }
+    document.querySelectorAll("#st-reader-body .st-cue[aria-expanded='true']").forEach(function (node) {
+      node.setAttribute("aria-expanded", "false");
+      node.removeAttribute("aria-describedby");
+    });
+  }
+
+  function placeCuePop(anchor) {
+    var pop = $("st-cue-pop");
+    if (!pop || !anchor) return;
+    var rect = anchor.getBoundingClientRect();
+    var pad = 10;
+    pop.hidden = false;
+    var width = pop.offsetWidth || 240;
+    var height = pop.offsetHeight || 80;
+    var left = Math.min(window.innerWidth - width - pad, Math.max(pad, rect.left));
+    var top = rect.bottom + 8;
+    if (top + height > window.innerHeight - pad) top = Math.max(pad, rect.top - height - 8);
+    pop.style.left = left + "px";
+    pop.style.top = top + "px";
+  }
+
+  function openCuePop(btn) {
+    var api = cuesApi();
+    var pop = $("st-cue-pop");
+    if (!api || !pop || !btn) return;
+    var copy = api.popoverCopy(btn.getAttribute("data-cue"), btn.getAttribute("data-cue-note") || "");
+    if (!copy) return;
+    closeCuePop();
+    $("st-cue-pop-name").textContent = copy.label;
+    var explainEl = $("st-cue-pop-explain");
+    var noteEl = $("st-cue-pop-note");
+    if (copy.action || copy.reason) {
+      explainEl.textContent = copy.action || copy.explain;
+      if (copy.reason) {
+        noteEl.hidden = false;
+        noteEl.textContent = copy.reason;
+      } else {
+        noteEl.hidden = true;
+        noteEl.textContent = "";
+      }
+    } else {
+      explainEl.textContent = copy.explain;
+      noteEl.hidden = true;
+      noteEl.textContent = "";
+    }
+    pop.hidden = false;
+    pop.setAttribute("data-cue", copy.id);
+    btn.setAttribute("aria-expanded", "true");
+    btn.setAttribute("aria-describedby", "st-cue-pop");
+    cuePopOpen = true;
+    placeCuePop(btn);
+  }
+
+  function legendHtml(parsed) {
+    var api = cuesApi();
+    if (!api || !parsed || !parsed.hasCues) return "";
+    var items = api.legendItems(parsed.used);
+    return (
+      '<details class="st-cue-legend" id="st-cue-legend">' +
+        "<summary>Delivery cues</summary>" +
+        '<ul class="st-cue-legend-list">' +
+          items.map(function (item) {
+            return '<li class="st-cue-legend-item st-cue-legend-item--' + esc(item.id) + '">' +
+              '<span class="st-cue-legend-glyph" aria-hidden="true">' + esc(item.glyph) + "</span>" +
+              "<span><strong>" + esc(item.label) + "</strong> " + esc(item.explain) + "</span></li>";
+          }).join("") +
+        "</ul>" +
+        '<button type="button" class="st-reader-pill st-cue-toggle" id="st-cue-toggle" aria-pressed="' +
+          (cuesHidden ? "true" : "false") + '">' +
+          (cuesHidden ? "Show cues" : "Hide cues") +
+        "</button>" +
+      "</details>"
+    );
+  }
+
+  function storyHtml(fields, lesson) {
+    var api = cuesApi();
+    var story = fields.story || "";
+    if (!story && fields.paragraphs && fields.paragraphs.length) story = fields.paragraphs.join("\n\n");
+    if (!story) story = (lesson && lesson.lesson) || "";
+    if (!api) {
+      parsedCues = null;
+      return (fields.paragraphs.map(function (p) {
+        return "<p>" + esc(p).replace(/\n/g, "<br />") + "</p>";
+      }).join("") || paragraphs(lesson && lesson.lesson));
+    }
+    parsedCues = api.parse(story, fields.cues);
+    return api.renderParagraphsHtml(parsedCues);
+  }
+
   function readerBtn(id, label, icon, extraClass) {
     var el = document.createElement("button");
     el.type = "button";
@@ -697,7 +857,9 @@
 
   function buildReader() {
     if (readerBuilt && $("story-reader")) return;
-    readerSize = loadReaderSize();
+    readerScale = loadReaderScale();
+    readerSize = core().snapSizeForScale(readerScale) || core().nearestReaderSize(readerScale);
+    cuesHidden = loadCuesHidden();
     var ov = document.createElement("div");
     ov.id = "story-reader";
     ov.className = "st-reader";
@@ -706,6 +868,8 @@
     ov.setAttribute("aria-modal", "true");
     ov.setAttribute("aria-label", "Story script");
     ov.setAttribute("data-font-size", readerSize);
+    ov.style.setProperty("--st-reader-scale", String(readerScale));
+    if (cuesHidden) ov.classList.add("cues-hidden");
 
     var head = document.createElement("div");
     head.className = "st-reader-head";
@@ -728,6 +892,17 @@
     body.id = "st-reader-body";
     body.className = "st-reader-body";
 
+    var pop = document.createElement("div");
+    pop.id = "st-cue-pop";
+    pop.className = "st-cue-pop";
+    pop.hidden = true;
+    pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", "Delivery cue");
+    pop.innerHTML =
+      '<p id="st-cue-pop-name" class="st-cue-pop-name"></p>' +
+      '<p id="st-cue-pop-explain" class="st-cue-pop-explain"></p>' +
+      '<p id="st-cue-pop-note" class="st-cue-pop-note" hidden></p>';
+
     var dock = document.createElement("div");
     dock.className = "st-reader-dock";
     dock.innerHTML =
@@ -749,14 +924,98 @@
 
     ov.appendChild(head);
     ov.appendChild(body);
+    ov.appendChild(pop);
     ov.appendChild(dock);
     document.body.appendChild(ov);
 
     $("st-reader-close").addEventListener("click", function () { closeReader(); });
     $("st-reader-size").addEventListener("click", function () {
-      readerSize = core().cycleReaderSize(readerSize);
-      saveReaderSize(readerSize);
-      paintReaderChrome();
+      var next = core().cycleReaderSizeFromScale(readerScale);
+      applyReaderScale(core().sizeToScale(next), true);
+    });
+
+    ov.addEventListener("click", function (ev) {
+      if (suppressCueClick) {
+        suppressCueClick = false;
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      var toggle = ev.target.closest("#st-cue-toggle");
+      if (toggle) {
+        cuesHidden = !cuesHidden;
+        saveCuesHidden(cuesHidden);
+        ov.classList.toggle("cues-hidden", cuesHidden);
+        toggle.setAttribute("aria-pressed", cuesHidden ? "true" : "false");
+        toggle.textContent = cuesHidden ? "Show cues" : "Hide cues";
+        closeCuePop();
+        return;
+      }
+      var cue = ev.target.closest("#st-reader-body .st-cue");
+      if (cue) {
+        ev.preventDefault();
+        openCuePop(cue);
+        return;
+      }
+      if (cuePopOpen && !ev.target.closest("#st-cue-pop")) closeCuePop();
+    });
+
+    ov.addEventListener("mouseover", function (ev) {
+      var cue = ev.target.closest("#st-reader-body .st-cue");
+      if (cue) openCuePop(cue);
+    });
+    ov.addEventListener("focusin", function (ev) {
+      var cue = ev.target.closest("#st-reader-body .st-cue");
+      if (cue) openCuePop(cue);
+    });
+
+    body.addEventListener("pointerdown", function (ev) {
+      var cueBtn = ev.target.closest && ev.target.closest(".st-cue");
+      cueWasOpen = !!(cueBtn && cueBtn.getAttribute("aria-expanded") === "true");
+      pinchPointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (Object.keys(pinchPointers).length === 2) {
+        pinch = { mode: "pointer", startDist: pointerDistance(), startScale: readerScale };
+        suppressCueClick = true;
+        closeCuePop();
+      }
+    });
+    body.addEventListener("pointermove", function (ev) {
+      if (!pinchPointers[ev.pointerId]) return;
+      pinchPointers[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
+      if (pinch && pinch.mode === "pointer" && Object.keys(pinchPointers).length >= 2) {
+        ev.preventDefault();
+        applyReaderScale(core().scaleFromPinch(pinch.startScale, pinch.startDist, pointerDistance()), false);
+      }
+    }, { passive: false });
+    function endPinchPointer(ev) {
+      if (!pinchPointers[ev.pointerId]) return;
+      delete pinchPointers[ev.pointerId];
+      if (pinch && pinch.mode === "pointer" && Object.keys(pinchPointers).length < 2) {
+        pinch = null;
+        applyReaderScale(readerScale, true);
+      }
+    }
+    body.addEventListener("pointerup", endPinchPointer);
+    body.addEventListener("pointercancel", endPinchPointer);
+
+    body.addEventListener("touchstart", function (ev) {
+      if (ev.touches.length === 2 && !(pinch && pinch.mode === "pointer")) {
+        pinch = { mode: "touch", startDist: touchDistance(ev.touches), startScale: readerScale };
+        suppressCueClick = true;
+        closeCuePop();
+      }
+    }, { passive: true });
+    body.addEventListener("touchmove", function (ev) {
+      if (pinch && pinch.mode === "touch" && ev.touches.length === 2) {
+        ev.preventDefault();
+        applyReaderScale(core().scaleFromPinch(pinch.startScale, pinch.startDist, touchDistance(ev.touches)), false);
+      }
+    }, { passive: false });
+    body.addEventListener("touchend", function (ev) {
+      if (pinch && pinch.mode === "touch" && ev.touches.length < 2) {
+        pinch = null;
+        applyReaderScale(readerScale, true);
+      }
     });
     $("st-reader-play").addEventListener("click", function () { toggleReaderPlay(); });
     $("st-reader-prev").addEventListener("click", function () { stepReader(-1); });
@@ -782,7 +1041,8 @@
       if (!readerOpen) return;
       if (ev.key === "Escape") {
         ev.preventDefault();
-        closeReader();
+        if (cuePopOpen) closeCuePop();
+        else closeReader();
       } else if (ev.key === " " || ev.code === "Space") {
         var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
         if (tag !== "input" && tag !== "textarea" && tag !== "button" && tag !== "select") {
@@ -800,10 +1060,14 @@
     var ov = $("story-reader");
     if (!ov) return;
     ov.setAttribute("data-font-size", readerSize);
+    ov.style.setProperty("--st-reader-scale", String(readerScale));
+    ov.classList.toggle("cues-hidden", cuesHidden);
     var sizeBtn = $("st-reader-size");
     if (sizeBtn) {
       var labels = { sm: "S", md: "M", lg: "L" };
-      sizeBtn.textContent = labels[readerSize] || "M";
+      var snap = core().snapSizeForScale(readerScale);
+      sizeBtn.textContent = snap ? (labels[snap] || "M") : (Math.round(readerScale * 100) / 100) + "×";
+      sizeBtn.setAttribute("aria-label", snap ? "Cycle text size" : "Text size " + readerScale + "×, cycle snap sizes");
     }
     document.querySelectorAll("[data-story-speed]").forEach(function (node) {
       var on = Number(node.getAttribute("data-story-speed")) === readerSpeed;
@@ -830,20 +1094,18 @@
     if (metaEl) metaEl.textContent = meta.meta;
     var html = "";
     if (fields.keyLine) {
-      html += '<p class="st-reader-takeaway">' + esc(fields.keyLine) + "</p>";
+      html += '<p class="st-reader-takeaway">' + esc(plainStoryText(fields.keyLine)) + "</p>";
     }
     if (fields.lesson) {
-      html += '<p class="st-reader-lesson"><span>Lesson</span>' + esc(fields.lesson) + "</p>";
+      html += '<p class="st-reader-lesson"><span>Lesson</span>' + esc(plainStoryText(fields.lesson)) + "</p>";
     }
-    html += '<div class="st-reader-story">' +
-      (fields.paragraphs.map(function (p) {
-        return "<p>" + esc(p).replace(/\n/g, "<br />") + "</p>";
-      }).join("") || paragraphs(entry.lesson.lesson)) +
-      "</div>";
+    html += '<div class="st-reader-story">' + storyHtml(fields, entry.lesson) + "</div>";
+    html += legendHtml(parsedCues);
     if (fields.phraseToSteal) {
       html += '<figure class="st-reader-phrase"><figcaption>Phrase to steal</figcaption><blockquote>' +
-        esc(fields.phraseToSteal) + "</blockquote></figure>";
+        esc(plainStoryText(fields.phraseToSteal)) + "</blockquote></figure>";
     }
+    closeCuePop();
     body.innerHTML = html;
     body.scrollTop = 0;
   }
@@ -958,6 +1220,9 @@
     readerKey = null;
     readerScrubbing = false;
     pendingSeek = null;
+    pinch = null;
+    pinchPointers = {};
+    closeCuePop();
     var ov = $("story-reader");
     if (ov) ov.hidden = true;
     document.body.classList.remove("story-reader-open");

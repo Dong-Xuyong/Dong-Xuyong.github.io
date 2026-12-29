@@ -75,6 +75,16 @@
         keywords: ["podcast", "walking notes"],
         concepts: [],
       },
+      {
+        slug: "example-delivery-cues",
+        video_id: "mockCues06",
+        title: "Mark the delivery, then say the line",
+        creator: "example-speaker",
+        section: "relationships",
+        tags: ["public-speaking", "delivery", "voice"],
+        keywords: ["delivery", "voice", "gestures"],
+        concepts: [{ slug: "vocal-variety", title: "Vocal variety" }],
+      },
     ],
   };
 
@@ -84,6 +94,7 @@
     { slug: "example-cache-decisions", videoId: "mockCache03", generatedAt: "2026-12-24T18:00:00+00:00", lessons: 2, audioBytes: 2400 },
     { slug: "example-sleep-focus", videoId: "mockSleep04", generatedAt: "2026-12-23T18:00:00+00:00", lessons: 2, audioBytes: 2400 },
     { slug: "example-open-notes", videoId: "mockOther05", generatedAt: "2026-12-22T18:00:00+00:00", lessons: 1, audioBytes: 1200 },
+    { slug: "example-delivery-cues", videoId: "mockCues06", generatedAt: "2026-12-27T18:00:00+00:00", lessons: 2, audioBytes: 2400 },
   ];
 
   function lesson(n, title, takeaway, story, phrase) {
@@ -221,6 +232,39 @@
           "You finish a walk with three half-thoughts. You write one line before you open another app. Tomorrow that line is still there.",
           "Write the one line."
         ),
+      ],
+    },
+    "example-delivery-cues": {
+      version: 1,
+      slug: "example-delivery-cues",
+      videoId: "mockCues06",
+      videoTitle: "Mark the delivery, then say the line",
+      channel: "Example Speaker",
+      generatedAt: "2026-12-27T18:00:00+00:00",
+      lessons: [
+        lesson(
+          1,
+          "Use every delivery cue",
+          "Voice, body, and silence each get a mark.",
+          "Open with [[slow|highlight the opening line:a calm first line]] so the room can settle. [[breath]] Then [[fast|rush with the rising energy:pick up the pace]] when the energy should rise. [[pause]] Say the key number [[loud|project the figure clearly:out loud]] and the private aside [[soft|draw the listener closer:almost quietly]]. Ask it as a question with [[up|invite a real answer:a lift at the end]] and land the answer with [[down|close with a full stop:a falling pitch]]. Put [[stress|focus on the one word that matters:weight]] on the one word that matters. [[gesture|open both palms; show the idea is shared:Show both hands]] while you explain, and let [[face|soften the eyes; match the calm sentence:your expression]] match the sentence. [[pause-long]] Then stop. An [[unknowncue:plain leftover]] should read as ordinary text, and a stray mark like 2 < 3 stays escaped.",
+          "Mark the line, then say it."
+        ),
+        (function () {
+          var row = lesson(
+            2,
+            "Structured offsets still work",
+            "Offsets can mark a lesson that has no inline markup.",
+            "Hold the first beat, then speak the middle phrase clearly, and finish.",
+            ""
+          );
+          row.cues = [
+            { type: "pause", start: 0, end: 0, note: "open in silence" },
+            { type: "slow", start: 0, end: 20, note: "" },
+            { type: "stress", start: 36, end: 49, note: "middle phrase" },
+            { type: "down", start: 63, end: 69, note: "" },
+          ];
+          return row;
+        })(),
       ],
     },
   };

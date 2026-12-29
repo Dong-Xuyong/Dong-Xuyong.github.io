@@ -79,9 +79,13 @@
   }
 
   function stripForSpeech(text) {
+    var cues = typeof globalThis !== "undefined" ? globalThis.DeliveryCues : null;
+    var source = String(text == null ? "" : text);
+    if (cues && typeof cues.strip === "function") source = cues.strip(source);
+    else source = source.replace(/\[\[[^\]]*\]\]/g, " ");
     var voice = typeof globalThis !== "undefined" ? globalThis.SpeakingVoice : null;
-    if (voice && typeof voice.stripCueTokens === "function") return voice.stripCueTokens(text);
-    var s = String(text == null ? "" : text);
+    if (voice && typeof voice.stripCueTokens === "function") return voice.stripCueTokens(source);
+    var s = source;
     s = s.replace(/\[(?:PAUSE|SLOW|EMPHASIZE|DROP PITCH|LOUDER|BREATHE)\]/gi, " ");
     s = s.replace(/\*\*/g, "");
     try { s = s.replace(/\p{Extended_Pictographic}/gu, ""); } catch (err) { /* keep text */ }
@@ -338,7 +342,11 @@
     opts = opts || {};
     rate = typeof opts.rate === "number" && opts.rate > 0 ? opts.rate : SPEECH_RATE;
     function push(label, text) {
-      var display = String(text == null ? "" : text).replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+      var rawDisplay = String(text == null ? "" : text);
+      var cues = typeof globalThis !== "undefined" ? globalThis.DeliveryCues : null;
+      if (cues && typeof cues.strip === "function") rawDisplay = cues.strip(rawDisplay);
+      else rawDisplay = rawDisplay.replace(/\[\[[^\]]*\]\]/g, " ");
+      var display = rawDisplay.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
       if (!display) return;
       parts.push({ label: label, text: display, speak: stripForSpeech(display) });
     }

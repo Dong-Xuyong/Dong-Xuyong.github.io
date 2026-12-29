@@ -66,6 +66,26 @@
     return AUDIO_DIR + slug + "/" + n + ".mp3";
   }
 
+  function normalizeCues(raw) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== "object") return;
+      var type = text(item.type).toLowerCase();
+      var start = Math.floor(Number(item.start));
+      var end = Math.floor(Number(item.end));
+      if (!type || !Number.isFinite(start) || start < 0) return;
+      if (!Number.isFinite(end)) end = start;
+      out.push({
+        type: type,
+        start: start,
+        end: end,
+        note: text(item.note),
+      });
+    });
+    return out;
+  }
+
   function normalizeLesson(raw, slug) {
     if (!raw || typeof raw !== "object") return null;
     var n = Number(raw.n);
@@ -82,6 +102,7 @@
       durationSec: count(raw.durationSec),
       bytes: Math.floor(count(raw.bytes)),
       words: Math.floor(count(raw.words)),
+      cues: normalizeCues(raw.cues),
     };
   }
 
