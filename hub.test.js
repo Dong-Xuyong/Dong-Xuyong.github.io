@@ -352,6 +352,7 @@ var hubSrc = fs.readFileSync(require("path").join(__dirname, "hub.js"), "utf8");
   "/life-admin/",
   "/books/",
   "/thesis-sprint/",
+  "/closet/",
 ].forEach(function (href) {
   assert.ok(html.indexOf('href="' + href + '"') !== -1, href);
 });
@@ -402,6 +403,7 @@ assert.deepStrictEqual(tileOrder, [
   "life-admin",
   "books",
   "thesis-sprint",
+  "closet",
 ]);
 assert.ok(html.indexOf('data-tile="notes" href="/notes/"') !== -1);
 assert.ok(html.indexOf('href="/notes/"><span class="row-emoji" aria-hidden="true">📝</span>Notes</a>') !== -1);
@@ -461,7 +463,7 @@ assert.strictEqual(speakingTile.indexOf("Speaking Coach"), -1);
 assert.ok(speakingTile.indexOf("tile-count") !== -1);
 assert.ok(speakingTile.indexOf(">Practice<") !== -1);
 assert.ok(speakingTile.indexOf("assets/art/speaking.webp") !== -1);
-assert.ok(html.indexOf("hub.js?v=28") !== -1);
+assert.ok(html.indexOf("hub.js?v=29") !== -1);
 assert.ok(html.indexOf('data-tile="music" href="/music/"') !== -1);
 assert.ok(html.indexOf('href="/music/"><span class="row-emoji" aria-hidden="true">🎵</span>Music</a>') !== -1);
 assert.ok(html.indexOf("assets/art/music.webp") !== -1);
@@ -845,6 +847,7 @@ assert.strictEqual(Hub.tileCountState("New places"), "muted");
 assert.strictEqual(Hub.tileCountState("Renewals & docs"), "muted");
 assert.strictEqual(Hub.tileCountState("Books & notes"), "muted");
 assert.strictEqual(Hub.tileCountState("MEGSI sprints"), "muted");
+assert.strictEqual(Hub.tileCountState("Outfits"), "muted");
 assert.strictEqual(Hub.tileCountState("4 this year"), "active");
 assert.strictEqual(Hub.tileCountState("2 overdue"), "active");
 assert.strictEqual(Hub.tileCountState("1 reading"), "active");
@@ -965,6 +968,7 @@ assert.deepStrictEqual(Hub.fallbackTiles(), {
   "life-admin": "Renewals & docs",
   books: "Books & notes",
   "thesis-sprint": "MEGSI sprints",
+  closet: "Outfits",
 });
 assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "track", moods: ["Liked"] }] }), "1 liked");
 assert.strictEqual(Hub.musicTile({ music: [{ id: "a", type: "track" }, { id: "b", type: "video" }] }), "1 track");
@@ -1086,8 +1090,9 @@ assert.strictEqual(Hub.thesisSprintTile({
 }), "2 sprints");
 assert.strictEqual(Hub.thesisSprintTile({ thesisSprint: { chapters: [], sprints: [] } }), "MEGSI sprints");
 assert.strictEqual(Hub.thesisSprintTile({ thesisSprintError: true }), "MEGSI sprints");
+assert.strictEqual(Hub.closetTile(), "Outfits");
 var liveCounts = Hub.tileCounts(baseSources(), Hub.missingItems(baseSources(), today, 9), today);
-["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people", "places", "life-admin", "books", "thesis-sprint"].forEach(function (key) {
+["music", "speaking", "mandarin", "wiki-insights", "study", "notes", "health", "swipe-jobs", "interview", "skills", "compass", "referee", "people", "places", "life-admin", "books", "thesis-sprint", "closet"].forEach(function (key) {
   assert.ok(liveCounts[key], key);
   assert.notStrictEqual(liveCounts[key], "Open", key);
   assert.notStrictEqual(liveCounts[key], "open", key);
@@ -1108,18 +1113,24 @@ assert.ok(html.indexOf('data-tile="places" href="/places/"') !== -1);
 assert.ok(html.indexOf('data-tile="life-admin" href="/life-admin/"') !== -1);
 assert.ok(html.indexOf('data-tile="books" href="/books/"') !== -1);
 assert.ok(html.indexOf('data-tile="thesis-sprint" href="/thesis-sprint/"') !== -1);
+assert.ok(html.indexOf('data-tile="closet" href="/closet/"') !== -1);
 assert.ok(html.indexOf("assets/art/places.svg") !== -1);
 assert.ok(html.indexOf("assets/art/life-admin.svg") !== -1);
 assert.ok(html.indexOf("assets/art/books.svg") !== -1);
 assert.ok(html.indexOf("assets/art/thesis-sprint.svg") !== -1);
+assert.ok(html.indexOf("assets/art/closet.svg") !== -1);
 assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/places.svg")));
 assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/life-admin.svg")));
 assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/books.svg")));
 assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/thesis-sprint.svg")));
+assert.ok(fs.existsSync(require("path").join(__dirname, "assets/art/closet.svg")));
 assert.ok(html.indexOf('href="/places/"><span class="row-emoji" aria-hidden="true">📍</span>Places</a>') !== -1);
 assert.ok(html.indexOf('href="/life-admin/"><span class="row-emoji" aria-hidden="true">📋</span>Life Admin</a>') !== -1);
 assert.ok(html.indexOf('href="/books/"><span class="row-emoji" aria-hidden="true">📕</span>Books</a>') !== -1);
 assert.ok(html.indexOf('href="/thesis-sprint/"><span class="row-emoji" aria-hidden="true">🎓</span>Thesis Sprint</a>') !== -1);
+assert.ok(html.indexOf('href="/closet/"><span class="row-emoji" aria-hidden="true">👕</span>Closet</a>') !== -1);
+assert.ok(html.indexOf(">Outfits<") !== -1);
+assert.strictEqual(hubSrc.indexOf('["closet", "closet"]'), -1);
 assert.ok(tileOrder.indexOf("music") === 0);
 assert.ok(tileOrder.indexOf("speaking") === 1);
 assert.ok(tileOrder.indexOf("mandarin") === 2);
