@@ -164,10 +164,12 @@ assert.deepStrictEqual(StoriesCore.readerFields(story.lessons[0]), {
   lesson: "",
   paragraphs: ["Body one"],
   phraseToSteal: "Keep this line.",
+  story: "Body one",
+  cues: [],
 });
 assert.deepStrictEqual(
   StoriesCore.readerFields({ takeaway: "Key line", lesson: "Longer lesson note", story: "Para one.\n\nPara two.", phraseToSteal: "" }),
-  { keyLine: "Key line", lesson: "Longer lesson note", paragraphs: ["Para one.", "Para two."], phraseToSteal: "" }
+  { keyLine: "Key line", lesson: "Longer lesson note", paragraphs: ["Para one.", "Para two."], phraseToSteal: "", story: "Para one.\n\nPara two.", cues: [] }
 );
 assert.deepStrictEqual(StoriesCore.readerMeta(story, story.lessons[0]), {
   title: "First",
@@ -238,9 +240,15 @@ assert.strictEqual(viewSrc.indexOf("input.focus()"), -1);
 
 var appHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appHtml.indexOf('id="stories-kw-input"') !== -1);
-assert.ok(appHtml.indexOf("app.css?v=13") !== -1);
-assert.ok(appHtml.indexOf("stories-core.js?v=3") !== -1);
-assert.ok(appHtml.indexOf("stories-view.js?v=3") !== -1);
+assert.ok(appHtml.indexOf("app.css?v=14") !== -1);
+assert.ok(appHtml.indexOf("stories-core.js?v=4") !== -1);
+assert.ok(appHtml.indexOf("stories-view.js?v=4") !== -1);
+assert.ok(appHtml.indexOf("delivery-cues.js?v=1") !== -1);
+assert.ok(viewSrc.indexOf("DeliveryCues") !== -1);
+assert.ok(viewSrc.indexOf("st-cue-legend") !== -1);
+assert.ok(viewSrc.indexOf("plainStoryText") !== -1);
+assert.ok(viewSrc.indexOf("scaleFromPinch") !== -1);
+assert.ok(viewSrc.indexOf("touch-action") === -1);
 assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1);
 assert.strictEqual(appHtml.indexOf("← Hub"), -1);
 

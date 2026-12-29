@@ -369,6 +369,12 @@
   var READER_SIZES = ["sm", "md", "lg"];
   var READER_SPEEDS = [0.75, 1, 1.25];
   var READER_SIZE_KEY = "speaking-stories-reader-size-v1";
+  var READER_SCALE_KEY = "speaking-stories-reader-scale-v1";
+  var READER_SCALE_MIN = 0.8;
+  var READER_SCALE_MAX = 2.2;
+  var READER_SCALE_SNAPS = { sm: 0.86, md: 1, lg: 1.16 };
+  var READER_SCALE_SNAP_EPS = 0.03;
+  var CUES_HIDDEN_KEY = "speaking-stories-cues-hidden-v1";
 
   function splitParagraphs(value) {
     return String(value || "")
@@ -384,6 +390,91 @@
   function cycleReaderSize(value) {
     var current = normalizeReaderSize(value);
     return READER_SIZES[(READER_SIZES.indexOf(current) + 1) % READER_SIZES.length];
+  }
+
+  function clampReaderScale(value) {
+    var n = Number(value);
+    if (!Number.isFinite(n)) return READER_SCALE_SNAPS.md;
+    if (n < READER_SCALE_MIN) return READER_SCALE_MIN;
+    if (n > READER_SCALE_MAX) return READER_SCALE_MAX;
+    return Math.round(n * 1000) / 1000;
+  }
+
+  function sizeToScale(size) {
+    var key = normalizeReaderSize(size);
+    return READER_SCALE_SNAPS[key] || READER_SCALE_SNAPS.md;
+  }
+
+  function snapSizeForScale(scale) {
+    var value = clampReaderScale(scale);
+    var best = null;
+    var bestDist = Infinity;
+    READER_SIZES.forEach(function (size) {
+      var dist = Math.abs(value - READER_SCALE_SNAPS[size]);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = size;
+      }
+    });
+    if (bestDist <= READER_SCALE_SNAP_EPS) return best;
+    return null;
+  }
+
+  function nearestReaderSize(scale) {
+    return snapSizeForScale(scale) || (function () {
+      var value = clampReaderScale(scale);
+      var best = "md";
+      var bestDist = Infinity;
+      READER_SIZES.forEach(function (size) {
+        var dist = Math.abs(value - READER_SCALE_SNAPS[size]);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = size;
+        }
+      });
+      return best;
+    })();
+  }
+
+  function cycleReaderSizeFromScale(scale) {
+    return cycleReaderSize(nearestReaderSize(scale));
+  }
+
+  function scaleFromPinch(startScale, startDist, currentDist) {
+    var start = clampReaderScale(startScale);
+    var from = Number(startDist);
+    var to = Number(currentDist);
+    if (!(from > 0) || !Number.isFinite(to) || to < 0) return start;
+    return clampReaderScale(start * (to / from));
+  }
+
+  function parseStoredReaderScale(rawScale, rawSize) {
+    if (rawScale != null && String(rawScale).trim() !== "") {
+      var n = Number(rawScale);
+      if (Number.isFinite(n)) return clampReaderScale(n);
+    }
+    if (rawSize) return sizeToScale(rawSize);
+    return READER_SCALE_SNAPS.md;
+  }
+
+  function persistReaderScale(storage, scale) {
+    var value = clampReaderScale(scale);
+    var size = snapSizeForScale(value) || nearestReaderSize(value);
+    if (!storage) return { scale: value, size: size };
+    try {
+      storage.setItem(READER_SCALE_KEY, String(value));
+      storage.setItem(READER_SIZE_KEY, size);
+    } catch (e) {}
+    return { scale: value, size: size };
+  }
+
+  function loadReaderScale(storage) {
+    if (!storage) return READER_SCALE_SNAPS.md;
+    try {
+      return parseStoredReaderScale(storage.getItem(READER_SCALE_KEY), storage.getItem(READER_SIZE_KEY));
+    } catch (e) {
+      return READER_SCALE_SNAPS.md;
+    }
   }
 
   function normalizeReaderSpeed(value) {
@@ -417,6 +508,8 @@
       lesson: extraLesson,
       paragraphs: paragraphs,
       phraseToSteal: text(lesson && lesson.phraseToSteal),
+      story: story,
+      cues: lesson && Array.isArray(lesson.cues) ? lesson.cues : [],
     };
   }
 
@@ -509,9 +602,23 @@
     READER_SIZES: READER_SIZES,
     READER_SPEEDS: READER_SPEEDS,
     READER_SIZE_KEY: READER_SIZE_KEY,
+    READER_SCALE_KEY: READER_SCALE_KEY,
+    READER_SCALE_MIN: READER_SCALE_MIN,
+    READER_SCALE_MAX: READER_SCALE_MAX,
+    READER_SCALE_SNAPS: READER_SCALE_SNAPS,
+    CUES_HIDDEN_KEY: CUES_HIDDEN_KEY,
     splitParagraphs: splitParagraphs,
     normalizeReaderSize: normalizeReaderSize,
     cycleReaderSize: cycleReaderSize,
+    clampReaderScale: clampReaderScale,
+    sizeToScale: sizeToScale,
+    snapSizeForScale: snapSizeForScale,
+    nearestReaderSize: nearestReaderSize,
+    cycleReaderSizeFromScale: cycleReaderSizeFromScale,
+    scaleFromPinch: scaleFromPinch,
+    parseStoredReaderScale: parseStoredReaderScale,
+    persistReaderScale: persistReaderScale,
+    loadReaderScale: loadReaderScale,
     normalizeReaderSpeed: normalizeReaderSpeed,
     neighborKey: neighborKey,
     readerFields: readerFields,
