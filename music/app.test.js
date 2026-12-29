@@ -191,8 +191,8 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=21") !== -1, "app.js cache version bumped to v=21");
-assert.ok(htmlSrc.indexOf("styles.css?v=12") !== -1, "styles.css cache version bumped to v=12");
+assert.ok(htmlSrc.indexOf("app.js?v=22") !== -1, "app.js cache version bumped to v=22");
+assert.ok(htmlSrc.indexOf("styles.css?v=13") !== -1, "styles.css cache version bumped to v=13");
 assert.ok(appSrc.indexOf('fetch("data/music.json?v=3")') !== -1, "music.json cache version bumped to v=3");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
@@ -316,7 +316,7 @@ assert.ok(appSrc.indexOf('"fullscreenchange"') !== -1 && appSrc.indexOf('"popsta
 assert.ok(appSrc.indexOf("player-wrap\").style.display") === -1, "player is not hidden");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1 && appSrc.indexOf("ov.appendChild(wrap)") === -1, "player is not moved into a view or overlay");
 var cssSrc = fs.readFileSync(path.join(__dirname, "styles.css"), "utf8");
-assert.ok(/\.karaoke-line \{[^}]*font-size: 28px/.test(cssSrc), "karaoke lines are 28px");
+assert.ok(/\.karaoke-line \{[^}]*font-size: calc\(28px \* var\(--lyrics-scale, 1\)\)/.test(cssSrc), "karaoke lines scale from a 28px base");
 assert.ok(cssSrc.indexOf(".karaoke {") !== -1 && /\.karaoke \{[^}]*position: fixed/.test(cssSrc), "karaoke overlay is fixed over the viewport");// Karaoke stays open when the song changes (hash navigation leaves fullscreen and fires popstate).
 assert.ok(appSrc.indexOf("karaoke.songChangedAt = Date.now()") !== -1, "karaoke notes song changes");
 assert.ok(appSrc.indexOf("refullscreenKaraoke()") !== -1, "karaoke re-enters fullscreen after a song change");
@@ -951,4 +951,58 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   Music.setFallbackLyrics(null);
   Music.setSimplifier(null);
   console.log("fallback lyrics tests ok");
+})();
+
+// Lyrics pinch-to-zoom: scale math, clamping, and music-specific persistence.
+(function () {
+  var store;
+  var mem = {
+    data: {},
+    getItem: function (key) {
+      return Object.prototype.hasOwnProperty.call(this.data, key) ? this.data[key] : null;
+    },
+    setItem: function (key, value) {
+      this.data[key] = String(value);
+    },
+  };
+  assert.strictEqual(Music.LYRICS_SCALE_KEY, "music-lyrics-scale");
+  assert.strictEqual(Music.LYRICS_SCALE_MIN, 0.8);
+  assert.strictEqual(Music.LYRICS_SCALE_MAX, 2.2);
+  assert.strictEqual(Music.clampLyricsScale(1), 1);
+  assert.strictEqual(Music.clampLyricsScale(0.5), 0.8);
+  assert.strictEqual(Music.clampLyricsScale(3), 2.2);
+  assert.strictEqual(Music.clampLyricsScale("1.25"), 1.25);
+  assert.strictEqual(Music.clampLyricsScale("nope"), 1);
+  assert.strictEqual(Music.clampLyricsScale(NaN), 1);
+  assert.strictEqual(Music.pinchDistance({ x: 0, y: 0 }, { x: 3, y: 4 }), 5);
+  assert.strictEqual(Music.pinchDistance({ clientX: 10, clientY: 10 }, { clientX: 10, clientY: 20 }), 10);
+  assert.strictEqual(Music.pinchDistance(null, { x: 1, y: 1 }), 0);
+  assert.strictEqual(Music.lyricsScaleFromPinch(1, 100, 150), 1.5);
+  assert.strictEqual(Music.lyricsScaleFromPinch(1, 100, 50), 0.8, "pinch in clamps at 0.8x");
+  assert.strictEqual(Music.lyricsScaleFromPinch(1.5, 100, 200), 2.2, "pinch out clamps at 2.2x");
+  assert.strictEqual(Music.lyricsScaleFromPinch(1.2, 0, 80), 1.2, "zero start distance keeps the start scale");
+  assert.strictEqual(Music.lyricsScaleFromPinch(1, 80, 80), 1);
+  store = Music.writeLyricsScale(mem, 1.75);
+  assert.strictEqual(store, 1.75);
+  assert.strictEqual(mem.getItem("music-lyrics-scale"), "1.75");
+  assert.strictEqual(Music.readLyricsScale(mem), 1.75);
+  Music.writeLyricsScale(mem, 9);
+  assert.strictEqual(Music.readLyricsScale(mem), 2.2, "persisted scale is clamped");
+  mem.setItem("music-lyrics-scale", "0.2");
+  assert.strictEqual(Music.readLyricsScale(mem), 0.8);
+  mem.setItem("music-lyrics-scale", "bad");
+  assert.strictEqual(Music.readLyricsScale(mem), 1);
+  assert.strictEqual(Music.readLyricsScale({ getItem: function () { throw new Error("blocked"); } }), 1);
+  assert.ok(appSrc.indexOf('LYRICS_SCALE_KEY = "music-lyrics-scale"') !== -1);
+  assert.ok(appSrc.indexOf('event.touches.length !== 2') !== -1, "pinch starts only with two touches");
+  assert.ok(appSrc.indexOf("if (event.touches.length !== 2) return;") !== -1);
+  assert.ok(appSrc.indexOf('document.addEventListener("touchmove", onLyricsTouchMove, opts)') !== -1);
+  assert.ok(appSrc.indexOf("passive: false") !== -1, "touchmove can preventDefault during a pinch");
+  assert.ok(appSrc.indexOf("if (!lyricsPinch.active || event.touches.length !== 2) return;") !== -1, "one-finger moves are not intercepted");
+  assert.ok(appSrc.indexOf('setProperty("--lyrics-scale"') !== -1, "scale is applied as a CSS custom property");
+  assert.ok(htmlSrc.indexOf("user-scalable") === -1 && htmlSrc.indexOf("maximum-scale") === -1, "viewport meta is unchanged");
+  assert.ok(cssSrc.indexOf("--lyrics-scale: 1") !== -1);
+  assert.ok(/\.lyrics-body \{[^}]*font-size: calc\(0\.98rem \* var\(--lyrics-scale, 1\)\)/.test(cssSrc), "song-page lyrics scale from the base size");
+  assert.ok(cssSrc.indexOf("touch-action: pan-y") !== -1, "lyrics keep native vertical pan");
+  console.log("lyrics pinch scale tests ok");
 })();

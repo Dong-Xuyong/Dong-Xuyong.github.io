@@ -5,6 +5,7 @@
   --topbar-h: 3.5rem;
   --music-fav: #e11d48;
   --music-fav-soft: rgba(225, 29, 72, 0.1);
+  --lyrics-scale: 1;
 }
 
 html.dark {
@@ -818,8 +819,9 @@ button:disabled:hover {
 }
 
 .lyrics-body {
-  font-size: 0.98rem;
+  font-size: calc(0.98rem * var(--lyrics-scale, 1));
   line-height: 1.55;
+  touch-action: pan-y;
 }
 
 .lyrics-body.is-synced {
@@ -854,7 +856,7 @@ button:disabled:hover {
 .lyrics-body.is-loading,
 .lyrics-body.is-empty {
   color: hsl(var(--muted-foreground));
-  font-size: 0.86rem;
+  font-size: calc(0.86rem * var(--lyrics-scale, 1));
 }
 
 /* Lyrics header with the Full screen button */
@@ -932,12 +934,13 @@ button:disabled:hover {
   overflow-anchor: none;
   padding: 40dvh 1.1rem;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .karaoke-line {
   margin: 0;
   padding: 0.35rem 0;
-  font-size: 28px;
+  font-size: calc(28px * var(--lyrics-scale, 1));
   line-height: 1.3;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -947,12 +950,12 @@ button:disabled:hover {
 .karaoke-body.is-synced .karaoke-line {
   color: rgba(245, 242, 236, 0.38);
   cursor: pointer;
-  transition: color 0.2s ease, font-size 0.2s ease;
+  transition: color 0.2s ease;
 }
 
 .karaoke-body.is-synced .karaoke-line.is-active {
   color: #ffffff;
-  font-size: 32px;
+  font-size: calc(32px * var(--lyrics-scale, 1));
   font-weight: 700;
 }
 
@@ -966,7 +969,7 @@ button:disabled:hover {
 .karaoke-note {
   margin: 0 auto 0.9rem;
   max-width: 40rem;
-  font-size: 0.75rem;
+  font-size: calc(0.75rem * var(--lyrics-scale, 1));
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -977,7 +980,7 @@ button:disabled:hover {
 
 .karaoke-body.is-empty {
   color: rgba(245, 242, 236, 0.6);
-  font-size: 1.1rem;
+  font-size: calc(1.1rem * var(--lyrics-scale, 1));
   padding-top: 2rem;
 }
 
@@ -1073,8 +1076,8 @@ button:disabled:hover {
   font-family: "PingFang SC", "Noto Sans", "Hiragino Sans GB", "Segoe UI", "Roboto", sans-serif;
 }
 
-.lyric-line .py-py { font-size: clamp(10px, 0.68em, 12px); }
-.karaoke-line .py-py { font-size: clamp(12px, 0.46em, 14px); }
+.lyric-line .py-py { font-size: clamp(10px, 0.68em, calc(12px * var(--lyrics-scale, 1))); }
+.karaoke-line .py-py { font-size: clamp(12px, 0.46em, calc(14px * var(--lyrics-scale, 1))); }
 
 .py-plain {
   display: inline;
