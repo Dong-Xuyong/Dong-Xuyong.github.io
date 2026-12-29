@@ -1568,6 +1568,7 @@
     body.addEventListener("click", function (event) {
       var line = event.target.closest(".karaoke-line");
       var idx;
+      if (lyricsPinchEndedAt && Date.now() - lyricsPinchEndedAt < 450) return;
       if (!line || !karaoke.synced || !karaoke.lines) return;
       idx = parseInt(line.getAttribute("data-idx"), 10);
       if (isNaN(idx) || !karaoke.lines[idx]) return;
@@ -1957,6 +1958,63 @@
     return "";
   }
 
+  // Lyrics text size: two-finger pinch scales only the lyrics, not the page.
+  var LYRICS_SCALE_KEY = "music-lyrics-scale";
+  var LYRICS_SCALE_MIN = 0.8;
+  var LYRICS_SCALE_MAX = 2.2;
+  var LYRICS_SCALE_DEFAULT = 1;
+
+  function clampLyricsScale(value) {
+    var n = typeof value === "number" ? value : parseFloat(value);
+    if (!isFinite(n)) return LYRICS_SCALE_DEFAULT;
+    if (n < LYRICS_SCALE_MIN) return LYRICS_SCALE_MIN;
+    if (n > LYRICS_SCALE_MAX) return LYRICS_SCALE_MAX;
+    return Math.round(n * 1000) / 1000;
+  }
+
+  function pinchDistance(a, b) {
+    var ax;
+    var ay;
+    var bx;
+    var by;
+    var dx;
+    var dy;
+    if (!a || !b) return 0;
+    ax = typeof a.clientX === "number" ? a.clientX : a.x;
+    ay = typeof a.clientY === "number" ? a.clientY : a.y;
+    bx = typeof b.clientX === "number" ? b.clientX : b.x;
+    by = typeof b.clientY === "number" ? b.clientY : b.y;
+    if (![ax, ay, bx, by].every(function (n) { return typeof n === "number" && isFinite(n); })) return 0;
+    dx = ax - bx;
+    dy = ay - by;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function lyricsScaleFromPinch(startScale, startDistance, currentDistance) {
+    var start = clampLyricsScale(startScale);
+    if (!(startDistance > 0) || !(currentDistance > 0)) return start;
+    return clampLyricsScale(start * (currentDistance / startDistance));
+  }
+
+  function readLyricsScale(storage) {
+    var raw;
+    try {
+      raw = storage && typeof storage.getItem === "function" ? storage.getItem(LYRICS_SCALE_KEY) : null;
+    } catch (err) {
+      return LYRICS_SCALE_DEFAULT;
+    }
+    if (raw == null || raw === "") return LYRICS_SCALE_DEFAULT;
+    return clampLyricsScale(parseFloat(raw));
+  }
+
+  function writeLyricsScale(storage, scale) {
+    var next = clampLyricsScale(scale);
+    try {
+      if (storage && typeof storage.setItem === "function") storage.setItem(LYRICS_SCALE_KEY, String(next));
+    } catch (err) {}
+    return next;
+  }
+
   // Expand / collapse the CSS full-screen player without touching the iframe.
   function playerExpandNext(open, action) {
     if (action === "open") return true;
@@ -2034,6 +2092,15 @@
     youtubePlayerVars: youtubePlayerVars,
     plainEmbedSrc: plainEmbedSrc,
     playerExpandNext: playerExpandNext,
+    LYRICS_SCALE_KEY: LYRICS_SCALE_KEY,
+    LYRICS_SCALE_MIN: LYRICS_SCALE_MIN,
+    LYRICS_SCALE_MAX: LYRICS_SCALE_MAX,
+    LYRICS_SCALE_DEFAULT: LYRICS_SCALE_DEFAULT,
+    clampLyricsScale: clampLyricsScale,
+    pinchDistance: pinchDistance,
+    lyricsScaleFromPinch: lyricsScaleFromPinch,
+    readLyricsScale: readLyricsScale,
+    writeLyricsScale: writeLyricsScale,
   };
 
   root.Music = api;
@@ -2974,7 +3041,80 @@
     if (entry) startPlayback(entry);
   }
 
+  var lyricsScale = LYRICS_SCALE_DEFAULT;
+  var lyricsPinch = { active: false, startDist: 0, startScale: LYRICS_SCALE_DEFAULT };
+  var lyricsPinchEndedAt = 0;
+
+  function applyLyricsScale(scale) {
+    lyricsScale = clampLyricsScale(scale);
+    document.documentElement.style.setProperty("--lyrics-scale", String(lyricsScale));
+    return lyricsScale;
+  }
+
+  function lyricsPinchSurface(event) {
+    var t = event && event.target;
+    var i;
+    var touch;
+    var el;
+    if (t && t.closest && t.closest(".lyrics-body, .karaoke-body")) return true;
+    if (!event || !event.touches) return false;
+    for (i = 0; i < event.touches.length; i++) {
+      touch = event.touches[i];
+      el = document.elementFromPoint(touch.clientX, touch.clientY);
+      if (el && el.closest && el.closest(".lyrics-body, .karaoke-body")) return true;
+    }
+    return false;
+  }
+
+  function lyricsTouchPair(touches) {
+    if (!touches || touches.length !== 2) return null;
+    return [
+      { x: touches[0].clientX, y: touches[0].clientY },
+      { x: touches[1].clientX, y: touches[1].clientY },
+    ];
+  }
+
+  function onLyricsTouchStart(event) {
+    var pair;
+    if (event.touches.length !== 2) return;
+    if (!lyricsPinch.active && !lyricsPinchSurface(event)) return;
+    pair = lyricsTouchPair(event.touches);
+    lyricsPinch.active = true;
+    lyricsPinch.startDist = pinchDistance(pair[0], pair[1]);
+    lyricsPinch.startScale = lyricsScale;
+    if (event.cancelable) event.preventDefault();
+  }
+
+  function onLyricsTouchMove(event) {
+    var pair;
+    var dist;
+    if (!lyricsPinch.active || event.touches.length !== 2) return;
+    if (event.cancelable) event.preventDefault();
+    pair = lyricsTouchPair(event.touches);
+    dist = pinchDistance(pair[0], pair[1]);
+    applyLyricsScale(lyricsScaleFromPinch(lyricsPinch.startScale, lyricsPinch.startDist, dist));
+    writeLyricsScale(localStorage, lyricsScale);
+  }
+
+  function onLyricsTouchEnd(event) {
+    if (!lyricsPinch.active) return;
+    if (event.touches && event.touches.length >= 2) return;
+    lyricsPinch.active = false;
+    lyricsPinchEndedAt = Date.now();
+    writeLyricsScale(localStorage, lyricsScale);
+  }
+
+  function bindLyricsPinch() {
+    var opts = { capture: true, passive: false };
+    applyLyricsScale(readLyricsScale(localStorage));
+    document.addEventListener("touchstart", onLyricsTouchStart, opts);
+    document.addEventListener("touchmove", onLyricsTouchMove, opts);
+    document.addEventListener("touchend", onLyricsTouchEnd, opts);
+    document.addEventListener("touchcancel", onLyricsTouchEnd, opts);
+  }
+
   function bind() {
+    bindLyricsPinch();
     document.getElementById("chip-row").addEventListener("click", onChipClick);
     document.getElementById("sheet-body").addEventListener("click", onChipClick);
     document.getElementById("view").addEventListener("click", function (event) {
