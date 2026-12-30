@@ -964,8 +964,8 @@
     var plain;
     if (!rec) return "";
     plain = rec.plainLyrics || rec.plain || "";
-    if (String(plain).trim()) return String(plain);
-    return String(rec.syncedLyrics || rec.synced || "").replace(/\[[^\]]*\]/g, " ");
+    if (String(plain).trim()) return stripLyricTimeTags(plain);
+    return stripLyricTimeTags(rec.syncedLyrics || rec.synced || "");
   }
 
   // Punctuation-free text so a romanized artist record can be checked against
@@ -975,6 +975,7 @@
     try { s = s.normalize("NFKC"); } catch (err) {}
     s = toSimplified(s).toLowerCase();
     s = s.replace(/\[[^\]]*\]/g, "");
+    s = s.replace(WORD_TIME_TAG, "");
     s = s.replace(/[她牠祂妳]/g, "他");
     s = s.replace(/[^\w\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]+/g, "");
     return s;
@@ -1230,7 +1231,7 @@
       var rec = raw ? JSON.parse(raw) : null;
       if (!rec || typeof rec !== "object") return null;
       if (rec.at && Date.now() - rec.at > LYRICS_CACHE_MAX_AGE && rec.none) return null;
-      return rec;
+      return normalizeLyricsRecord(rec);
     } catch (err) {
       return null;
     }
@@ -1238,15 +1239,172 @@
 
   function writeLyricsCache(id, rec) {
     try {
+      rec = normalizeLyricsRecord(rec || {});
       rec.at = Date.now();
       localStorage.setItem(LYRICS_CACHE_PREFIX + id, JSON.stringify(rec));
     } catch (err) {}
   }
 
+  // Enhanced LRC (A2) word times: <mm:ss.xx> or <mm:ss.xxx>.
+  var WORD_TIME_TAG = /<\d{1,3}:\d{1,2}(?:\.\d+)?>/g;
+  var WORD_TIME_TAG_ONE = /<(\d{1,3}):(\d{1,2}(?:\.\d+)?)>/;
+
+  function lyricTimeValue(min, sec) {
+    return parseInt(min, 10) * 60 + parseFloat(sec);
+  }
+
+  function stripWordTimeTags(text) {
+    return String(text || "").replace(WORD_TIME_TAG, "");
+  }
+
+  function stripLyricTimeTags(text) {
+    return stripWordTimeTags(String(text || "").replace(/\[[^\]]*\]/g, " "));
+  }
+
+  function firstWordTime(text) {
+    var m = WORD_TIME_TAG_ONE.exec(String(text || ""));
+    return m ? { t: lyricTimeValue(m[1], m[2]), stamp: m[1] + ":" + m[2] } : null;
+  }
+
+  function lineTimeStamps(line) {
+    var re = /\[(\d{1,3}):(\d{1,2}(?:\.\d+)?)\]/g;
+    var m;
+    var stamps = [];
+    var last = 0;
+    while ((m = re.exec(line))) {
+      stamps.push({ t: lyricTimeValue(m[1], m[2]), stamp: m[1] + ":" + m[2] });
+      last = re.lastIndex;
+    }
+    return { stamps: stamps, last: last };
+  }
+
+  function wordTagCount(text) {
+    var m = String(text || "").match(WORD_TIME_TAG);
+    WORD_TIME_TAG.lastIndex = 0;
+    return m ? m.length : 0;
+  }
+
+  // A fragment is one sung character/word on its own line. A full enhanced line
+  // already carries the whole verse plus several word tags, so it must not merge.
+  function isWordFragmentLine(line) {
+    var text = stripWordTimeTags(line).replace(/^\s+|\s+$/g, "");
+    var tags = wordTagCount(line);
+    var cjk;
+    if (!tags) return false;
+    if (!text) return true;
+    cjk = text.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || [];
+    if (tags >= 2 && text.replace(/\s+/g, "").length >= 2) return false;
+    if (cjk.length >= 4) return false;
+    if (/\s/.test(text) && text.split(/\s+/).filter(Boolean).length >= 3) return false;
+    return true;
+  }
+
+  function joinLyricBits(left, right) {
+    var a = String(left || "");
+    var b = String(right || "");
+    var end;
+    var start;
+    if (!a) return b;
+    if (!b) return a;
+    end = a.charAt(a.length - 1);
+    start = b.charAt(0);
+    if (/\s/.test(end) || /\s/.test(start)) return a + b;
+    if (/[A-Za-z0-9]/.test(end) && /[A-Za-z0-9]/.test(start)) return a + " " + b;
+    return a + b;
+  }
+
+  function formatSyncedLyricLine(stamps, body) {
+    var prefix = (stamps || []).map(function (s) { return "[" + s.stamp + "]"; }).join("");
+    body = String(body || "").replace(/[ \t]+/g, " ").trim();
+    return prefix + (body ? body : "");
+  }
+
+  // Shared lyrics normalizer: strip A2 word tags and join word-per-line dumps
+  // into standard LRC / plain lines. Used for cache, LRCLIB, and fallbacks.
+  function normalizeLyricsText(text, asSynced) {
+    var src = String(text || "");
+    var lines;
+    var out = [];
+    var pending = null;
+    var hasWordTags;
+    if (!src) return src;
+    hasWordTags = WORD_TIME_TAG.test(src);
+    WORD_TIME_TAG.lastIndex = 0;
+    if (!hasWordTags) return src;
+    lines = src.split(/\r?\n/);
+
+    function flushPending() {
+      var body;
+      if (!pending) return;
+      body = pending.parts.reduce(joinLyricBits, "");
+      if (asSynced || pending.stamps) out.push(formatSyncedLyricLine(pending.stamps || [{ stamp: pending.stamp }], body));
+      else out.push(String(body || "").replace(/[ \t]+/g, " ").trim());
+      pending = null;
+    }
+
+    lines.forEach(function (line) {
+      var parsed;
+      var word;
+      var piece;
+      if (!String(line).trim()) {
+        flushPending();
+        if (!asSynced) out.push("");
+        return;
+      }
+      parsed = lineTimeStamps(line);
+      if (parsed.stamps.length) {
+        flushPending();
+        pending = {
+          stamps: parsed.stamps,
+          stamp: parsed.stamps[0].stamp,
+          parts: [stripWordTimeTags(line.slice(parsed.last))],
+          wordOnly: false,
+        };
+        flushPending();
+        return;
+      }
+      word = firstWordTime(line);
+      if (word && isWordFragmentLine(line)) {
+        piece = stripWordTimeTags(line).replace(/^\s+|\s+$/g, "");
+        if (pending && pending.wordOnly) pending.parts.push(piece);
+        else {
+          flushPending();
+          pending = { stamps: null, stamp: word.stamp, parts: [piece], wordOnly: true };
+        }
+        return;
+      }
+      if (word) {
+        flushPending();
+        pending = {
+          stamps: null,
+          stamp: word.stamp,
+          parts: [stripWordTimeTags(line)],
+          wordOnly: false,
+        };
+        flushPending();
+        return;
+      }
+      flushPending();
+      out.push(stripWordTimeTags(line));
+    });
+    flushPending();
+    return out.join("\n");
+  }
+
+  function normalizeLyricsRecord(rec) {
+    if (!rec || typeof rec !== "object") return rec;
+    if (rec.synced) rec.synced = normalizeLyricsText(rec.synced, true);
+    if (rec.plain) rec.plain = normalizeLyricsText(rec.plain, false);
+    if (rec.syncedLyrics) rec.syncedLyrics = normalizeLyricsText(rec.syncedLyrics, true);
+    if (rec.plainLyrics) rec.plainLyrics = normalizeLyricsText(rec.plainLyrics, false);
+    return rec;
+  }
+
   // "[mm:ss.xx] line" -> [{t, text}], sorted by time. Empty lines are kept as gaps.
+  // Enhanced LRC word tags are stripped first so cached and live lyrics share one path.
   function parseSyncedLyrics(text) {
     var out = [];
-    String(text || "").split(/\r?\n/).forEach(function (line) {
+    String(normalizeLyricsText(text, true) || "").split(/\r?\n/).forEach(function (line) {
       var re = /\[(\d{1,3}):(\d{1,2}(?:\.\d+)?)\]/g;
       var m;
       var stamps = [];
@@ -1256,7 +1414,7 @@
         last = re.lastIndex;
       }
       if (!stamps.length) return;
-      var body = line.slice(last).trim();
+      var body = stripWordTimeTags(line.slice(last)).trim();
       stamps.forEach(function (t) { out.push({ t: t, text: body }); });
     });
     out.sort(function (a, b) { return a.t - b.t; });
@@ -1379,6 +1537,7 @@
   function renderLyricsInto(body, entry, rec) {
     var lines;
     var plain;
+    rec = normalizeLyricsRecord(rec);
     body.textContent = "";
     lyricsState = null;
     if (!rec || rec.none || (!rec.synced && !rec.plain && !rec.instrumental)) {
@@ -1404,7 +1563,7 @@
         return;
       }
     }
-    plain = String(rec.plain || "").trim();
+    plain = String(normalizeLyricsText(rec.plain || "", false) || "").trim();
     if (!plain) {
       body.className = "lyrics-body is-empty";
       body.textContent = "No lyrics found";
@@ -1450,12 +1609,12 @@
       return section;
     }
     lookupLyrics(entry).then(function (rec) {
-      var store = rec ? {
+      var store = rec ? normalizeLyricsRecord({
         synced: rec.syncedLyrics || "",
         plain: rec.plainLyrics || "",
         instrumental: !!rec.instrumental,
         lrclibId: rec.id,
-      } : { none: true };
+      }) : { none: true };
       writeLyricsCache(entry.id, store);
       if (token !== lyricsToken || !body.isConnected) return;
       renderLyricsInto(body, entry, store);
@@ -1652,7 +1811,7 @@
 
   function fillKaraoke(entry) {
     var body = document.getElementById("karaoke-body");
-    var rec = readLyricsCache(entry.id);
+    var rec = normalizeLyricsRecord(readLyricsCache(entry.id));
     var lines;
     karaoke.entryId = entry.id;
     karaoke.els = [];
@@ -1684,7 +1843,7 @@
         return p;
       });
     } else {
-      var plainText = String(rec.plain || "").trim();
+      var plainText = String(normalizeLyricsText(rec.plain || "", false) || "").trim();
       var note;
       body.classList.add("is-plain");
       if (plainText) {
@@ -2053,6 +2212,8 @@
     cleanLyricsTitle: cleanLyricsTitle,
     lyricsTitleVariants: lyricsTitleVariants,
     parseSyncedLyrics: parseSyncedLyrics,
+    normalizeLyricsText: normalizeLyricsText,
+    normalizeLyricsRecord: normalizeLyricsRecord,
     activeLyricIndex: activeLyricIndex,
     prevTarget: prevTarget,
     hasSyncedLyrics: hasSyncedLyrics,

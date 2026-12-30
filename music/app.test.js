@@ -191,7 +191,7 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=22") !== -1, "app.js cache version bumped to v=22");
+assert.ok(htmlSrc.indexOf("app.js?v=23") !== -1, "app.js cache version bumped to v=23");
 assert.ok(htmlSrc.indexOf("styles.css?v=13") !== -1, "styles.css cache version bumped to v=13");
 assert.ok(appSrc.indexOf('fetch("data/music.json?v=3")') !== -1, "music.json cache version bumped to v=3");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
@@ -300,6 +300,36 @@ assert.deepStrictEqual(Music.parseSyncedLyrics("[00:16.82] a\n[01:02.50] b\n[00:
   { t: 16.82, text: "a" },
   { t: 62.5, text: "b" },
 ]);
+assert.deepStrictEqual(
+  Music.parseSyncedLyrics("[00:43.10]<00:43.373>曹<00:43.700>操<00:43.925>不啰唆"),
+  [{ t: 43.10, text: "曹操不啰唆" }],
+  "inline enhanced LRC strips word tags and keeps the line time"
+);
+assert.deepStrictEqual(
+  Music.parseSyncedLyrics("<00:43.373> 曹\n<00:43.700> 操\n<00:43.925> 不啰唆\n\n<00:45.016> 一心要拿荆州"),
+  [
+    { t: 43.373, text: "曹操不啰唆" },
+    { t: 45.016, text: "一心要拿荆州" },
+  ],
+  "word-per-line enhanced LRC joins characters and uses the first word time"
+);
+assert.ok(
+  Music.parseSyncedLyrics("[00:43.10]<00:43.373>曹<00:43.700>操").every(function (line) {
+    return line.text.indexOf("<") === -1;
+  }),
+  "parsed enhanced LRC lines contain no word-time tags"
+);
+assert.strictEqual(
+  Music.normalizeLyricsText("<00:43.373>曹\n<00:43.700>操", false),
+  "曹操",
+  "plain word-per-line lyrics join without adding line stamps"
+);
+var cachedEnhanced = Music.normalizeLyricsRecord({
+  synced: "[00:43.10]<00:43.373>曹<00:43.700>操",
+  plain: "<00:43.373>曹<00:43.700>操",
+});
+assert.strictEqual(cachedEnhanced.synced.indexOf("<"), -1, "cached synced lyrics lose word-time tags");
+assert.strictEqual(cachedEnhanced.plain, "曹操", "cached plain lyrics lose word-time tags");
 var parsed = Music.parseSyncedLyrics("[00:10.00] a\n[00:20.00] b\n[00:30.00] c");
 assert.strictEqual(Music.activeLyricIndex(parsed, 5), -1);
 assert.strictEqual(Music.activeLyricIndex(parsed, 20), 1);
