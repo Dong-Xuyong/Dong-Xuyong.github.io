@@ -396,7 +396,7 @@
           "</button>" +
         "</div>" +
         '<button type="submit" class="ui-btn st-connect-save">Save</button>' +
-        '<p class="st-connect-note">The token is stored only in this browser and shared by all his apps on this site.</p>' +
+        '<p class="st-connect-note">The token is stored only in this browser and shared by all your apps on this site.</p>' +
       "</form>";
   }
 

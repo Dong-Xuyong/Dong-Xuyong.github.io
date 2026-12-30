@@ -171,6 +171,10 @@ async function run() {
     await emptyLight.page.goto(origin + "/audio-flashcards/#stories", { waitUntil: "networkidle" });
     await emptyLight.page.waitForSelector("#st-connect-form");
     assert.strictEqual(await emptyLight.page.locator("#st-connect-form h2").textContent(), "Connect sync");
+    assert.strictEqual(
+      await emptyLight.page.locator(".st-connect-note").textContent(),
+      "The token is stored only in this browser and shared by all your apps on this site."
+    );
     assert.strictEqual(await emptyLight.page.locator("#st-connect-token").getAttribute("type"), "password");
     assert.strictEqual(await emptyLight.page.locator("#st-connect-token").getAttribute("autocomplete"), "off");
     assert.ok(await emptyLight.page.locator(".st-connect-save").evaluate(function (el) {
