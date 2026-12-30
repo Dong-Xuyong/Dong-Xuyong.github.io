@@ -3,10 +3,12 @@
  * Same localStorage key and repo as the other apps (`dong-gh-sync`,
  * Dong-Xuyong/progress-sync). This file never prompts for a token and never
  * writes a token into a data file. readConfig returns null when the key is
- * missing. fetchJson is GET. saveJson writes one JSON file with the Contents
+ * missing. writeConfig stores { token, repo } in localStorage only.
+ * fetchJson is GET. saveJson writes one JSON file with the Contents
  * API, using the stored config.
  *
  *   GhSync.readConfig()                -> { token, repo } | null
+ *   GhSync.writeConfig(token)          -> { token, repo } | null
  *   GhSync.fetchJson(cfg, appId)       -> Promise<object|null>
  *   GhSync.saveJson(cfg, appId, data)  -> Promise<object>
  */
@@ -27,6 +29,29 @@
     if (!cfg || typeof cfg.token !== "string" || !cfg.token.trim()) return null;
     var repo = typeof cfg.repo === "string" && cfg.repo.trim() ? cfg.repo.trim() : DEFAULT_REPO;
     return { token: cfg.token.trim(), repo: repo };
+  }
+
+  function existingRepo() {
+    var cfg = null;
+    try {
+      cfg = JSON.parse(global.localStorage.getItem(CONFIG_KEY) || "null");
+    } catch (e) {
+      return DEFAULT_REPO;
+    }
+    if (cfg && typeof cfg.repo === "string" && cfg.repo.trim()) return cfg.repo.trim();
+    return DEFAULT_REPO;
+  }
+
+  function writeConfig(token) {
+    var trimmed = typeof token === "string" ? token.trim() : "";
+    if (!trimmed) return null;
+    var cfg = { token: trimmed, repo: existingRepo() };
+    try {
+      global.localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+    } catch (e) {
+      return null;
+    }
+    return cfg;
   }
 
   function fromBase64(b64) {
@@ -163,7 +188,13 @@
     return attempt(true);
   }
 
-  var api = { readConfig: readConfig, fetchJson: fetchJson, saveJson: saveJson, updateJson: updateJson };
+  var api = {
+    readConfig: readConfig,
+    writeConfig: writeConfig,
+    fetchJson: fetchJson,
+    saveJson: saveJson,
+    updateJson: updateJson,
+  };
 
   global.GhSync = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

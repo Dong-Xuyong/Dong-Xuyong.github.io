@@ -9,12 +9,18 @@ function toBase64(text) {
 }
 
 function storage(raw) {
+  var value = raw;
   global.localStorage = {
     getItem: function (key) {
       assert.strictEqual(key, "dong-gh-sync");
-      return raw;
+      return value;
+    },
+    setItem: function (key, next) {
+      assert.strictEqual(key, "dong-gh-sync");
+      value = String(next);
     },
   };
+  return global.localStorage;
 }
 
 function response(status, body) {
@@ -59,6 +65,31 @@ function run() {
   });
   storage(JSON.stringify({ token: TOKEN, repo: "  other/repo  " }));
   assert.deepStrictEqual(GhSync.readConfig(), { token: TOKEN, repo: "other/repo" });
+
+  storage(null);
+  assert.strictEqual(GhSync.writeConfig("  "), null);
+  assert.strictEqual(global.localStorage.getItem("dong-gh-sync"), null);
+  assert.deepStrictEqual(GhSync.writeConfig("  " + TOKEN + "  "), {
+    token: TOKEN,
+    repo: "Dong-Xuyong/progress-sync",
+  });
+  assert.deepStrictEqual(JSON.parse(global.localStorage.getItem("dong-gh-sync")), {
+    token: TOKEN,
+    repo: "Dong-Xuyong/progress-sync",
+  });
+  assert.deepStrictEqual(GhSync.readConfig(), {
+    token: TOKEN,
+    repo: "Dong-Xuyong/progress-sync",
+  });
+  storage(JSON.stringify({ token: "old-token", repo: "  other/repo  " }));
+  assert.deepStrictEqual(GhSync.writeConfig(TOKEN), { token: TOKEN, repo: "other/repo" });
+  assert.deepStrictEqual(JSON.parse(global.localStorage.getItem("dong-gh-sync")), {
+    token: TOKEN,
+    repo: "other/repo",
+  });
+  storage(JSON.stringify({ repo: "kept/repo" }));
+  assert.deepStrictEqual(GhSync.writeConfig(TOKEN), { token: TOKEN, repo: "kept/repo" });
+  assert.deepStrictEqual(GhSync.readConfig(), { token: TOKEN, repo: "kept/repo" });
 
   storage(JSON.stringify({ token: TOKEN }));
   var cfg = GhSync.readConfig();

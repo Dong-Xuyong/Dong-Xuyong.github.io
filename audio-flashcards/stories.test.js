@@ -240,15 +240,24 @@ assert.strictEqual(viewSrc.indexOf("input.focus()"), -1);
 
 var appHtml = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appHtml.indexOf('id="stories-kw-input"') !== -1);
-assert.ok(appHtml.indexOf("app.css?v=14") !== -1);
 assert.ok(appHtml.indexOf("stories-core.js?v=4") !== -1);
-assert.ok(appHtml.indexOf("stories-view.js?v=4") !== -1);
 assert.ok(appHtml.indexOf("delivery-cues.js?v=1") !== -1);
 assert.ok(viewSrc.indexOf("DeliveryCues") !== -1);
 assert.ok(viewSrc.indexOf("st-cue-legend") !== -1);
 assert.ok(viewSrc.indexOf("plainStoryText") !== -1);
 assert.ok(viewSrc.indexOf("scaleFromPinch") !== -1);
 assert.ok(viewSrc.indexOf("touch-action") === -1);
+assert.ok(viewSrc.indexOf("Connect sync") !== -1);
+assert.ok(viewSrc.indexOf("st-connect-token") !== -1);
+assert.ok(viewSrc.indexOf('type="password"') !== -1);
+assert.ok(viewSrc.indexOf("That token can't read progress-sync") !== -1);
+assert.ok(viewSrc.indexOf("writeConfig") !== -1);
+assert.strictEqual(viewSrc.indexOf("Stories need the sync token."), -1);
+assert.strictEqual(viewSrc.indexOf("console.log"), -1);
+assert.ok(appHtml.indexOf("app.css?v=15") !== -1);
+assert.ok(appHtml.indexOf("stories-view.js?v=5") !== -1);
+assert.ok(appHtml.indexOf("/dong-ui/gh-sync.js?v=4") !== -1);
+assert.ok(appHtml.indexOf("speaking-app.js?v=11") !== -1);
 assert.strictEqual(appHtml.indexOf("dong-theme-toggle"), -1);
 assert.strictEqual(appHtml.indexOf("← Hub"), -1);
 
