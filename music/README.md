@@ -23,7 +23,7 @@ Array of entries.
 | playlists | string[], optional. YouTube Music playlist names the track came from (`Liked` = liked music). Drives the Playlist chip group |
 | lrclibId | number, optional. LRCLIB record id for the song's lyrics, found by a batch lookup. LRCLIB lyrics themselves stay live; Chinese songs missing from LRCLIB may have a fallback in `data/lyrics-fallback.json` |
 | lyricsOffset | number, optional. Seconds added to lyric timestamps when matching the player. Positive means the highlighted line comes later, for a video whose intro is longer than the album audio the LRC follows |
-| language | string, optional. From the title/artist script, the playlist (Rap pt, cpop), or the LRCLIB lyrics text. Left empty when unknown |
+| language | string, optional. From the title/artist script, the playlist (Rap pt, cpop), the LRCLIB lyrics text, or `scripts/tag-language.js`. Left empty when unknown |
 | year | number, optional. Release year from a matched iTunes Search result |
 | decade | string, optional. Derived from `year`, e.g. `2010s` |
 

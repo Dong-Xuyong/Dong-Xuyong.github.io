@@ -3659,7 +3659,7 @@
     loadYouTube();
   }
 
-  fetch("data/music.json?v=4").then(function (res) {
+  fetch("data/music.json?v=5").then(function (res) {
     if (!res.ok) throw new Error("missing");
     return res.json();
   }).then(boot).catch(function () { boot([]); });
