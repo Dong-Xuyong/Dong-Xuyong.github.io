@@ -686,7 +686,8 @@
     "lrclibId": 4489055,
     "language": "Chinese",
     "mainGenre": "C-pop",
-    "genres": []
+    "genres": [],
+    "lyricsOffset": 55.5
   },
   {
     "id": "yt-itjyryJ-8IU",
@@ -16278,7 +16279,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 12561887,
+    "lrclibId": 29499168,
     "language": "Chinese",
     "mainGenre": "C-pop",
     "genres": [
@@ -17084,7 +17085,8 @@
       "Moonlight"
     ],
     "mainGenre": "C-pop",
-    "genres": []
+    "genres": [],
+    "lrclibId": 23409081
   },
   {
     "id": "yt-9AeTi8AtjYA",
@@ -17392,7 +17394,8 @@
       "Romance"
     ],
     "mainGenre": "C-pop",
-    "genres": []
+    "genres": [],
+    "lrclibId": 9126226
   },
   {
     "id": "yt-hTCtmY7MAbw",
@@ -17630,7 +17633,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 34232546,
+    "lrclibId": 9083713,
     "language": "Chinese",
     "mainGenre": "C-pop",
     "genres": [
@@ -17815,7 +17818,7 @@
     ],
     "mainGenre": "C-pop",
     "genres": [],
-    "lrclibId": 23757164
+    "lrclibId": 23769024
   },
   {
     "id": "yt-Xxojan4QNss",
@@ -17901,7 +17904,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 7967914,
+    "lrclibId": 14618187,
     "language": "Chinese",
     "year": 2013,
     "decade": "2010s",
@@ -18417,7 +18420,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 7584762,
+    "lrclibId": 17461526,
     "language": "Chinese",
     "year": 2018,
     "decade": "2010s",
@@ -19002,7 +19005,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 7022319,
+    "lrclibId": 18151141,
     "language": "Chinese",
     "moods": [
       "Liked"
@@ -19149,7 +19152,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 6931386,
+    "lrclibId": 25263154,
     "language": "Chinese",
     "moods": [
       "Liked"
@@ -19429,7 +19432,7 @@
       "Mandopop",
       "Pop"
     ],
-    "lrclibId": 12464832
+    "lrclibId": 19499204
   },
   {
     "id": "yt-l6a5D6yxqEU",
@@ -19676,7 +19679,8 @@
     "genres": [
       "Mandopop",
       "Pop"
-    ]
+    ],
+    "lrclibId": 32751610
   },
   {
     "id": "yt-VsPFtalJ_-E",
@@ -19801,7 +19805,8 @@
     ],
     "language": "Chinese",
     "mainGenre": "C-pop",
-    "genres": []
+    "genres": [],
+    "lrclibId": 18339
   },
   {
     "id": "yt-mzJepjAn5CE",
@@ -20360,7 +20365,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 32664384,
+    "lrclibId": 36338643,
     "language": "Chinese",
     "mainGenre": "C-pop",
     "genres": []
@@ -20385,7 +20390,7 @@
     "playlists": [
       "cpop"
     ],
-    "lrclibId": 34628345,
+    "lrclibId": 10271890,
     "language": "Chinese",
     "year": 2024,
     "decade": "2020s",

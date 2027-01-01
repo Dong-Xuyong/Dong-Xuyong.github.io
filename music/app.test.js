@@ -19,7 +19,7 @@ var allowed = {
   use: true,
   energy: true,
 };
-var enriched = { playlists: true, lrclibId: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
+var enriched = { playlists: true, lrclibId: true, lyricsOffset: true, language: true, year: true, decade: true, mainGenre: true, genres: true };
 // NetEase import: moods (merged NetEase playlist categories), NetEase source, and how a genre was assigned.
 var neteaseFields = { moods: true, source: true, genreSource: true, moodSource: true };
 var importedAllowed = Object.assign({ playlists: true }, allowed, enriched, neteaseFields);
@@ -191,9 +191,9 @@ var htmlSrc = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 assert.ok(appSrc.indexOf("mount.appendChild(wrap)") === -1, "player must not be moved into the detail view");
 assert.ok(appSrc.indexOf("dock.appendChild(wrap)") === -1, "player must not be moved back into the mini dock");
 assert.ok(appSrc.indexOf("document.body.appendChild(wrap)") !== -1, "player is parked on body");
-assert.ok(htmlSrc.indexOf("app.js?v=23") !== -1, "app.js cache version bumped to v=23");
-assert.ok(htmlSrc.indexOf("styles.css?v=13") !== -1, "styles.css cache version bumped to v=13");
-assert.ok(appSrc.indexOf('fetch("data/music.json?v=3")') !== -1, "music.json cache version bumped to v=3");
+assert.ok(htmlSrc.indexOf("app.js?v=24") !== -1, "app.js cache version bumped to v=24");
+assert.ok(htmlSrc.indexOf("styles.css?v=14") !== -1, "styles.css cache version bumped to v=14");
+assert.ok(appSrc.indexOf('fetch("data/music.json?v=4")') !== -1, "music.json cache version bumped to v=4");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.css?v=7") !== -1, "loads canonical dong-ui theme.css?v=7");
 assert.ok(htmlSrc.indexOf("/dong-ui/theme.js?v=7") !== -1, "loads canonical dong-ui theme.js?v=7");
 assert.ok(htmlSrc.indexOf('class="dong-topbar nav-glass"') !== -1, "uses shared dong-topbar nav-glass header");
@@ -239,9 +239,10 @@ assert.ok(appSrc.indexOf("https://i.ytimg.com/vi/") !== -1);
 var languages = { English: true, Chinese: true, Portuguese: true, Spanish: true, Japanese: true, Korean: true, French: true, Italian: true };
 entries.forEach(function (entry) {
   Object.keys(entry).forEach(function (key) {
-    assert.ok(!/lyric/i.test(key) || key === "lrclibId", "no lyrics text in music.json: " + key);
+    assert.ok(!/lyric/i.test(key) || key === "lrclibId" || key === "lyricsOffset", "no lyrics text in music.json: " + key);
   });
   if ("lrclibId" in entry) assert.ok(Number.isInteger(entry.lrclibId) && entry.lrclibId > 0, "lrclibId " + entry.id);
+  if ("lyricsOffset" in entry) assert.ok(typeof entry.lyricsOffset === "number" && isFinite(entry.lyricsOffset), "lyricsOffset " + entry.id);
   if ("language" in entry) assert.ok(languages[entry.language], "language " + entry.language + " " + entry.id);
   if ("year" in entry) {
     assert.ok(Number.isInteger(entry.year) && entry.year >= 1900 && entry.year <= 2026, "year " + entry.id);
@@ -548,10 +549,10 @@ assert.ok(/\.karaoke-line \{[^}]*max-width: 40rem;[^}]*margin-left: auto;[^}]*ma
 
 // Plain LRCLIB hits must not block a synced record of the same song, and
 // unsynced karaoke must not use the centred-line padding.
-assert.ok(appSrc.indexOf("music-lyrics:v3:") !== -1, "lyrics cache key bumped so stale misses refetch");
+assert.ok(appSrc.indexOf("music-lyrics:v4:") !== -1, "lyrics cache key bumped so stale misses refetch");
 assert.ok(appSrc.indexOf('note.textContent = "Unsynced lyrics"') !== -1, "unsynced karaoke says so");
 assert.ok(/\.karaoke-body\.is-plain \{[^}]*padding: 0\.85rem 1\.1rem 2\.5rem/.test(cssSrc), "unsynced karaoke starts at the top");
-assert.ok(appSrc.indexOf("if (hasSyncedLyrics(found)) return null;") !== -1, "search continues while the hit has no timestamps");
+assert.ok(appSrc.indexOf("if (usableSyncedLyrics(entry, found)) return null;") !== -1, "search continues while the hit has no usable timestamps");
 assert.ok(appSrc.indexOf("id === currentId") !== -1 && appSrc.indexOf("restartCurrent()") !== -1, "previous restarts the current song when that is the target");
 var lyricWords = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron";
 var plainHit = { id: 1, trackName: "Sample", artistName: "Catalog Name", duration: 200, plainLyrics: lyricWords, syncedLyrics: "" };
@@ -797,7 +798,19 @@ assert.strictEqual(Music.genreLabels(withMain)[0], withMain.mainGenre, "main gen
   assert.strictEqual(Music.matchFilterValue("nope", ["Rock"]), null);
   assert.strictEqual(Music.matchFilterValue("   ", ["Rock"]), null);
   assert.ok(appSrc.indexOf("history.replaceState") !== -1, "filter changes update the query string in place");
-  console.log("url filter tests ok:", pianoList.length, "calm piano tracks");
+
+  var zhRap = Music.filtersFromSearch("?language=Chinese&genre=Hip-Hop%2FRap", entries);
+  var zhRapList;
+  assert.strictEqual(zhRap.specified, true);
+  assert.deepStrictEqual(zhRap.filters.language, ["Chinese"]);
+  assert.deepStrictEqual(zhRap.filters.genre, ["Hip-Hop/Rap"], "Hip-Hop%2FRap decodes to Hip-Hop/Rap");
+  zhRapList = Music.applyFilters(entries, zhRap.filters, zhRap.query);
+  assert.ok(zhRapList.length > 0, "Chinese Hip-Hop/Rap URL returns songs");
+  zhRapList.forEach(function (entry) {
+    assert.strictEqual(entry.language, "Chinese", entry.id);
+    assert.ok(Music.genreLabels(entry).some(function (g) { return g === "Hip-Hop/Rap"; }), entry.id);
+  });
+  console.log("url filter tests ok:", pianoList.length, "calm piano tracks;", zhRapList.length, "Chinese Hip-Hop/Rap");
 })();
 
 // Favorites default to catalog Liked (playlist or mood) and persist as local overrides.

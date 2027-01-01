@@ -21,7 +21,7 @@ var CHROME = process.env.CHROME_PATH ||
 var OUT_DIR = process.env.SCREENSHOT_DIR ||
   (fs.existsSync("/opt/cursor/artifacts") ? "/opt/cursor/artifacts" : "/tmp");
 var SONG_ID = "midnight-city";
-var CACHE_KEY = "music-lyrics:v3:" + SONG_ID;
+var CACHE_KEY = "music-lyrics:v4:" + SONG_ID;
 var SCALE_KEY = "music-lyrics-scale";
 var DEMO_LINES = [];
 var i;
