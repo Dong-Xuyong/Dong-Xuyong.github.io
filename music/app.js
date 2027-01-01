@@ -803,7 +803,9 @@
 
   // ---- Lyrics (LRCLIB live lookup; NetEase/QQ fallbacks in data/lyrics-fallback.json) ----
   var LRCLIB = "https://lrclib.net/api/";
-  var LYRICS_CACHE_PREFIX = "music-lyrics:v3:";
+  var LYRICS_CACHE_PREFIX = "music-lyrics:v4:";
+  var LYRICS_OFFSET_PREFIX = "music-lyrics-offset:";
+  var LYRICS_OFFSET_STEP = 0.5;
   var FALLBACK_LYRICS_URL = "data/lyrics-fallback.json?v=1";
   var fallbackLyrics = { map: null, loading: null };
   var LYRICS_CACHE_MAX_AGE = 30 * 24 * 3600 * 1000;
@@ -951,9 +953,61 @@
     return !!(rec && ((rec.syncedLyrics && String(rec.syncedLyrics).trim()) || (rec.synced && String(rec.synced).trim())));
   }
 
+  function recordLyricsText(rec) {
+    if (!rec) return "";
+    return rec.syncedLyrics || rec.synced || rec.plainLyrics || rec.plain || "";
+  }
+
+  // Pinyin dumps use Latin letters plus tone marks and almost no Han characters.
+  // A mixed song with English lines ("Baby I'm sorry") still has Han, so it stays.
+  var PINYIN_TONE_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛÜ]/g;
+  var HAN_CHAR_RE = /[\u3400-\u9fff]/g;
+  var LATIN_CHAR_RE = /[A-Za-z]/g;
+
+  function lyricsArePinyinOnly(text) {
+    var body = stripLyricTimeTags(text);
+    var cjk = (body.match(HAN_CHAR_RE) || []).length;
+    var latin = (body.match(LATIN_CHAR_RE) || []).length;
+    var tones = (body.match(PINYIN_TONE_RE) || []).length;
+    HAN_CHAR_RE.lastIndex = 0;
+    LATIN_CHAR_RE.lastIndex = 0;
+    PINYIN_TONE_RE.lastIndex = 0;
+    if (latin < 12 || tones < 3) return false;
+    if (cjk === 0) return true;
+    return cjk / (cjk + latin) < 0.08;
+  }
+
+  function songNeedsHanLyrics(entry) {
+    var text;
+    if (!entry) return false;
+    if (entry.language && entry.language !== "Chinese") return false;
+    if (entry.language === "Chinese") return true;
+    text = String(entry.title || "") + String(entry.artist || "");
+    return hasCjk(text) && !/[\u3040-\u30ff\uac00-\ud7af]/.test(text);
+  }
+
+  function lyricsRecordIsPinyinOnly(rec, entry) {
+    if (entry && !songNeedsHanLyrics(entry)) return false;
+    return lyricsArePinyinOnly(recordLyricsText(rec));
+  }
+
+  function lyricsRecordHasHan(rec) {
+    return /[\u3400-\u9fff]/.test(stripLyricTimeTags(recordLyricsText(rec)));
+  }
+
+  function usableLyricsRecord(entry, rec) {
+    return candidateHasLyrics(rec) && !lyricsRecordIsPinyinOnly(rec, entry);
+  }
+
+  function usableSyncedLyrics(entry, rec) {
+    return hasSyncedLyrics(rec) && !lyricsRecordIsPinyinOnly(rec, entry);
+  }
+
   function preferLyricsRecord(current, cand) {
     if (!cand || !cand.id) return current || null;
     if (!current) return cand;
+    if (lyricsArePinyinOnly(recordLyricsText(current)) && lyricsRecordHasHan(cand) && candidateHasLyrics(cand)) return cand;
+    if (lyricsRecordHasHan(current) && lyricsArePinyinOnly(recordLyricsText(cand))) return current;
     if (hasSyncedLyrics(cand) && !hasSyncedLyrics(current)) return cand;
     if (hasSyncedLyrics(current) && !hasSyncedLyrics(cand)) return current;
     if (candidateHasLyrics(cand) && !candidateHasLyrics(current)) return cand;
@@ -1043,6 +1097,8 @@
       sc = lyricsCandidateScore(entry, c, titles);
       if (lyricsCandidateOk(sc, true)) {
         key = (candidateHasLyrics(c) ? 10 : 0) + (hasSyncedLyrics(c) ? 2 : 0) + sc.ts + sc.ar;
+        if (songNeedsHanLyrics(entry) && lyricsRecordHasHan(c)) key += 6;
+        if (songNeedsHanLyrics(entry) && lyricsRecordIsPinyinOnly(c, entry)) key -= 8;
         if (key > strictKey) { strictKey = key; strictBest = c; }
         return;
       }
@@ -1162,36 +1218,51 @@
     var titles = lyricsTitleVariants(entry);
     var artist = firstArtist(entry.artist) || entry.artist || "";
     var found = null;
+    var pinyinFound = null;
     var chain = Promise.resolve();
     var cjk = entryHasCjk(entry);
+    function consider(rec) {
+      if (!rec || !rec.id) return;
+      if (lyricsRecordIsPinyinOnly(rec, entry)) {
+        if (!pinyinFound) pinyinFound = rec;
+        return;
+      }
+      found = preferLyricsRecord(found, rec);
+    }
     if (entry.lrclibId) {
       chain = chain.then(function () {
         return fetchJson(LRCLIB + "get/" + encodeURIComponent(entry.lrclibId)).then(function (rec) {
-          if (rec && rec.id) found = rec;
+          if (rec && rec.id) consider(rec);
         });
       });
     }
     // /api/get: original title, cleaned title, then each side of " - "
     titles.slice(0, 4).forEach(function (t) {
       chain = chain.then(function () {
-        if (found && candidateHasLyrics(found)) return null;
+        if (found && usableLyricsRecord(entry, found)) return null;
         var url = LRCLIB + "get?track_name=" + encodeURIComponent(t) + "&artist_name=" + encodeURIComponent(entry.artist || artist);
         return fetchJson(url).then(function (rec) {
           if (!rec || !rec.id) return;
           if (!lyricsCandidateOk(lyricsCandidateScore(entry, rec, titles), false)) return;
-          found = preferLyricsRecord(found, rec);
+          consider(rec);
         });
       });
     });
     // /api/search. A plain hit does not stop the search: the stored record for a
     // song like 成全 can be unsynced while a romanized-artist record has timestamps.
     // CJK songs also search `q=<title>` so Traditional-indexed LRCLIB rows surface.
+    // A pinyin-only hit does not stop the search either: keep looking for Han lyrics.
     lyricsSearchQueries(entry, titles).forEach(function (q) {
       chain = chain.then(function () {
-        if (hasSyncedLyrics(found)) return null;
+        if (usableSyncedLyrics(entry, found)) return null;
         return fetchJson(LRCLIB + "search?q=" + encodeURIComponent(q)).then(function (list) {
+          var hit;
           if (!Array.isArray(list)) return;
-          found = bestSearchHit(entry, titles, found, list, readPlaybackDuration());
+          hit = bestSearchHit(entry, titles, found, list, readPlaybackDuration());
+          consider(hit);
+          (list || []).forEach(function (c) {
+            if (c && lyricsCandidateOk(lyricsCandidateScore(entry, c, titles), true)) consider(c);
+          });
         });
       });
     });
@@ -1200,15 +1271,20 @@
     // returns [] for Simplified queries against Traditional LRCLIB rows.
     titles.slice(0, 2).forEach(function (t) {
       chain = chain.then(function () {
-        if (hasSyncedLyrics(found)) return null;
+        if (usableSyncedLyrics(entry, found)) return null;
         if (!cjk && (!found || !candidateHasLyrics(found))) return null;
         return fetchJson(LRCLIB + "search?track_name=" + encodeURIComponent(t)).then(function (list) {
+          var hit;
           if (!Array.isArray(list)) return;
-          found = bestSearchHit(entry, titles, found, list, readPlaybackDuration());
+          hit = bestSearchHit(entry, titles, found, list, readPlaybackDuration());
+          consider(hit);
+          (list || []).forEach(function (c) {
+            if (c && lyricsCandidateOk(lyricsCandidateScore(entry, c, titles), true)) consider(c);
+          });
         });
       });
     });
-    return chain.then(function () { return found; });
+    return chain.then(function () { return found || pinyinFound; });
   }
 
   function lookupLyrics(entry) {
@@ -1218,9 +1294,10 @@
     return ready.then(function () {
       return lookupLrclib(entry);
     }).then(function (found) {
-      if (found && candidateHasLyrics(found)) return found;
+      if (found && usableLyricsRecord(entry, found)) return found;
       return loadFallbackLyrics(entry).then(function (fb) {
-        return fb || found || null;
+        if (fb && usableLyricsRecord(entry, fb)) return fb;
+        return found || fb || null;
       });
     });
   }
@@ -1397,6 +1474,8 @@
     if (rec.plain) rec.plain = normalizeLyricsText(rec.plain, false);
     if (rec.syncedLyrics) rec.syncedLyrics = normalizeLyricsText(rec.syncedLyrics, true);
     if (rec.plainLyrics) rec.plainLyrics = normalizeLyricsText(rec.plainLyrics, false);
+    // Shared guard used by live lookup, fallback lyrics, and the localStorage cache.
+    rec.pinyinOnly = lyricsArePinyinOnly(recordLyricsText(rec));
     return rec;
   }
 
@@ -1421,14 +1500,63 @@
     return out;
   }
 
-  function activeLyricIndex(lines, time) {
+  function activeLyricIndex(lines, time, offset) {
     var idx = -1;
     var i;
+    var clock = time - (typeof offset === "number" && isFinite(offset) ? offset : 0);
     for (i = 0; i < lines.length; i++) {
-      if (lines[i].t <= time + 0.15) idx = i;
+      if (lines[i].t <= clock + 0.15) idx = i;
       else break;
     }
     return idx;
+  }
+
+  function dataLyricsOffset(entry) {
+    var n = entry && typeof entry.lyricsOffset === "number" ? entry.lyricsOffset : 0;
+    return typeof n === "number" && isFinite(n) ? n : 0;
+  }
+
+  function readUserLyricsOffset(id, storage) {
+    var raw;
+    var n;
+    if (!id) return 0;
+    try {
+      raw = storage && storage.getItem ? storage.getItem(LYRICS_OFFSET_PREFIX + id) : null;
+    } catch (err) {
+      return 0;
+    }
+    n = raw == null || raw === "" ? 0 : parseFloat(raw);
+    return typeof n === "number" && isFinite(n) ? n : 0;
+  }
+
+  function writeUserLyricsOffset(id, value, storage) {
+    var n = typeof value === "number" ? value : parseFloat(value);
+    if (!id || !storage || typeof storage.setItem !== "function") return 0;
+    if (!isFinite(n)) n = 0;
+    n = Math.round(n * 10) / 10;
+    try {
+      if (!n) storage.removeItem(LYRICS_OFFSET_PREFIX + id);
+      else storage.setItem(LYRICS_OFFSET_PREFIX + id, String(n));
+    } catch (err) {}
+    return n;
+  }
+
+  function songLyricsOffset(entry, storage) {
+    if (!entry) return 0;
+    return dataLyricsOffset(entry) + readUserLyricsOffset(entry.id, storage || (typeof localStorage !== "undefined" ? localStorage : null));
+  }
+
+  function formatLyricsOffset(sec) {
+    var n = Math.round((typeof sec === "number" && isFinite(sec) ? sec : 0) * 10) / 10;
+    return (n > 0 ? "+" : "") + n.toFixed(1) + "s";
+  }
+
+  function currentSongOffset(entryId) {
+    var entry = entryId && typeof findEntry === "function" ? findEntry(entryId) : null;
+    if (!entry && entryId && typeof catalog !== "undefined") {
+      entry = { id: entryId };
+    }
+    return songLyricsOffset(entry || { id: entryId }, typeof localStorage !== "undefined" ? localStorage : null);
   }
 
   function playerIsPlaying(entryId) {
@@ -1458,7 +1586,7 @@
     if (!st.lines || !playerIsPlaying(st.entryId)) return;
     try { time = player.getCurrentTime(); } catch (err) { return; }
     if (typeof time !== "number") return;
-    idx = activeLyricIndex(st.lines, time);
+    idx = activeLyricIndex(st.lines, time, currentSongOffset(st.entryId));
     if (idx === st.active) return;
     if (st.active >= 0 && st.els[st.active]) st.els[st.active].classList.remove("is-active");
     st.active = idx;
@@ -1557,7 +1685,7 @@
           body.appendChild(p);
           return p;
         });
-        lyricsState = { entryId: entry.id, lines: lines, els: els, active: -1 };
+        lyricsState = { entryId: entry.id, lines: lines, els: els, active: -1, entry: entry };
         stopLyricsSync();
         lyricsTimer = setInterval(tickLyrics, 300);
         return;
@@ -1691,10 +1819,11 @@
     head.appendChild(next);
     head.appendChild(title);
     head.appendChild(close);
+    ov.appendChild(head);
+    ov.appendChild(buildKaraokeSync());
     body = document.createElement("div");
     body.id = "karaoke-body";
     body.className = "karaoke-body";
-    ov.appendChild(head);
     ov.appendChild(body);
     document.body.appendChild(ov);
     close.addEventListener("click", function () { closeKaraoke(true); });
@@ -1733,7 +1862,7 @@
       if (isNaN(idx) || !karaoke.lines[idx]) return;
       if (!player || !playerReady || currentId !== karaoke.entryId) return;
       try {
-        player.seekTo(karaoke.lines[idx].t, true);
+        player.seekTo(karaoke.lines[idx].t + currentSongOffset(karaoke.entryId), true);
         if (player.getPlayerState() !== stateCode("PLAYING", 1)) player.playVideo();
       } catch (err) {}
       karaoke.active = -2;
@@ -1809,6 +1938,60 @@
     });
   }
 
+  function buildKaraokeSync() {
+    var bar = document.createElement("div");
+    var minus = document.createElement("button");
+    var plus = document.createElement("button");
+    var reset = document.createElement("button");
+    var value = document.createElement("span");
+    bar.id = "karaoke-sync";
+    bar.className = "karaoke-sync";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Lyrics sync");
+    minus.type = "button";
+    minus.id = "karaoke-sync-minus";
+    minus.className = "karaoke-sync-btn";
+    minus.setAttribute("aria-label", "Lyrics earlier by 0.5 seconds");
+    minus.textContent = "\u22120.5s";
+    plus.type = "button";
+    plus.id = "karaoke-sync-plus";
+    plus.className = "karaoke-sync-btn";
+    plus.setAttribute("aria-label", "Lyrics later by 0.5 seconds");
+    plus.textContent = "+0.5s";
+    reset.type = "button";
+    reset.id = "karaoke-sync-reset";
+    reset.className = "karaoke-sync-btn karaoke-sync-reset";
+    reset.textContent = "Reset";
+    value.id = "karaoke-sync-value";
+    value.className = "karaoke-sync-value";
+    value.setAttribute("aria-live", "polite");
+    bar.appendChild(minus);
+    bar.appendChild(value);
+    bar.appendChild(plus);
+    bar.appendChild(reset);
+    minus.addEventListener("click", function () { nudgeKaraokeOffset(-LYRICS_OFFSET_STEP); });
+    plus.addEventListener("click", function () { nudgeKaraokeOffset(LYRICS_OFFSET_STEP); });
+    reset.addEventListener("click", function () { nudgeKaraokeOffset(0, true); });
+    return bar;
+  }
+
+  function paintKaraokeSync(entry) {
+    var value = document.getElementById("karaoke-sync-value");
+    if (!value) return;
+    value.textContent = formatLyricsOffset(songLyricsOffset(entry, typeof localStorage !== "undefined" ? localStorage : null));
+  }
+
+  function nudgeKaraokeOffset(delta, reset) {
+    var entry = karaoke.entryId ? findEntry(karaoke.entryId) : null;
+    var user;
+    if (!entry) return;
+    user = readUserLyricsOffset(entry.id, localStorage);
+    writeUserLyricsOffset(entry.id, reset ? 0 : user + delta, localStorage);
+    paintKaraokeSync(entry);
+    karaoke.active = -2;
+    tickKaraoke();
+  }
+
   function fillKaraoke(entry) {
     var body = document.getElementById("karaoke-body");
     var rec = normalizeLyricsRecord(readLyricsCache(entry.id));
@@ -1827,6 +2010,7 @@
       body.classList.add("is-empty");
       body.textContent = rec ? "No lyrics found" : "Loading lyrics\u2026";
       paintKaraokePlay();
+      paintKaraokeSync(entry);
       return;
     }
     if (rec.synced) lines = parseSyncedLyrics(rec.synced);
@@ -1860,6 +2044,7 @@
       });
     }
     paintKaraokePlay();
+    paintKaraokeSync(entry);
     resetKaraokeScroll(body);
   }
 
@@ -1876,7 +2061,7 @@
     if (!player || !playerReady || currentId !== karaoke.entryId) return;
     try { time = player.getCurrentTime(); } catch (err) { return; }
     if (typeof time !== "number") return;
-    idx = activeLyricIndex(karaoke.lines, time);
+    idx = activeLyricIndex(karaoke.lines, time, currentSongOffset(karaoke.entryId));
     if (idx === karaoke.active) return;
     karaoke.els.forEach(function (node) { node.classList.remove("is-active"); });
     karaoke.active = idx;
@@ -2214,7 +2399,17 @@
     parseSyncedLyrics: parseSyncedLyrics,
     normalizeLyricsText: normalizeLyricsText,
     normalizeLyricsRecord: normalizeLyricsRecord,
+    lyricsArePinyinOnly: lyricsArePinyinOnly,
+    lyricsRecordIsPinyinOnly: lyricsRecordIsPinyinOnly,
+    songNeedsHanLyrics: songNeedsHanLyrics,
     activeLyricIndex: activeLyricIndex,
+    dataLyricsOffset: dataLyricsOffset,
+    readUserLyricsOffset: readUserLyricsOffset,
+    writeUserLyricsOffset: writeUserLyricsOffset,
+    songLyricsOffset: songLyricsOffset,
+    formatLyricsOffset: formatLyricsOffset,
+    LYRICS_OFFSET_STEP: LYRICS_OFFSET_STEP,
+    LYRICS_OFFSET_PREFIX: LYRICS_OFFSET_PREFIX,
     prevTarget: prevTarget,
     hasSyncedLyrics: hasSyncedLyrics,
     lyricsOverlap: lyricsOverlap,
@@ -3464,7 +3659,7 @@
     loadYouTube();
   }
 
-  fetch("data/music.json?v=3").then(function (res) {
+  fetch("data/music.json?v=5").then(function (res) {
     if (!res.ok) throw new Error("missing");
     return res.json();
   }).then(boot).catch(function () { boot([]); });

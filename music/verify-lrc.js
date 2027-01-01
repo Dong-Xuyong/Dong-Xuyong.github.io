@@ -92,4 +92,68 @@ var cachedParsed = Music.parseSyncedLyrics(cached.synced);
 assert.deepStrictEqual(cachedParsed, words, "cached word-per-line lyrics parse the same after normalization");
 console.log("cache normalization ok", { synced: cached.synced, plain: cached.plain });
 
+var PINYIN_ONLY = [
+  "[00:10.99] Méi yǒurén kěyǐ qù děngdài",
+  "[00:14.33] Bùzhībú jiào dí fàngkāi nǐ",
+  "[00:17.09] Wǒ mén dōu méi yǒu nà yǒngqì",
+  "[00:19.06] Baby I'm sorry I'm so lonely",
+].join("\n");
+var MIXED_HAN = [
+  "[00:06.49] 没有人可以去等待",
+  "[00:08.17] I've been waiting too long",
+  "[00:11.82] 我们都没有那勇气",
+  "[00:13.88] Baby I'm sorry I'm so lonely",
+].join("\n");
+var ENGLISH_ONLY = "[00:12.00] Baby I'm sorry I'm so lonely\n[00:16.00] I still love you";
+assert.strictEqual(Music.lyricsArePinyinOnly(PINYIN_ONLY), true, "tone-marked romanization with no Han is pinyin-only");
+assert.strictEqual(Music.lyricsArePinyinOnly(MIXED_HAN), false, "mixed Han plus English lines are not pinyin-only");
+assert.strictEqual(Music.lyricsArePinyinOnly(ENGLISH_ONLY), false, "English lines without tone marks stay allowed");
+assert.strictEqual(Music.normalizeLyricsRecord({ synced: PINYIN_ONLY }).pinyinOnly, true, "normalizer marks pinyin-only records");
+assert.strictEqual(Music.normalizeLyricsRecord({ synced: MIXED_HAN }).pinyinOnly, false, "normalizer keeps mixed Han lyrics");
+assert.strictEqual(Music.lyricsRecordIsPinyinOnly({ syncedLyrics: PINYIN_ONLY }, { language: "Chinese", title: "No Reason", artist: "Ryan.B, effie" }), true);
+assert.strictEqual(Music.lyricsRecordIsPinyinOnly({ syncedLyrics: PINYIN_ONLY }, { language: "English", title: "Hello", artist: "Adele" }), false, "pinyin guard applies to Chinese songs");
+console.log("pinyin-only detector ok");
+
+var offsetLines = Music.parseSyncedLyrics("[00:13.52] first\n[00:16.93] second\n[00:19.84] third");
+assert.strictEqual(Music.activeLyricIndex(offsetLines, 13.52), 0);
+assert.strictEqual(Music.activeLyricIndex(offsetLines, 13.52, 55.5), -1, "positive offset holds the line until later");
+assert.strictEqual(Music.activeLyricIndex(offsetLines, 69.02, 55.5), 0, "line starts at stamp plus offset");
+assert.strictEqual(Music.activeLyricIndex(offsetLines, 72.43, 55.5), 1);
+assert.strictEqual(Music.dataLyricsOffset({ lyricsOffset: 55.5 }), 55.5);
+assert.strictEqual(Music.dataLyricsOffset({}), 0);
+var store = {
+  data: {},
+  getItem: function (k) { return Object.prototype.hasOwnProperty.call(this.data, k) ? this.data[k] : null; },
+  setItem: function (k, v) { this.data[k] = String(v); },
+  removeItem: function (k) { delete this.data[k]; },
+};
+var song = { id: "yt-demo", lyricsOffset: 55.5 };
+assert.strictEqual(Music.songLyricsOffset(song, store), 55.5, "data offset applies with no user nudge");
+Music.writeUserLyricsOffset(song.id, 1.5, store);
+assert.strictEqual(Music.readUserLyricsOffset(song.id, store), 1.5);
+assert.strictEqual(Music.songLyricsOffset(song, store), 57, "user offset adds on top of the data offset");
+assert.strictEqual(Music.formatLyricsOffset(Music.songLyricsOffset(song, store)), "+57.0s");
+Music.writeUserLyricsOffset(song.id, 0, store);
+assert.strictEqual(Music.songLyricsOffset(song, store), 55.5, "reset clears only the user offset");
+assert.strictEqual(Music.formatLyricsOffset(-0.5), "-0.5s");
+assert.strictEqual(Music.formatLyricsOffset(1.5), "+1.5s");
+console.log("lyrics offset math ok");
+
+var catalog = JSON.parse(require("fs").readFileSync(require("path").join(__dirname, "data/music.json"), "utf8"));
+var KANA = /[\u3040-\u30ff]/;
+catalog.forEach(function (entry) {
+  var text = String(entry.title || "") + " " + String(entry.artist || "");
+  if (KANA.test(text)) {
+    assert.notStrictEqual(entry.language, "Chinese", "kana-titled song tagged Chinese: " + entry.id);
+  }
+});
+var greatest = catalog.filter(function (e) { return e.id === "yt-1emA1EFsPMM"; })[0];
+assert.ok(greatest, "最偉大的作品 stays in the catalog");
+assert.strictEqual(greatest.youtubeId, "1emA1EFsPMM");
+assert.strictEqual(greatest.lyricsOffset, 55.5, "MV intro offset is pinned on 最偉大的作品");
+var noReason = catalog.filter(function (e) { return e.id === "yt-BJYKrL5pMfU"; })[0];
+assert.ok(noReason, "No Reason stays in the catalog");
+assert.strictEqual(noReason.lrclibId, 17461526, "No Reason pins the Han-character LRCLIB record");
+console.log("catalog sync overrides ok");
+
 console.log("lrc verify ok");

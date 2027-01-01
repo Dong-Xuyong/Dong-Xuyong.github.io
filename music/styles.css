@@ -927,6 +927,41 @@ button:disabled:hover {
 
 .karaoke-close { font-size: 1.7rem; }
 
+.karaoke-sync {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.karaoke-sync-btn {
+  min-width: 44px;
+  min-height: 44px;
+  height: 44px;
+  padding: 0 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f5f2ec;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.karaoke-sync-reset { min-width: 64px; }
+
+.karaoke-sync-value {
+  min-width: 4.2rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
 .karaoke-body {
   position: relative;
   flex: 1 1 auto;
