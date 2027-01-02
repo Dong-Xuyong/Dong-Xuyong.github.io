@@ -319,6 +319,169 @@
     if (list) list.innerHTML = '<div class="ui-card dx-card st-empty">' + html + "</div>";
   }
 
+  function storiesHead() {
+    return document.querySelector(".st-stories-head");
+  }
+
+  function setStoriesChrome(on) {
+    var head = storiesHead();
+    if (head) head.hidden = !on;
+  }
+
+  function rawSyncConfig() {
+    try {
+      return localStorage.getItem("dong-gh-sync");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function restoreSyncConfig(raw) {
+    try {
+      if (raw == null) localStorage.removeItem("dong-gh-sync");
+      else localStorage.setItem("dong-gh-sync", raw);
+    } catch (e) {}
+  }
+
+  function writeSyncToken(token) {
+    var trimmed = String(token == null ? "" : token).trim();
+    if (!trimmed) return null;
+    if (root.GhSync && typeof root.GhSync.writeConfig === "function") {
+      return root.GhSync.writeConfig(trimmed);
+    }
+    var repo = "Dong-Xuyong/progress-sync";
+    try {
+      var existing = JSON.parse(localStorage.getItem("dong-gh-sync") || "null");
+      if (existing && typeof existing.repo === "string" && existing.repo.trim()) {
+        repo = existing.repo.trim();
+      }
+    } catch (e) {}
+    var cfg = { token: trimmed, repo: repo };
+    try {
+      localStorage.setItem("dong-gh-sync", JSON.stringify(cfg));
+    } catch (e) {
+      return null;
+    }
+    return cfg;
+  }
+
+  function authFailed(result) {
+    var msg = result && result.error ? String(result.error) : "";
+    return /GitHub error 401\b/.test(msg) || /GitHub error 403\b/.test(msg);
+  }
+
+  function eyeIcon(open) {
+    if (open) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.3 3.3 20.7 20.7l-1.4 1.4-3.1-3.1A11.6 11.6 0 0 1 12 19C6.5 19 2.2 14.8 1 12c.6-1.4 1.8-3.2 3.5-4.7L1.9 4.7zm7.2 7.2 3 3A2.5 2.5 0 0 1 10.5 10.5zM12 5c5.5 0 9.8 4.2 11 7-.4.9-1.1 2.1-2.1 3.3l-2.2-2.2A4.5 4.5 0 0 0 12.9 7.3L10.6 5.1C11.1 5 11.5 5 12 5z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5c5.5 0 9.8 4.2 11 7-1.2 2.8-5.5 7-11 7S2.2 14.8 1 12C2.2 9.2 6.5 5 12 5zm0 2.5A4.5 4.5 0 1 0 16.5 12 4.5 4.5 0 0 0 12 7.5zm0 2A2.5 2.5 0 1 1 9.5 12 2.5 2.5 0 0 1 12 9.5z"/></svg>';
+  }
+
+  function renderConnect(errorText) {
+    var list = $("stories-list");
+    var status = $("stories-status");
+    setStoriesChrome(false);
+    if (status) status.textContent = "";
+    if (!list) return;
+    list.innerHTML =
+      '<form class="ui-card dx-card st-connect" id="st-connect-form" autocomplete="off">' +
+        "<h2>Connect sync</h2>" +
+        (errorText ? '<p class="st-connect-error" role="alert">' + esc(errorText) + "</p>" : "") +
+        '<label class="st-connect-label" for="st-connect-token">GitHub token</label>' +
+        '<div class="st-connect-field">' +
+          '<input id="st-connect-token" name="gh-sync-token" type="password" autocomplete="off" ' +
+            'autocapitalize="off" autocorrect="off" spellcheck="false" />' +
+          '<button type="button" class="st-connect-eye" id="st-connect-eye" aria-label="Show token" aria-pressed="false">' +
+            eyeIcon(false) +
+          "</button>" +
+        "</div>" +
+        '<button type="submit" class="ui-btn st-connect-save">Save</button>' +
+        '<p class="st-connect-note">The token is stored only in this browser and shared by all your apps on this site.</p>' +
+      "</form>";
+  }
+
+  function reloadSpeakingPrivate() {
+    if (root.SpeakingApp && typeof root.SpeakingApp.reloadPrivate === "function") {
+      return Promise.resolve(root.SpeakingApp.reloadPrivate()).catch(function () {});
+    }
+    return Promise.resolve();
+  }
+
+  function applyIndex(pair) {
+    indexResult = pair[0];
+    if (!visible) return;
+    if (!indexResult || indexResult.status === "no-token") {
+      renderConnect();
+      return;
+    }
+    if (indexResult.status === "error") {
+      if (authFailed(indexResult)) {
+        renderConnect("That token can't read progress-sync");
+        return;
+      }
+      setStoriesChrome(true);
+      renderNote("Could not load stories right now.");
+      return;
+    }
+    if (!indexResult.entries.length) {
+      setStoriesChrome(true);
+      renderNote("No stories yet.");
+      return;
+    }
+    setStoriesChrome(true);
+    groups = core().joinStories(indexResult.entries, pair[1]);
+    renderFilters();
+    renderList();
+  }
+
+  function loadStoriesIndex(refresh) {
+    ensureStore();
+    if (!store || (!store.hasToken() && !mockOn())) {
+      renderConnect();
+      return Promise.resolve();
+    }
+    setStoriesChrome(true);
+    renderNote("Loading stories…");
+    return Promise.all([
+      store.loadIndex(refresh ? { refresh: true } : undefined),
+      loadCatalog(),
+    ]).then(applyIndex);
+  }
+
+  function saveConnectToken() {
+    var input = $("st-connect-token");
+    var trimmed = input ? String(input.value || "").trim() : "";
+    if (input) input.value = "";
+    if (!trimmed) {
+      renderConnect();
+      return Promise.resolve();
+    }
+    var previous = rawSyncConfig();
+    var previousCfg = null;
+    try { previousCfg = previous ? JSON.parse(previous) : null; } catch (e) { previousCfg = null; }
+    var hadWorking = !!(previousCfg && typeof previousCfg.token === "string" && previousCfg.token.trim());
+    writeSyncToken(trimmed);
+    trimmed = "";
+    setStoriesChrome(true);
+    renderNote("Loading stories…");
+    ensureStore();
+    return Promise.all([
+      store.loadIndex({ refresh: true }),
+      loadCatalog(),
+    ]).then(function (pair) {
+      if (pair[0] && authFailed(pair[0])) {
+        if (hadWorking) restoreSyncConfig(previous);
+        renderConnect("That token can't read progress-sync");
+        return reloadSpeakingPrivate();
+      }
+      applyIndex(pair);
+      return reloadSpeakingPrivate();
+    }).catch(function () {
+      if (hadWorking) restoreSyncConfig(previous);
+      renderConnect("That token can't read progress-sync");
+    });
+  }
+
   function paintRow(row) {
     if (!row || !state) return;
     var key = row.getAttribute("data-story-key");
@@ -537,31 +700,7 @@
     visible = true;
     var rootEl = $("stories-root");
     if (rootEl) rootEl.hidden = false;
-    ensureStore();
-    renderNote("Loading stories…");
-    if (!store || (!store.hasToken() && !mockOn())) {
-      renderNote("Stories need the sync token.");
-      return Promise.resolve();
-    }
-    return Promise.all([store.loadIndex(), loadCatalog()]).then(function (pair) {
-      indexResult = pair[0];
-      if (!visible) return;
-      if (!indexResult || indexResult.status === "no-token") {
-        renderNote("Stories need the sync token.");
-        return;
-      }
-      if (indexResult.status === "error") {
-        renderNote("Could not load stories right now.");
-        return;
-      }
-      if (!indexResult.entries.length) {
-        renderNote("No stories yet.");
-        return;
-      }
-      groups = core().joinStories(indexResult.entries, catalog);
-      renderFilters();
-      renderList();
-    });
+    return loadStoriesIndex(false);
   }
 
   function hide() {
@@ -589,7 +728,24 @@
     bound = true;
     var rootEl = $("stories-root");
     if (!rootEl) return;
+    rootEl.addEventListener("submit", function (ev) {
+      if (ev.target && ev.target.id === "st-connect-form") {
+        ev.preventDefault();
+        saveConnectToken();
+      }
+    });
     rootEl.addEventListener("click", function (ev) {
+      var eye = ev.target.closest("#st-connect-eye");
+      if (eye) {
+        var tokenInput = $("st-connect-token");
+        if (!tokenInput) return;
+        var show = tokenInput.type === "password";
+        tokenInput.type = show ? "text" : "password";
+        eye.setAttribute("aria-pressed", show ? "true" : "false");
+        eye.setAttribute("aria-label", show ? "Hide token" : "Show token");
+        eye.innerHTML = eyeIcon(show);
+        return;
+      }
       var cat = ev.target.closest("[data-story-cat]");
       if (cat) {
         category = cat.getAttribute("data-story-cat") || "all";

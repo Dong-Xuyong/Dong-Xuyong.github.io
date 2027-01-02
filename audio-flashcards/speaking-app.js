@@ -1530,6 +1530,22 @@
 
   window.SpeakingApp = {
     route: route,
+    reloadPrivate: async function () {
+      catalogCache = null;
+      catalogError = null;
+      detailCache = new Map();
+      loadedSessions = [];
+      if (parseRoute().name === "inactive") {
+        try {
+          await bootPath();
+          await loadCatalog();
+        } catch (err) {
+          catalogError = err || { noAccess: false };
+        }
+        return;
+      }
+      return route();
+    },
     setCompassPrompts: function (prompts, loaded) {
       compassPrompts = Array.isArray(prompts) ? prompts.slice() : [];
       compassLoaded = !!loaded;
